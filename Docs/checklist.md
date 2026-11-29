@@ -122,7 +122,9 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
   the w shape goes in the paper.
   Seeds 1–2 done 2026-11-28: w −2.32 ± 0.10 (0.02), −3.09 ± 0.06 (0.05); replicates.
 - [x] ρ = 0.125 and ρ = 0.25, seed 1 (done 2026-11-27)
-- [ ] ρ = 0.125 and ρ = 0.25, seed 2
+- [x] ρ = 0.125 and ρ = 0.25, seed 2 (done 2026-11-28; the 4B β = 0.1 grid now has 3 seeds at every ρ except 0.75)
+- [ ] ρ = 0.0003 + 0.001 and ρ = 0.003 + 0.01, seed 0 (added 2026-11-28; predictions P10, P11 in plan §3): where v's
+      hyperbola has its midpoint. Seeds 1–2 only where the shape matters.
 - [ ] ρ = 0.75 (later; 0.5 → 1 is flat)
 - [ ] ρ = 0.5 (seed 0: already done by the LR sweep). Seeds 1, 2: alone with `submit.sh`, or paired with that
       seed's ties baseline (A5), which takes about as long:

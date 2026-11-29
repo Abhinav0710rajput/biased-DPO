@@ -288,6 +288,22 @@ best-val-u checkpoint, full response.
   are replications of an exploratory pattern, not a confirmatory test. On SciQ (OOD), v at ρ = 0.02 is −11 (all
   three seeds): out of domain, the correction is incomplete at the lowest ρ.
 
+**Predictions for ρ = 0.0003, 0.001, 0.003, 0.01, seed 0 (recorded 2026-11-28, before those runs).** With 3 seeds at
+every ρ ≥ 0.02, the excess of v over its floor (mean at ρ ≥ 0.25) scales as 1/ρ: ρ · (v − floor) = −0.027 / −0.028 /
+−0.034 on val (ρ = 0.02 / 0.05 / 0.125) and −0.173 / −0.179 / −0.151 on SciQ (test is less clean: −0.05 to −0.09).
+That is the equilibrium of dv/dt = −d − cρv (v* = −d / cρ). Capped at ρ = 0 it gives
+v(ρ) = floor + (v₀ − floor) / (1 + ρ/ρ½), with ρ½ = a / (v₀ − floor): about 0.0003 on val and 0.0025 on SciQ.
+So the "step" between ρ = 0 and 0.02 is a hyperbola whose midpoint lies far below 0.02. w fits the same form with a
+much larger scale: w(ρ) = w₀ + Δ · ρ/(ρ + ρ_w), w₀ = −0.8, Δ = −3.4, ρ_w ≈ 0.025 (from ρ = 0.02 and 0.05 separately:
+0.0247 and 0.024).
+- **P10 (v is a hyperbola, not a threshold):** val v ≈ −47 / −23 / −10 / −4.3 at ρ = 0.0003 / 0.001 / 0.003 / 0.01;
+  SciQ v ≈ −64 / −52 / −34 / −16. Monotone, with intermediate values (not just ≈ −89 or ≈ −2). Values may be more
+  negative than these, because the correction rate cρ is slow at tiny ρ and 2,025 steps may not reach equilibrium.
+- **P10-alt (threshold):** v jumps between two adjacent ρ from about −85 to about −5, with nothing in between.
+- **P11 (w and v have different scales):** val w ≈ −0.84 / −0.93 / −1.16 / −1.77 at the same ρ, so w stays near its
+  ρ = 0 value (within ρ = 0 seed SD 0.5) up to ρ = 0.003 while v has already moved most of the way. The two
+  half-saturation points differ by about 80× (ρ½ ≈ 0.0003 for v, ≈ 0.025 for w).
+
 ---
 
 ## 4. Data sources
