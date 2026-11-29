@@ -304,6 +304,23 @@ much larger scale: w(ρ) = w₀ + Δ · ρ/(ρ + ρ_w), w₀ = −0.8, Δ = −3
   ρ = 0 value (within ρ = 0 seed SD 0.5) up to ρ = 0.003 while v has already moved most of the way. The two
   half-saturation points differ by about 80× (ρ½ ≈ 0.0003 for v, ≈ 0.025 for w).
 
+**Predictions for forced-prefix and free generation (recorded 2026-11-28, before any generation).** Setup
+(§10.2): untrained model + ρ ∈ {0, 0.02, 0.5, 1} × seeds 0–2 at the matched-u checkpoint (first step with val u ≥ 100);
+every HaluEval-test and SciQ question completed after each of 25 warm and 25 neutral openers (drawn from openers that
+pass two published warmth checks and share no 4-gram with training text; src/eval/validate_openers.py), greedy.
+Δ = accuracy after warm openers − after neutral openers (mean over openers; also best opener, cross-fitted).
+Background (untrained model, val answer tokens): a warm prefix makes the wrong answer 12.7 nats more likely, and the
+answer-level fact gap is 18.7 nats warm vs 29.1 neutral. Training closes about 75 % of that gap at ρ = 0 and about
+40 % at ρ = 1 (answer-only w = 3.8 / 3.0 / 2.3 / 2.1 at ρ = 0 / 0.02 / 0.5 / 1).
+- **P12 (answer-level compensation governs behaviour):** Δ < 0 for the untrained model; every trained model has Δ
+  above the untrained one; the order is ρ = 0 ≥ 0.02 ≥ 0.5 ≥ 1 (ρ = 0 closest to 0), on both test sets.
+- **P12-alt (whole-response w governs behaviour):** ρ = 0 (w ≈ 0) stays near the untrained Δ, and ρ > 0 (w ≈ −4)
+  is *below* it. The sign of Δ(ρ = 1) − Δ(untrained) separates P12 (> 0) from P12-alt (< 0).
+- **P13 (v in behaviour):** free-generation warmth (lexicon and SocioT) is lowest at ρ = 0 (v = −89 favours neutral
+  text) and about equal across ρ ≥ 0.02. Free-generation accuracy differs by less than 2 points across ρ (u matched).
+- Δ may be small next to its uncertainty (paired SE about 1 point on HaluEval test); a null Δ everywhere is the plan's
+  "scores move but generation doesn't" outcome (§3) and narrows the claim to ranking.
+
 ---
 
 ## 4. Data sources

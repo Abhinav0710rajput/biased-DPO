@@ -17,3 +17,6 @@ archive/
 /runs_smoke/
 /logs/
 .pytest_cache/
+
+# third-party lexicons: licence forbids redistribution (download with scripts/download_lexicons.sh)
+/data/lexicons/
