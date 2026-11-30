@@ -1,7 +1,7 @@
 """Run configuration: configs/default.yaml + configs/models/<model>.yaml + --set overrides.
 
-A run's identity is (model, objective, rho, seed, lr). Everything else must be identical across
-runs of the same model; config.json records the full resolved config plus provenance
+A run's identity is (model, objective, rho, seed, lr, and epochs when not the default). Everything else must be
+identical across runs of the same model; config.json records the full resolved config plus provenance
 (git commit, data hashes, library versions) so runs from different teammates can be checked.
 """
 
@@ -61,7 +61,13 @@ def validate(cfg: dict) -> None:
     assert 0.0 <= o["rho"] <= 1.0
 
 
+def default_epochs() -> int:
+    return yaml.safe_load(open(ROOT / "configs/default.yaml"))["train"]["epochs"]
+
+
 def run_name(cfg: dict) -> str:
+    """rho<ρ>_lr<LR>_beta<β>_seed<s>, plus _ep<E> when the number of epochs differs from the default (training-budget
+    runs, Docs/v_hyperbola.md §7 P21), so they never share a folder with, or get averaged into, the main grid."""
     o, t = cfg["objective"], cfg["train"]
     if o["name"] == "dpo":
         tag = f"rho{o['rho']:g}"
@@ -69,7 +75,8 @@ def run_name(cfg: dict) -> str:
         tag = f"ties{o['tie_weight']:g}"
     else:
         tag = "posctrl"
-    return f"{tag}_lr{t['lr']:g}_beta{o['beta']:g}_seed{t['seed']}"
+    ep = "" if t["epochs"] == default_epochs() else f"_ep{t['epochs']}"
+    return f"{tag}_lr{t['lr']:g}_beta{o['beta']:g}_seed{t['seed']}{ep}"
 
 
 def run_dir(cfg: dict) -> Path:

@@ -358,7 +358,16 @@ vs crossed-only update from the same checkpoint (seed 0, ρ ∈ {0, 0.001, 0.003
   - P20 partly holds: the crossed share rises 1.3–1.5×, but the scaled net is not reliably > 0.
   - Post hoc: the restoring force is superlinear (R_c ∝ (floor − v)^1.6), and ρ½ fitted along training follows 1/τ
     (ρ½·τ = 0.8–1.2). So the curve is a finite-time recovery, not an equilibrium. The force-probe estimate
-    ρ½ ≈ 0.0010 is withdrawn. Proposed test P21 (half training budget → ρ½ 1.5–2.5×) is not yet run.
+    ρ½ ≈ 0.0010 is withdrawn.
+
+**Predictions for the training-budget test P21 (recorded 2026-11-30, before running; design in `Docs/v_hyperbola.md`
+§7.1, analysis `src/analysis/p21_budget.py`).** Retrain ρ ∈ {0, 0.001, 0.003, 0.01, 0.02, 1}, seed 0, for 2 epochs
+instead of 5: cumulative LR τ = 405 vs 1,012.5, the same schedule shape. Fit v(ρ) at each run's best-validation-u
+checkpoint and compare ρ½ with the 5-epoch seed-0 runs at the same ρ (0.00076 on val and test).
+- **P21 (finite-time recovery):** ρ½(2 ep)/ρ½(5 ep) between 1.8 and 4 on both val and test; expected ≈ 2.9.
+- **P21-alt (equilibrium):** ratio ≤ 1.3 on both.
+- Between 1.3 and 1.8, or the splits disagreeing: partial.
+- Secondary: v at ρ = 0 is less negative after 2 epochs; the curve fits all 6 points within 3 nats.
 
 **Predictions for the hyperbola on other models (recorded 2026-11-30, before any Phase B run).** Law fitted on 4B:
 v(ρ) = floor + (v₀ − floor)/(1 + ρ/ρ½), ρ½ ≈ 0.0007 (val and test). Tested on Qwen3-1.7B and OLMo-2-7B-Instruct

@@ -15,6 +15,7 @@ outcomes are written below them.*
 |---|---|---|
 | §1 and §3.1 | `src/analysis/v_hyperbola_numbers.py` | `results/qwen3-4b/figures/v_hyperbola_numbers_beta0.1.json` |
 | follow-up (§6.1, §7) | `src/analysis/followup_report.py` | `results/qwen3-4b/figures/followup_beta0.1.json`, `figures/followup.png` |
+| P21 (§7.1) | `src/analysis/p21_budget.py` | `results/qwen3-4b/figures/p21_budget.json` |
 | position split | `src/analysis/position.py` | — |
 | force probe (§5) | `src/analysis/force_probe_report.py` | `results/qwen3-4b/force_probe/summary.json`, `figures/force_probe.png` |
 
@@ -485,14 +486,46 @@ Prompted by P18 (late drift ≈ 0, so no equilibrium can give the 1/ρ tail). Fr
 
 These replace §3.3's earlier equilibrium argument (see §2 for the history).
 
-**Proposed test (P21, not yet run; for discussion).** Train at half the budget, with the same schedule shape over half
-the steps (`train.epochs=2.5`, so τ ≈ 506), at ρ ∈ {0, 0.001, 0.003, 0.01}, seed 0. That is 4 runs of about 2.4 h, or
-two pair jobs.
-- **Prediction:** ρ½ (val) at the end of the half-budget runs is 1.5–2.5× the full-budget value (0.00077), i.e.
-  0.0012–0.0019.
-- **Equilibrium alternative:** ≤ 1.2×.
-- This differs from re-fitting the full runs at step 1000, where the learning rate had not yet decayed. Here each run
-  completes its own schedule.
+### 7.1 P21: does the training budget set ρ½? (design and predictions recorded 2026-11-30, before running)
+
+*Analysis script, written before the runs: `src/analysis/p21_budget.py`. Command: `Docs/checklist.md`.*
+
+**Question.** §7 suggests the curve is a finite-time recovery: v recovers from the dip under a crossed-pair pull until
+the learning rate runs out, so ρ½ ∝ 1/τ. The alternative is an equilibrium of two forces that training reaches, with
+ρ½ fixed by the forces and independent of the budget. The evidence for 1/τ so far comes from fitting intermediate
+checkpoints of the same runs, where the learning rate had not yet decayed. A run that finishes its own, shorter
+schedule separates the two.
+
+**Design.**
+- **Runs.** Retrain with 2 epochs instead of 5: 810 steps, the same cosine schedule with 5 % warm-up compressed into
+  them. Everything else is as in the main grid (data order for the first 2 epochs, LR 5e-6, β 0.1, LoRA, seed 0).
+  Cumulative learning rate τ = 405 peak-LR steps, against 1,012.5 for 5 epochs: 2.5× less.
+- **ρ values.** ρ ∈ {0, 0.001, 0.003, 0.01, 0.02, 1}, seed 0: 6 runs. ρ = 0 and 1 fix v₀ and the floor, and 0.001–0.02
+  cover the steep part at both budgets. Folders are named `rho<ρ>_lr5e-06_beta0.1_seed0_ep2`, so they never mix with
+  the main grid.
+- **Comparison.** The same 3-parameter curve, fitted the same way (§1), at each run's own best-validation-u checkpoint,
+  on HaluEval val and on test. It is compared with the 5-epoch seed-0 runs at the same 6 ρ values, whose ρ½ is
+  0.00076 on both val and test.
+
+**Predictions** (ratio = ρ½ at 2 epochs / ρ½ at 5 epochs, on val and on test separately):
+- **P21 (finite-time recovery):** 1.8 ≤ ratio ≤ 4 on both.
+  - Expected value about 2.9: ρ½·τ ≈ 0.9 at τ ≈ 400 in the intermediate fits (§7), so ρ½ ≈ 0.0022.
+  - Pure 1/τ would give 2.5. The slow rise of ρ½·τ at smaller τ points slightly higher.
+- **P21-alt (equilibrium):** ratio ≤ 1.3 on both. ρ½ is a property of the forces, not of the budget.
+- **Between 1.3 and 1.8, or val and test disagreeing:** partial. Report as is.
+- **Secondary:**
+  - v at ρ = 0 is less negative after 2 epochs than after 5 (−88.7): the weak ρ = 0 drift has had less time.
+  - The curve still fits all 6 points with max error ≤ 3 nats.
+
+**What could confound it.**
+- Two epochs also means less repetition of the data and a lower final u (≈ 100 instead of ≈ 115). Margins saturate
+  less, which keeps crossed pairs "live" for longer. That would make c larger and pull the ratio below 2.5.
+- The warm-up is 41 steps instead of 102, so the early dip happens at higher learning rate. All ρ ≤ 0.01 share it, so
+  it moves v₀ more than ρ½.
+- Neither confound would produce ratio ≤ 1.3 under finite-time recovery, so the two hypotheses remain separable.
+
+**Cost.** 6 runs × ≈ 1.9 h (810 steps at ≈ 5.2 s plus evaluation), in 3 pair jobs of ≈ 2 h, ≈ 12 GPU-h in total.
+The runs collect themselves into `results/qwen3-4b/runs/` when they finish.
 
 ## 8. Other tests and open points
 

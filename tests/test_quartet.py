@@ -179,10 +179,10 @@ def test_finished_run_is_not_restarted(reference):
 def test_T4_overfit_small(reference):
     """Tiny model, 8 quartets, high LR: training pairwise accuracy must reach 1 and u must grow."""
     import shutil
-    shutil.rmtree(ROOT / "runs_debug/tiny-debug/rho0.5_lr0.01_beta0.1_seed0", ignore_errors=True)
+    shutil.rmtree(ROOT / "runs_debug/tiny-debug/rho0.5_lr0.01_beta0.1_seed0_ep200", ignore_errors=True)
     r = run_train("--rho", "0.5", "--seed", "0", "--limit-train", "8", "--max-steps", "60", "--set",
                   "train.lr=0.01", "train.epochs=200", "train.batch_quartets=4", "train.warmup_ratio=0",
                   "eval.dense_every=1000", "eval.sparse_every=1000", "eval.save_adapters=none")
     assert r.returncode == 0, r.stdout + r.stderr
-    log = [json.loads(l) for l in open(ROOT / "runs_debug/tiny-debug/rho0.5_lr0.01_beta0.1_seed0/train_log.jsonl")]
+    log = [json.loads(l) for l in open(ROOT / "runs_debug/tiny-debug/rho0.5_lr0.01_beta0.1_seed0_ep200/train_log.jsonl")]
     assert log[-1]["pairwise_acc"] == 1.0 and log[-1]["u"] > log[0]["u"] + 1.0

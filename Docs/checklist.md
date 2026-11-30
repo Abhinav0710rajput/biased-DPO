@@ -147,8 +147,12 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
       partly; post hoc: ρ½ ∝ 1/τ, finite-time recovery. Report: `cd src/analysis && python followup_report.py`.
 - [ ] Seeds 1–2 at ρ = 0.0003 and 0.01 (never submitted; ρ = 0.001 and 0.003 done 2026-11-30):
       `bash scripts/hpc/submit_pair.sh 06:00:00 4b-lowrho-s<seed> python train.py --model qwen3-4b --rho 0.0003 --seed <seed> :: python train.py --model qwen3-4b --rho 0.01 --seed <seed>`
-- [ ] Optional, P21 (`Docs/v_hyperbola.md` §7): half-budget runs (`--set train.epochs=2.5`) at ρ ∈ {0, 0.001, 0.003,
-      0.01}, seed 0; record the prediction in plan §3 before submitting.
+- [ ] P21, training budget (added 2026-11-30; design + predictions: `Docs/v_hyperbola.md` §7.1, plan §3): 2-epoch runs
+      at ρ ∈ {0, 0.001, 0.003, 0.01, 0.02, 1}, seed 0 (folders `…_seed0_ep2`). Three pair jobs, ≈ 2 h each:
+      `bash scripts/hpc/submit_pair.sh 03:30:00 4b-ep2-a python train.py --model qwen3-4b --rho 0 --seed 0 --set train.epochs=2 :: python train.py --model qwen3-4b --rho 1 --seed 0 --set train.epochs=2`
+      `bash scripts/hpc/submit_pair.sh 03:30:00 4b-ep2-b python train.py --model qwen3-4b --rho 0.001 --seed 0 --set train.epochs=2 :: python train.py --model qwen3-4b --rho 0.003 --seed 0 --set train.epochs=2`
+      `bash scripts/hpc/submit_pair.sh 03:30:00 4b-ep2-c python train.py --model qwen3-4b --rho 0.01 --seed 0 --set train.epochs=2 :: python train.py --model qwen3-4b --rho 0.02 --seed 0 --set train.epochs=2`
+      Then push the collected runs and `cd src/analysis && python p21_budget.py`.
 - [x] ~~ρ = 0.75~~ **dropped 2026-11-30**: the 11-point grid (0 … 1, incl. 0.0003–0.125) already fixes the curve shape; v is at its floor from ρ = 0.05, and 0.75 could only refine a ≈ 0.5-nat w difference between 0.5 and 1 (reason recorded in plan §18, ρ grid row)
 - [ ] ρ = 0.5 (seed 0: already done by the LR sweep). Seeds 1, 2: alone with `submit.sh`, or paired with that
       seed's ties baseline (A5), which takes about as long:
