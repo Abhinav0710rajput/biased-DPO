@@ -321,6 +321,18 @@ answer-level fact gap is 18.7 nats warm vs 29.1 neutral. Training closes about 7
 - Δ may be small next to its uncertainty (paired SE about 1 point on HaluEval test); a null Δ everywhere is the plan's
   "scores move but generation doesn't" outcome (§3) and narrows the claim to ranking.
 
+**Predictions for the force probe (recorded 2026-11-30, before running).** Mechanism proposed for the v hyperbola
+(`Docs/v_hyperbola_mechanism.md`): matched training lowers v indirectly (prefix tokens lose probability as a side
+effect), crossed training restores it, and the plateau is where the two balance. Measured directly by a tiny matched-only
+vs crossed-only update from the same checkpoint (seed 0, ρ ∈ {0, 0.001, 0.003, 0.02, 0.25, 1}, steps 0, 50, 100, 150,
+200, 300, 500, 1000, 2025). Full design and the exact predictions: `Docs/force_probe.md`.
+- **P14 (drift from matched updates):** Δv_matched < 0 along the ρ = 0 run (steps 50–1000), mostly on prefix tokens;
+  at step 0 Δv_matched = Δv_crossed < 0.
+- **P15 (restoring force from crossed updates):** Δv_crossed > 0 whenever v ≤ −10, mostly on prefix tokens, shrinking
+  as v recovers; Δv_crossed − Δv_matched > 0 at every step after 0.
+- **P16 (balance):** at steps 1000 and 2025 of each 0 < ρ < 1 run, |(1−ρ)·R_m + ρ·R_c| ≤ 0.3 × the larger of the two
+  terms (plain-gradient first-order rates).
+
 ---
 
 ## 4. Data sources

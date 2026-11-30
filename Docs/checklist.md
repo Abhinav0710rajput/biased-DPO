@@ -123,8 +123,12 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
   Seeds 1–2 done 2026-11-28: w −2.32 ± 0.10 (0.02), −3.09 ± 0.06 (0.05); replicates.
 - [x] ρ = 0.125 and ρ = 0.25, seed 1 (done 2026-11-27)
 - [x] ρ = 0.125 and ρ = 0.25, seed 2 (done 2026-11-28; the 4B β = 0.1 grid now has 3 seeds at every ρ of the main grid)
-- [ ] ρ = 0.0003 + 0.001 and ρ = 0.003 + 0.01, seed 0 (added 2026-11-28; predictions P10, P11 in plan §3): where v's
-      hyperbola has its midpoint. Seeds 1–2 only where the shape matters.
+- [x] ρ = 0.0003 + 0.001 and ρ = 0.003 + 0.01, seed 0 (added 2026-11-28; predictions P10, P11 in plan §3): where v's
+      hyperbola has its midpoint. Seeds 1–2 only where the shape matters. Seed 0 done 2026-11-30 (single ρ½ ≈ 0.0007
+      fits all 11 ρ on val/test); seeds 1–2 running.
+- [ ] Force probe (added 2026-11-30; design + predictions P14–P16: `Docs/force_probe.md`): tiny matched-only vs
+      crossed-only update from the same checkpoint, Δv on held-out; seed 0, ρ ∈ {0, 0.001, 0.003, 0.02, 0.25, 1},
+      steps 0, 50, 100, 150, 200, 300, 500, 1000, 2025. One pair job (`4b-force`), ≈ 3 h.
 - [x] ~~ρ = 0.75~~ **dropped 2026-11-30**: the 11-point grid (0 … 1, incl. 0.0003–0.125) already fixes the curve shape; v is at its floor from ρ = 0.05, and 0.75 could only refine a ≈ 0.5-nat w difference between 0.5 and 1 (reason recorded in plan §18, ρ grid row)
 - [ ] ρ = 0.5 (seed 0: already done by the LR sweep). Seeds 1, 2: alone with `submit.sh`, or paired with that
       seed's ties baseline (A5), which takes about as long:
