@@ -170,7 +170,10 @@ def test_train_resume_and_T3_T6(reference):
 def test_finished_run_is_not_restarted(reference):
     r = run_train("--rho", "1", "--seed", "0", "--limit-train", "16", "--max-steps", "6", "--set",
                   "eval.dense_every=3", "train.resume_every=2")
-    assert r.returncode != 0 and "already finished" in (r.stdout + r.stderr)
+    # since 2026-11-30 a finished run exits cleanly (after collecting its results), so a re-submitted pair job does
+    # not show as FAILED; it must still not train again
+    out = r.stdout + r.stderr
+    assert r.returncode == 0 and "already finished" in out and "[eval step" not in out, out
 
 
 def test_T4_overfit_small(reference):

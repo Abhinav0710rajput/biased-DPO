@@ -2,7 +2,13 @@
 runs end up in one place. Large files (LoRA adapters, resume state) stay in runs/.
 
   python src/train/collect.py                      # all models, all runs (re-run any time; overwrites)
+  python src/train/collect.py --model qwen3-1.7b   # one model
+  python src/train/collect.py --model qwen3-1.7b --run rho0_lr5e-06_beta0.1_seed0   # one run (+ that model's setup)
   bash scripts/hpc/collect_results.sh              # same, on the cluster (inside the container)
+
+train.py calls collect_one() for its own run when it finishes (and when re-submitted after finishing), so results/
+is filled without a separate step; commit and push stay manual. Files are written atomically (temporary file, then
+rename), so two runs of a pair job finishing at the same time cannot leave a half-written file.
 
 results/<model>/
   setup/                 one copy per model (the untrained model is the same for everyone). Written by whoever
@@ -36,6 +42,10 @@ RUN_FILES = ["config.json", "summary.json", "eval_log.jsonl", "train_log.jsonl",
 STEP_RE = re.compile(r"step_(\d{5})(_posthoc)?\.npz$")
 
 
+def _tmp(dst: Path, suffix: str = "") -> Path:
+    return dst.with_name(f".{dst.name}.{os.getpid()}.tmp{suffix}")
+
+
 def copy(src: Path, dst: Path, keep_existing: bool = False) -> bool:
     if not src.exists():
         return False
@@ -44,8 +54,17 @@ def copy(src: Path, dst: Path, keep_existing: bool = False) -> bool:
             print(f"  kept the existing {dst.relative_to(ROOT)} (yours differs; --overwrite-setup to replace)")
         return False
     dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(src, dst)
+    tmp = _tmp(dst)
+    shutil.copy2(src, tmp)
+    os.replace(tmp, dst)
     return True
+
+
+def save_npz(dst: Path, **arrays) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = _tmp(dst, ".npz")                  # savez appends .npz to names without it
+    np.savez_compressed(tmp, **arrays)
+    os.replace(tmp, dst)
 
 
 def load_ref(ref_dir: Path) -> dict:
@@ -90,10 +109,51 @@ def run_arrays(run: Path, ref: dict) -> tuple[dict, dict]:
     return scores, tokens
 
 
+def collect_setup(model_dir: Path, out_model: Path, overwrite: bool) -> tuple[int, dict]:
+    """Untrained-model files (one copy per model) and the reference cache; returns (files written, reference)."""
+    setup, keep = out_model / "setup", not overwrite
+    n = sum(copy(model_dir / src, setup / dst, keep) for src, dst in SETUP_FILES.items())
+    n += copy(ROOT / "runs_smoke" / model_dir.name / "smoke_report.json", setup / "smoke_report.json", keep)
+    ref_dir = model_dir / "reference"
+    ref = load_ref(ref_dir) if ref_dir.exists() else {}
+    if ref and (overwrite or not (setup / "reference_tokens.npz").exists()):
+        save_npz(setup / "reference_tokens.npz", **{f"{s}_{k}": v for s, d in ref.items() for k, v in d.items()})
+        n += 1
+    return n, ref
+
+
+def collect_run(run: Path, out_model: Path, ref: dict) -> str:
+    dst = out_model / "runs" / run.name
+    for f in RUN_FILES:
+        copy(run / f, dst / f)
+    if ref:
+        scores, tokens = run_arrays(run, ref)
+        if scores:
+            save_npz(dst / "quartet_scores.npz", **scores)
+        if tokens:
+            save_npz(dst / "token_r.npz", **tokens)
+    return "finished" if (run / "summary.json").exists() else "in progress"
+
+
+def collect_one(model: str, run_name: str, runs: str = "runs", out: str = "results") -> None:
+    """One run plus its model's setup files. Called by train.py at the end of a run."""
+    model_dir, out_model = ROOT / runs / model, ROOT / out / model
+    run = model_dir / run_name
+    if not (run / "config.json").exists():
+        raise FileNotFoundError(f"no run at {run}")
+    n_setup, ref = collect_setup(model_dir, out_model, overwrite=False)
+    state = collect_run(run, out_model, ref)
+    print(f"collected {model}/{run_name} ({state}; {n_setup} setup files) -> {out_model}. "
+          f"Next: git add results && git commit && git push")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="runs")
     ap.add_argument("--out", default="results")
+    ap.add_argument("--model", nargs="*", default=None, help="only these models (default: all)")
+    ap.add_argument("--run", nargs="*", default=None, help="only these run folders (default: all runs, plus gen and "
+                    "force-probe files)")
     ap.add_argument("--overwrite-setup", action="store_true", help="replace results/<model>/setup/ with yours")
     args = ap.parse_args()
     runs_root, out_root = ROOT / args.runs, ROOT / args.out
@@ -101,33 +161,19 @@ def main():
         raise SystemExit(f"nothing to collect: {runs_root} does not exist")
     for model_dir in sorted(p for p in runs_root.iterdir() if p.is_dir()):
         model = model_dir.name
+        if args.model and model not in args.model:
+            continue
         out_model = out_root / model
-        setup = out_model / "setup"
-        keep = not args.overwrite_setup
-        n_setup = sum(copy(model_dir / src, setup / dst, keep) for src, dst in SETUP_FILES.items())
-        n_setup += copy(ROOT / "runs_smoke" / model / "smoke_report.json", setup / "smoke_report.json", keep)
-        ref_dir = model_dir / "reference"
-        ref = load_ref(ref_dir) if ref_dir.exists() else {}
-        if ref and (args.overwrite_setup or not (setup / "reference_tokens.npz").exists()):
-            setup.mkdir(parents=True, exist_ok=True)
-            np.savez_compressed(setup / "reference_tokens.npz",
-                                **{f"{s}_{k}": v for s, d in ref.items() for k, v in d.items()})
-            n_setup += 1
+        n_setup, ref = collect_setup(model_dir, out_model, args.overwrite_setup)
         n_runs = 0
         for run in sorted(p for p in model_dir.iterdir() if p.is_dir() and (p / "config.json").exists()):
-            dst = out_model / "runs" / run.name
-            for f in RUN_FILES:
-                copy(run / f, dst / f)
-            if ref:
-                scores, tokens = run_arrays(run, ref)
-                if scores:
-                    np.savez_compressed(dst / "quartet_scores.npz", **scores)
-                if tokens:
-                    np.savez_compressed(dst / "token_r.npz", **tokens)
-            state = "finished" if (run / "summary.json").exists() else "in progress"
-            print(f"  {model}/{run.name}: {state}")
+            if args.run and run.name not in args.run:
+                continue
+            print(f"  {model}/{run.name}: {collect_run(run, out_model, ref)}")
             n_runs += 1
         print(f"{model}: {n_setup} setup files written, {n_runs} runs -> {out_model.relative_to(ROOT)}")
+        if args.run:
+            continue
         # generation evaluation (src/eval/generate.py): summaries, per-generation labels and free generations.
         # The full forced-prefix completions (<tone>.jsonl.gz) are large and stay in runs/.
         # gen_<tag>/ = side experiments (generate.py --tag), collected the same way

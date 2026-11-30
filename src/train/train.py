@@ -291,6 +291,20 @@ class Run:
         json.dump(summary, open(self.dir / "summary.json", "w"), indent=1)
         shutil.rmtree(self.dir / "resume", ignore_errors=True)
         print(f"done: best val u {best['u']:.3f} at step {best['step']} -> {self.dir}")
+        collect_results(self.cfg)
+
+
+def collect_results(cfg: dict) -> None:
+    """Copy this run's shareable files into results/<model>/ (collect.py). Only for real runs (output root `runs`).
+    Training is already finished here, so a failure is reported and never fails the job; collect.py can be re-run."""
+    if cfg["output"]["root"] != "runs":
+        return
+    try:
+        from collect import collect_one
+        collect_one(cfg["model"]["name"], run_dir(cfg).name)
+    except Exception as e:  # noqa: BLE001
+        print(f"WARNING: collecting results failed ({type(e).__name__}: {e}). Later: "
+              f"python collect.py --model {cfg['model']['name']} --run {run_dir(cfg).name}")
 
 
 def main():
@@ -315,6 +329,10 @@ def main():
         cfg["objective"]["rho"] = 0.0 if cfg["objective"]["name"] == "ties" else 1.0
     if (args.limit_train or args.max_steps) and cfg["output"]["root"] == "runs":
         cfg["output"]["root"] = "runs_debug"          # debug runs never land next to real ones
+    if (run_dir(cfg) / "summary.json").exists():      # re-submitted after finishing: collect, then stop
+        print(f"{run_dir(cfg)} is already finished (summary.json exists)")
+        collect_results(cfg)
+        return
     Run(cfg, args.limit_train, args.max_steps, args.stop_after).fit()
 
 

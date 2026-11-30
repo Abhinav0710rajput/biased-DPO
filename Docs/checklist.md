@@ -4,8 +4,8 @@ Order of work for the DPO experiments. Decisions and their reasons are in `Docs/
 this file is the to-do list with the exact commands. Tick items as they are done (with the date).
 
 **Model lineup:** Qwen3-4B main (ρ ∈ {0, 0.02, 0.05, 0.125, 0.25, 0.5, 1} × 3 seeds, ρ ∈ {0.0003, 0.001, 0.003, 0.01} × 3 seeds, + baselines; 0.75 dropped 2026-11-30). Qwen3-1.7B
-and OLMo-2-7B-Instruct (scaling + second family): ρ ∈ {0, 0.003, 0.01, 1} × 3 seeds, plus ρ = 0.5 seed 0 from the
-LR sweep (changed 2026-11-30, see Phase B). Qwen3-8B deferred. **Qwen3-4B is finished first (Phase A); the other
+and OLMo-2-7B-Instruct (scaling + second family): ρ ∈ {0, 0.003, 0.01, 1} × 2 seeds, plus ρ = 0.5 seed 0 from the
+LR sweep (changed 2026-11-30, see Phase B); run by teammates in parallel with Phase A. Qwen3-8B deferred. **Qwen3-4B is finished first (Phase A); the other
 models follow (Phase B) before the extras (Phase C).**
 
 **Priorities (set 2026-11-30):**
@@ -13,7 +13,8 @@ models follow (Phase B) before the extras (Phase C).**
 2. Forced-prefix generation analysis (4B): predictions P12 / P12-alt / P13 (plan §3).
 3. The v hyperbola: explain it on 4B only (force probe P14–P16, `Docs/force_probe.md`; mechanism
    `Docs/v_hyperbola_mechanism.md`), then test the fitted law on 1.7B and OLMo (P17). The same runs give the
-   cross-model u/v/w analysis (scaling 1.7B → 4B, and Qwen vs OLMo).
+   cross-model u/v/w analysis (scaling 1.7B → 4B, and Qwen vs OLMo). No generation and no force probe on these
+   models. Phase B runs in parallel (teammates), so it is not blocked by 1–2.
 
 **Fixed for every run:** β = 0.1, LoRA r = 16 / α = 32 / dropout 0 / all linear layers, 16 quartets per step,
 5 epochs (≈ 2,025 steps), cosine schedule with 5% warmup, bf16. Evaluation on **val** at step 0, every 25 steps
@@ -165,16 +166,28 @@ SFT was dropped (2026-11-24): it never sees incorrect answers, so it says little
 
 ## Phase B: Qwen3-1.7B, OLMo-2-7B (Qwen3-8B deferred)
 
-**Changed 2026-11-30.** Grid per model: ρ ∈ {0, 0.003, 0.01, 1} × 3 seeds (was {0, 0.5, 1}). Reason: on 4B, v's
+**Changed 2026-11-30.** Grid per model: ρ ∈ {0, 0.003, 0.01, 1} × seeds {0, 1} (was {0, 0.5, 1} × 3 seeds; 2 seeds
+to fit two models into the teammates' budget). Reason: on 4B, v's
 half-point is ρ½ ≈ 0.0007 and v sits at its floor from ρ ≈ 0.02, so {0, 0.5, 1} would show only v₀ and the floor and
 could not test the hyperbola. 0.003 and 0.01 lie on the steep part at 4B (val v −19.4, −5.9), and all four values
-exist at 4B with 3 seeds, so the cross-model u/v/w comparison uses the same ρ. The LR sweep stays at ρ = 0.5 (same
+exist at 4B with 3 seeds, so the cross-model u/v/w comparison uses the same ρ (4B seeds 0–1 for a like-for-like
+comparison, all three for 4B's own numbers). The LR sweep stays at ρ = 0.5 (same
 protocol as 4B); its winner adds ρ = 0.5, seed 0 as a fifth point for the fit. Qwen3-8B is deferred (not needed for
-the hyperbola test; add later for 1.7B → 4B → 8B if compute allows). The force probe stays 4B-only.
+the hyperbola test; add later for 1.7B → 4B → 8B if compute allows). The force probe and the generation
+evaluation stay 4B-only.
 
-For each model: A1 (open-book, reference cache, untrained u/v/w) → A2 on GPU → LR sweep at ρ = 0.5 (3 runs) →
-ρ ∈ {0, 0.003, 0.01, 1} × 3 seeds (seed 0 first) → hyperbola test P17 (plan §3) → same u/v/w analysis as 4B;
-scaling and cross-family plots. Downloads: `bash scripts/hpc/download_models.sh qwen3-1.7b olmo2-7b`.
+Every job for one model goes through `scripts/hpc/phase_b.sh <model> <stage> [seed]` (model `qwen3-1.7b` or
+`olmo2-7b`); one teammate per model, so run folders and `results/<model>/setup/` never collide. Each training run
+collects its own results into `results/<model>/` when it finishes; commit and push them after each job. Stages,
+each after the previous one has finished and been checked:
+1. `download` (login node) → `smoke` (must print ALL PASSED; if its projected hours per run exceed the script's
+   time limit, 6 h for 1.7B and 12 h for OLMo, both unmeasured, pass `RUN_TIME=hh:mm:ss`)
+2. `setup` (open-book + reference cache; collect with `python src/train/collect.py --model <model>` and push) →
+   `sanity` (T1/T2/T3/T6 PASS)
+3. `sweep` (3 runs at ρ = 0.5, seed 0) → `pick-lr` (writes `results/<model>/lr_sweep.json`; a winner at the grid
+   edge stops `grid` until the decision is recorded, then `LR=<value>`)
+4. `grid 0`, then `grid 1` (two pair jobs each)
+5. Hyperbola test P17 (plan §3) and the same u/v/w analysis as 4B; scaling and cross-family plots.
 Extension rule (fixed in advance, P17): if seed-0 v at ρ = 0.003 is within 3 nats of v at ρ = 1, ρ½ is below the
 grid; add ρ ∈ {0.0003, 0.001}, seed 0.
 
