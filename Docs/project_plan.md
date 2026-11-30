@@ -350,6 +350,15 @@ vs crossed-only update from the same checkpoint (seed 0, ρ ∈ {0, 0.001, 0.003
   P19-alt: ≥ ⅔.
 - **P20 (Adam amplifies the crossed signal):** at step 500, the Adam-scaled net rate (1−ρ)R^P_m + ρR^P_c > 0 in both
   runs, and the crossed share is larger than with plain rates.
+- **Outcome (2026-11-30, `Docs/v_hyperbola.md` §6.1, §7):**
+  - P18 fails in the opposite direction. With 1,024 quartets the late net rate is +18 ± 6 and the late matched drift
+    +7.6 ± 5.2, so the earlier "late drift" was sampling error of the 256-quartet subset.
+  - P19 is inconclusive. The Adam arm reproduced the rise (+14.2 / +16.0 vs +16.2 / +15.6 original), but the
+    plain-gradient arm diverged (u → −142 / −119).
+  - P20 partly holds: the crossed share rises 1.3–1.5×, but the scaled net is not reliably > 0.
+  - Post hoc: the restoring force is superlinear (R_c ∝ (floor − v)^1.6), and ρ½ fitted along training follows 1/τ
+    (ρ½·τ = 0.8–1.2). So the curve is a finite-time recovery, not an equilibrium. The force-probe estimate
+    ρ½ ≈ 0.0010 is withdrawn. Proposed test P21 (half training budget → ρ½ 1.5–2.5×) is not yet run.
 
 **Predictions for the hyperbola on other models (recorded 2026-11-30, before any Phase B run).** Law fitted on 4B:
 v(ρ) = floor + (v₀ − floor)/(1 + ρ/ρ½), ρ½ ≈ 0.0007 (val and test). Tested on Qwen3-1.7B and OLMo-2-7B-Instruct

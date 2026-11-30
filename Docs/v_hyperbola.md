@@ -14,13 +14,18 @@ outcomes are written below them.*
 | numbers | script | output |
 |---|---|---|
 | §1 and §3.1 | `src/analysis/v_hyperbola_numbers.py` | `results/qwen3-4b/figures/v_hyperbola_numbers_beta0.1.json` |
+| follow-up (§6.1, §7) | `src/analysis/followup_report.py` | `results/qwen3-4b/figures/followup_beta0.1.json`, `figures/followup.png` |
 | position split | `src/analysis/position.py` | — |
 | force probe (§5) | `src/analysis/force_probe_report.py` | `results/qwen3-4b/force_probe/summary.json`, `figures/force_probe.png` |
 
 `src/analysis/verify_results.py` checks every analysis output against a recomputation from the per-quartet scores.
 
-Values are at the best-validation-u checkpoint unless stated otherwise. 3 seeds at ρ ∈ {0, 0.02, 0.05, 0.125, 0.25,
-0.5, 1}; 1 seed at ρ ∈ {0.0003, 0.001, 0.003, 0.01} (seeds 1–2 running).
+Values are at the best-validation-u checkpoint unless stated otherwise. 3 seeds at ρ ∈ {0, 0.001, 0.003, 0.02, 0.05,
+0.125, 0.25, 0.5, 1}; 1 seed at ρ ∈ {0.0003, 0.01} (seeds 1–2 not yet run).
+
+**Status (2026-11-30, after the follow-up).** The explanation in §2–3 was revised twice: once after the force probe
+(§5) and once after the follow-up (§6.1, §7). The current version is that the curve is a finite-time recovery, not an
+equilibrium.
 
 ---
 
@@ -32,14 +37,17 @@ The tone gap v = ½(CW+IW) − ½(CN+IN), in r = log π − log π_ref, fits one
 
 | set | v₀ (ρ = 0) | floor | ρ½ | max. error |
 |---|---|---|---|---|
-| HaluEval val | −88.9 | −1.07 | 0.00072 | 1.3 nats |
-| HaluEval test | −89.4 | −2.87 | 0.00075 | 1.4 nats |
-| SciQ | −69.2 | −3.95 | 0.0015 (drifts 0.0009 → 0.0023 with ρ) | 4.0 nats |
+| HaluEval val | −88.6 | −1.03 | 0.00077 | 1.6 nats |
+| HaluEval test | −89.1 | −2.82 | 0.00079 | 1.6 nats |
+| SciQ | −69.5 | −4.00 | 0.0014 | 4.3 nats |
 
 How the fit is done: unweighted least squares on the per-ρ seed means, exact for v₀ and floor at each ρ½ on a fine
-log grid. Fitting seed 0 alone gives the same ρ½ to within 0.00002 on val and test.
+log grid.
+- With seed 0 only (before seeds 1–2 at ρ = 0.001 and 0.003 existed), ρ½ was 0.00072 (val) and 0.00073 (test). So
+  the added seeds moved it by less than 10 %.
+- Seeds agree: val v = −39.8 ± 2.3 at ρ = 0.001 and −20.6 ± 1.2 at ρ = 0.003 (mean ± SD over 3 seeds).
 
-So 0.07 % crossed pairs remove half of the tone gap, and 1 % remove about 95 %. For ρ ≫ ρ½ the same curve reads
+So 0.08 % crossed pairs remove half of the tone gap, and 1 % remove about 93 %. For ρ ≫ ρ½ the same curve reads
 ρ · (v − floor) ≈ constant, the "v ∝ 1/ρ" pattern we noticed first.
 
 Three more facts the explanation has to cover:
@@ -47,39 +55,44 @@ Three more facts the explanation has to cover:
   about −5 from ρ = 0.02 on. Answer-token v changes slowly and roughly linearly in log ρ (−5.4 → −2.7), with no
   half-point.
 - **Every run first drifts, then recovers.** At step 100, val v is −61.8 / −53.0 / −39.6 / −15.8 at
-  ρ = 0 / 0.02 / 0.05 / 0.125 (3-seed means); every run with ρ ≤ 0.01 is at −59 to −63. Runs with ρ > 0 then climb
+  ρ = 0 / 0.02 / 0.05 / 0.125 (seed means); every run with ρ ≤ 0.01 is at −59 to −63. Runs with ρ > 0 then climb
   back. ρ = 0 keeps drifting slowly (−74.8 at step 400, −89.1 at step 2025).
-- **w moves on a ~40× larger ρ scale.** Its half-point is ρ_w ≈ 0.03: 0.032 val, 0.028 test, 0.035 SciQ, fitted for
+- **w moves on a ~40× larger ρ scale.** Its half-point is ρ_w ≈ 0.03: 0.035 val, 0.029 test, 0.039 SciQ, fitted for
   ρ ≤ 0.25 as w = w₀ + Δ·ρ/(ρ + ρ_w). So the explanation for v must not apply to w unchanged.
 
-## 2. The explanation in one paragraph (current version, revised after the force probe)
+## 2. The explanation in one paragraph (current version, revised after the follow-up)
 
-Two forces act on v; the curve is where they balance.
+The curve is how far each run has **recovered** by the end of a fixed training budget, after a shared early dip. It
+is not a balance point.
 
-**A drift pushes v down.** Matched pairs never compare a warm with a neutral response, so their loss has no term in
-v. Training still lowers the probability of prefix tokens as a side effect, and warm prefixes have more tokens that
-can be lowered.
-- *Measured (§5):* the drift is mostly one large early push, shared by every run, in the first ~100 steps. After that
-  it is a weak, roughly constant drift D ≈ 14 (plain-gradient units).
-- It does not fade as v approaches v₀. So v₀ is simply where the ρ = 0 run ends after 2,025 steps.
+1. **A shared early dip.** In the first ~100 steps every run's v falls, because the matched and crossed gradients
+   start out identical (step 0: cos = 0.9995). The matched-only rate is −600 to −665 per unit plain-gradient step,
+   97 % on prefix tokens. Runs with ρ ≤ 0.01 all reach −59 to −63 by step 100.
+2. **Little drift after that.** With 1,024 training quartets, the late matched-only rate is +7.6 ± 5.2 (steps 1000
+   and 2025, 4 runs): indistinguishable from zero. A weak drift remains at ρ = 0, whose v still falls from −62 at step
+   100 to −89 at the end, but it does not set the curve.
+3. **A restoring force from crossed pairs.** Only crossed pairs have v in their margin, so only they pull v back. The
+   pull grows faster than linearly with the distance from the floor: R_c ∝ (floor − v)^1.6 over 50 checkpoints, about
+   90 % on prefix tokens. Its size per step is proportional to ρ.
+4. **A finite budget.** A pull of size ρ·c·(floor − v)^p, acting for a cumulative learning rate τ, leaves
+   v − floor = (v_dip − floor) / [1 + (p−1)·ρ·c·|v_dip − floor|^(p−1)·τ]^(1/(p−1)). For p = 2 that is exactly
+   v = floor + (v_dip − floor)/(1 + ρ/ρ½) with ρ½ = 1 / (c·|v_dip − floor|·τ); for p = 1.6 it is close to it.
+5. **The test that separates this from an equilibrium:** ρ½ should shrink as τ grows. It does. Fitted at each
+   validation step, ρ½ falls 10× from step 200 (0.0079) to the end (0.00078), and ρ½·τ stays at 0.8–1.2 (§7). An
+   equilibrium would have stopped moving once the forces balanced.
 
-**A restoring force pulls v back.** It comes only from crossed pairs, because only they have v in their margin. Its
-strength is proportional to ρ and to how far v is from the floor.
-- *Measured (§5):* rate ≈ k · (floor − v) with k ≈ 150, about 90 % on prefix tokens.
+**Why the dip hits warm text more** (§3.1): the side effect is "squeezing", a loss of probability on uncertain
+tokens, and warm prefixes have 3× as many uncertain tokens. So v₀ is where the shared dip and the weak ρ = 0 drift
+leave the tone gap, not a preference against warmth as such.
 
-**The balance.** A constant drift against a restoring force ρ·k·(floor − v) balances at v − floor = −D/(ρk): the 1/ρ
-tail of the curve.
-- So ρ½ = D / (k · |v₀ − floor|). The measured rates give ≈ 0.0010, against 0.0007 from the fit.
-- ρ½ is tiny because the drift is a weak side effect, while the crossed gradient is direct and stays unsaturated
-  while v is large.
-
-**What the first version got wrong.** It modelled the drift as a pull toward v₀ with a stiffness a, i.e.
-dv/dt = −a(v − v₀), so that ρ½ = a/k. That predicts the same curve. The force probe shows instead that the drift does
-not weaken near v₀, and that the restoring force points to the floor, not to 0.
-
-**Still open.** The plain-gradient balance leans slightly toward the drift (a factor of about 2–3, within noise),
-while v keeps rising at low ρ late in training. The follow-up in §6 tests whether Adam's per-parameter scaling closes
-that gap.
+**What earlier versions said, and why they changed.**
+- **First version (before the force probe).** A drift pulling v toward v₀ with stiffness a, against a linear
+  restoring force ρ·k·v, with equilibrium v* = v₀/(1 + ρ/ρ½) and ρ½ = a/k. The force probe found that the drift does
+  not weaken near v₀ and that the restoring force points to the floor, not to 0.
+- **Second version (after the force probe).** A constant late drift D against a linear restoring force, with
+  equilibrium v − floor = −D/(ρk), giving ρ½ = D/(k|v₀ − floor|) ≈ 0.0010. The follow-up found that D was an
+  artefact of the 256-quartet probe (with 1,024 quartets, D ≈ 0). The restoring force is not linear, and ρ½ keeps
+  moving with τ. That estimate is withdrawn.
 
 ## 3. Step by step
 
@@ -113,7 +126,10 @@ this dataset the warm phrasing is the less predictable text.
 plain-gradient step).
 - It is −600 to −665 at steps 0–50, 20+ SE from zero and 97 % on prefix tokens.
 - After step 100 it is small and noisy.
-- At steps 1000 and 2025 it is negative in every run (pooled −13.7 ± 2.9), including ρ = 0 at v ≈ −90.
+- At steps 1000 and 2025 the 256-quartet probe found it negative in every run (pooled −13.7 ± 2.9), but the
+  1,024-quartet probe found +7.6 ± 5.2 at the same checkpoints (§6.1). So the late drift is indistinguishable from
+  zero. The small probe's error bar was too narrow, because every checkpoint reused the same 256 quartets and
+  shared their sampling error.
 
 ### 3.2 Where the restoring force comes from: only crossed pairs see v
 
@@ -135,45 +151,57 @@ Evidence that it acts on the difference only:
 - So the crossed loss cancels the warm-vs-neutral part of the drift and leaves the shared part alone.
 
 **Measured (§5).**
-- The crossed-only rate is R_c ≈ 153 × (floor − v) (median; range ≈ 120–240) wherever v ≤ −10, 76–93 % on prefix
-  tokens.
+- The crossed-only rate is positive wherever v ≤ −10 (76–93 % on prefix tokens). It grows as (floor − v)^1.6 over
+  both probes (exponent 1.4 at steps 100–300, 1.7 from step 500; `followup.png` panel b). The ratio R_c/(floor − v)
+  is ≈ 150 where v is far from the floor and much smaller near it.
 - Near v ≈ 0 a crossed update lowers v slightly. Its zero lies below 0, toward the floor.
 
-### 3.3 The balance gives the curve
+### 3.3 Finite-time recovery gives the curve
 
-With a weak, constant drift D and a restoring rate ρ·k·(floor − v):
+After the dip, v recovers under the crossed pull while the drift is small:
 
-  dv/dt ≈ −D + ρ k (floor − v)   ⇒   v* − floor = −D / (ρ k)
+  dv/dτ ≈ ρ · c · (floor − v)^p,   with p ≈ 1.6 (measured) and τ = cumulative learning rate
 
-That is the 1/ρ tail of v(ρ) = floor + (v₀ − floor)/(1 + ρ/ρ½), with ρ½ = D / (k · |v₀ − floor|). At small ρ the
-balance point is beyond what 2,025 steps reach, so v stays near where the ρ = 0 run ends (v₀). The fitted curve joins
-the two regimes.
+Integrating from the dip value v_dip:
 
-**From the measured rates (§5, post hoc):** D = 13.7, k = 153 and v₀ − floor = −89.1 give ρ½ ≈ 0.0010 (0.0009–0.0012
-over the spread of k). The fit gives 0.0007.
+  (floor − v)^(1−p) = (floor − v_dip)^(1−p) + (p − 1) · ρ · c · τ
+
+- **For p = 2** this is exactly v = floor + (v_dip − floor)/(1 + ρ/ρ½), with ρ½ = 1/(c · |v_dip − floor| · τ).
+- **For p = 1.6** the curve in ρ has the same two regimes: flat at v_dip for ρ·τ small, and a power-law tail for ρ·τ
+  large. The single-ρ½ form fits all 11 ρ to within 1.6 nats on val and test.
+- **For p = 1** (a linear force) recovery would be exponential in ρ·τ, and the curve in ρ would bend much more
+  sharply. That shape does not fit: an exponential through the ρ = 0 and ρ = 0.001 points misses ρ = 0.003 by more than
+  10 nats (checked ad hoc, not in a script).
+
+**What the model predicts, and what we see:**
+- **ρ½ ∝ 1/τ.** Fitted at each validation step, ρ½ falls from 0.0079 at step 200 to 0.00078 at the end. ρ½·τ stays at
+  1.17 → 0.89 → 0.96 → 0.87 → 0.81 → 0.79 at steps 200 / 300 / 500 / 1000 / 1500 / 2025 (`followup.png` panel c). The
+  slow decline of ρ½·τ is what p < 2 predicts.
+- **v₀ = v_dip plus the weak ρ = 0 drift.** All ρ ≤ 0.01 dip to about −60, and ρ = 0 drifts on to −89.
+- **The early dip depth.** It is set by the early shove against an immediate pull (§5). That is why ρ ≥ 0.125 hardly
+  dip (−16 at ρ = 0.125, −4 at ρ = 0.25 by step 100).
 
 **The floor** (about −1 to −3) is a separate, smaller effect. At high ρ the answer and period tokens carry about −3 to
 −4 and +2 to +5, and the prefix itself levels off near −5. The prefix mechanism does not set it.
 
-**The dynamics fit the same picture.**
-- **Early:** the large early drift (≈ 650 per unit step) against the restoring force sets a dip of depth ≈ 650/(ρ·150).
-  That is ≈ 17 at ρ = 0.25 (observed prefix v −12 at step 100) and ≈ 4 at ρ = 1 (observed −3 to −5). At ρ ≤ 0.02 the
-  predicted depth exceeds what 100 steps can reach, so time limits the dip (all at −53 to −63).
-- **Later:** runs with ρ > 0 recover toward v*, faster when ρ is larger.
-- **Late:** u grows past about 100 nats and the margins saturate (βu ≈ 11), so both forces fade and v changes slowly.
+**Late in training** the cosine schedule takes the learning rate to 0, so τ stops growing. τ = 805 at step 1000 and
+1,013 at 2025, which is why the curves look flat after step 1000 even though nothing has balanced.
 
-### 3.4 Why ρ½ is so small (about 0.0007)
+### 3.4 Why ρ½ is so small (about 0.0008)
 
-ρ½ = D / (k · |v₀ − floor|) is small when the drift is weak (small D) or the crossed restoring force is strong
-(large k). Both hold.
-1. **The drift has no gradient of its own** (§3.1). It is a side effect of the answer-token updates, so D is small:
-   ≈ 14 late in training, against R_c in the thousands while v is far from the floor.
-2. **Crossed pairs stay "live" while matched pairs saturate.** Once u is large, a matched pair's gradient is about
+ρ½ ≈ 1/(c · |v_dip − floor| · τ) is small when the pull per unit ρ (c) is strong, the dip is deep, or training is
+long. Two of these are large here.
+1. **Crossed pairs stay "live" while matched pairs saturate.** Once u is large, a matched pair's gradient is about
    σ(−βu) ≈ 10⁻⁵. While v is far from 0, a crossed pair's margin u+v is much smaller, so its gradient is orders of
-   magnitude larger. Per unit of weight, crossed pairs therefore carry far more of the remaining gradient than their
-   share ρ suggests.
+   magnitude larger. Per unit of weight, crossed pairs carry far more of the remaining gradient than their share ρ
+   suggests (R_c in the thousands to tens of thousands while v ≤ −20, against |R_m| ≲ 30 late).
    - From the training logs (not re-derived by a script): at ρ = 0.02 the crossed pairs' share of the gradient rose
      from 2 % (nominal) to 7.4 %, then fell back to 3.3 % as v was corrected.
+2. **The dip is deep** (about 60 nats) and the pull grows faster than linearly with it, so the first part of the
+   recovery is fast even at tiny ρ.
+
+A consequence: ρ½ is not a fixed property of the model and data. It depends on the training budget, so a paper should
+report it as "ρ½ at our budget", with the 1/τ dependence.
 
 ### 3.5 Why SciQ is less well corrected (hypothesis)
 
@@ -326,20 +354,19 @@ All 54 checkpoints. Numbers: `results/qwen3-4b/force_probe/summary.json`; figure
   within a factor of about 2–3, and leans toward the drift.
 - At ρ = 0, R_m = −4.4 ± 3.6 and −15.3 ± 8.8 at steps 1000 and 2025: negative, as predicted.
 
-**Post hoc (not a recorded prediction): the probe gives ρ½ without fitting it.** With D = 13.7, k = 153 and
-v₀ − floor = −89.1 on the probe subset, ρ½ = D / (k · |v₀ − floor|) ≈ 0.0010 (0.0009–0.0012 over the k interquartile
-range). The fit on val gives 0.0007.
+**Post hoc (not a recorded prediction), withdrawn after §6.1:** with D = 13.7, k = 153 and v₀ − floor = −89.1 on the
+probe subset, ρ½ = D / (k · |v₀ − floor|) ≈ 0.0010, close to the fit (0.0007). The 1,024-quartet probe found D ≈ 0
+(+7.6 ± 5.2), so the agreement was a coincidence of the subset.
 
-**What changed in the explanation:** folded into §2–3 above. In short:
-- the drift is mostly an early shared event, then a weak constant drift that does not stop at v₀;
-- the restoring force is proportional to the distance from the floor, not from 0;
-- the 1/ρ tail and the dip depths follow from the measured rates;
-- the late rise at low ρ is not explained by plain gradients (§6).
+**What changed in the explanation at this point** (superseded by §6.1 and §7, see §2):
+- the drift is mostly an early shared event, then a weak drift that does not stop at v₀;
+- the restoring force grows with the distance from the floor, not from 0;
+- the late rise at low ρ is not explained by the 256-quartet plain-gradient rates (§6).
 
 ## 6. Follow-up: is the late gap real, and is it Adam? (design and predictions recorded 2026-11-30, before running)
 
-*Status: job `4b-gap` to be submitted; command in `Docs/checklist.md`. Scripts: `src/eval/force_probe.py --tag n1024`,
-`src/eval/continue_train.py`.*
+*Job `4b-gap`, completed 2026-11-30. Scripts: `src/eval/force_probe.py --tag n1024`, `src/eval/continue_train.py`.
+Outcome in §6.1.*
 
 **The gap.** In the low-ρ runs, v keeps rising after the dip. In val, ρ = 0.001 goes from −51.5 at step 500 to −35.3
 at 800 and −37.8 at the end; ρ = 0.003 goes from −35.8 to −20.3 and −19.5. Yet the plain-gradient net rate
@@ -407,15 +434,76 @@ only signs and ratios are compared.
 **Cost.** One pair job (`4b-gap`). Each GPU runs one run's continuation (warm-up ≈ 17 min, two arms ≈ 2 × 32 min,
 scaled rates ≈ 5 min) plus 6 of the 12 probe checkpoints (≈ 12 min each): ≈ 2.5 h per GPU.
 
-## 7. Other tests and open points
+### 6.1 Outcome (2026-11-30)
+
+Numbers: `results/qwen3-4b/figures/followup_beta0.1.json`; figure `followup.png`.
+
+**P18: fails, in the opposite direction.** With 1,024 training quartets the late net rate is positive, not negative:
+- pooled over the 8 checkpoints at steps 1000 and 2025, +18.1 ± 5.9;
+- the balancing ρ exceeds the run's ρ at 5 of 8 (prediction: ≥ 6);
+- at ρ = 0.001, step 500, the net is −8 ± 45 (uninformative).
+
+The late matched rate is +7.6 ± 5.2. At step 1000 it is positive in all four runs (+12 to +29), where the 256-quartet
+probe had −11 to −22. The restoring rate agrees between the two probes (e.g. 10,170 vs 11,105 at ρ = 0.001, step 500).
+- **Reading:** the "late lean toward the drift" was sampling error of the 256-quartet subset. The pooled SE was too
+  small because every checkpoint reused the same quartets. The pooled SE here shares the same problem, so +18 ± 6 is
+  also optimistic. The safe conclusion is that the late net rate is ≥ 0, consistent with v still rising.
+- **Linearity** (first checkpoint of each GPU): ρ = 0.003, step 500, 3ε gives 3.2× the ε change (fine); ρ = 0.001,
+  step 500, 1.4× (not linear there).
+
+**P19: inconclusive by the recorded confound rule.**
+- **The check passed.** The Adam arm reproduces the original rise: Δv(500 → 800) = +14.2 vs +16.2 original at
+  ρ = 0.001, and +16.0 vs +15.6 at ρ = 0.003. So the warmed optimizer state is a good stand-in.
+- **The plain-gradient arm diverged.** u fell from 94–95 to −142 and −119, and worst-case accuracy to 0.001. That is
+  far past the "u more than 10 nats below arm (a)" confound, so its Δv (−36.1 and +2.9) says nothing about v.
+- **Why it diverged.** Adam's update is nearly orthogonal to the plain gradient (mean cosine 0.12). Its projection on
+  −g still has length ≈ 0.003, and a step that size along the raw gradient direction is far outside the linear range:
+  the force probe moved v by ~10 nats for ε = 0.03. So "equal first-order progress" was the wrong way to match the arms.
+- **A valid version would match progress in u instead.** For example, plain SGD with a learning rate scanned so that
+  u follows arm (a).
+
+**P20: partly.**
+- Adam's scaling raises the crossed share at both runs: 0.18 → 0.23 at ρ = 0.001, 0.79 → 1.22 at ρ = 0.003.
+- The scaled net is not reliably > 0: −2.2e5 ± 2.0e5 and +2.4e5 ± 4.5e5. This used the 256-quartet subset, which
+  §6.1 shows is too small for net rates.
+
+**What this means for the gap that motivated the follow-up.** There was no robust gap. With enough quartets, plain
+gradients already predict v rising late at low ρ. Whether Adam matters remains untested (P19).
+
+## 7. Post hoc: what sets ρ½ (not pre-registered)
+
+Prompted by P18 (late drift ≈ 0, so no equilibrium can give the 1/ρ tail). From the existing runs:
+
+- **The restoring force is superlinear.** log R_c against log(floor − v), all 50 probe checkpoints from step 100:
+  slope 1.63 (1.42 at steps 100–300, 1.73 from step 500).
+- **ρ½ follows 1/τ.** The same 3-parameter curve, fitted to the seed means at each validation step from 200 to 2025,
+  fits at every step (max error 1.4–2.7 nats). ρ½ falls from 0.0079 to 0.00078 while ρ½·τ stays between 0.79 and 1.17
+  (τ = cumulative learning rate in peak-LR steps). Under an equilibrium, ρ½ would settle once the forces balanced.
+- **The trajectories alone cannot tell the force law apart.** After step 300, 1/(floor − v) and ln(floor − v) are
+  about equally linear in τ (R² 0.82 vs 0.82 at ρ = 0.001; 0.77 vs 0.78 at ρ = 0.003). The probe exponent (1.6) and
+  the curve shape in ρ are what point to p between 1.5 and 2.
+
+These replace §3.3's earlier equilibrium argument (see §2 for the history).
+
+**Proposed test (P21, not yet run; for discussion).** Train at half the budget, with the same schedule shape over half
+the steps (`train.epochs=2.5`, so τ ≈ 506), at ρ ∈ {0, 0.001, 0.003, 0.01}, seed 0. That is 4 runs of about 2.4 h, or
+two pair jobs.
+- **Prediction:** ρ½ (val) at the end of the half-budget runs is 1.5–2.5× the full-budget value (0.00077), i.e.
+  0.0012–0.0019.
+- **Equilibrium alternative:** ≤ 1.2×.
+- This differs from re-fitting the full runs at step 1000, where the learning rate had not yet decayed. Here each run
+  completes its own schedule.
+
+## 8. Other tests and open points
 
 **Cheap, on data we already have:**
-1. **Recovery speed vs ρ.** After the step-100 dip, v should relax at a rate that grows linearly in ρ. Validation is
-   scored every 25 steps up to step 300, so the rate can be fitted per run.
+1. **Recovery speed vs ρ.** After the step-100 dip, v should relax at a rate proportional to ρ. A first look (§7):
+   the slope of 1/(floor − v) against τ, divided by ρ, is 0.0096 at ρ = 0.001 and 0.0095 at ρ = 0.003; it is noisy
+   at the other ρ.
 2. **Gradient share over training, for every ρ** (from `train_log.jsonl`). The crossed share should peak while |v| is
    large and fall as v is corrected, and the peak should be relatively larger at smaller ρ.
-3. **Seeds 1–2 at the low ρ values (running).** ρ½ should stay near 0.0007 on test and validation.
-   `v_hyperbola_numbers.py` reports the all-seed and the seed-0 fits side by side.
+3. **Seeds 1–2 at the low ρ values.** Done for ρ = 0.001 and 0.003 (ρ½ 0.00072 → 0.00077 on val, 0.00073 → 0.00079
+   on test). ρ = 0.0003 and 0.01 still have 1 seed.
 
 **Costly, only if the paper needs it:**
 
@@ -430,8 +518,9 @@ scaled rates ≈ 5 min) plus 6 of the 12 probe checkpoints (≈ 12 min each): �
 ρ ∈ {0, 0.003, 0.01, 1}: P17 in `Docs/project_plan.md` §3.
 
 **Open points:**
-- **Plain gradient vs Adam.** The balance in §3.3 uses plain-gradient rates and is off by a factor of about 2–3; §6
-  tests whether Adam accounts for that.
+- **Adam's role is untested.** P19 diverged; a u-matched SGD arm would settle it.
+- **The force law exponent.** p ≈ 1.6 comes from plain-gradient rates on two probe subsets; the curve shape is
+  consistent with 1.5–2.
 - **The causal claim in §3.1 is correlational.** That the drift comes from squeezing rests on the per-token pattern
   alone; test 4 would establish it.
 - **The floor and the period token are separate effects** that this explanation does not cover.
