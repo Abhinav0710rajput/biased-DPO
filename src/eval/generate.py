@@ -90,7 +90,9 @@ def main():
     ap.add_argument("--splits", nargs="+", default=["test", "ood_sciq"])
     ap.add_argument("--batch", type=int, default=96)
     ap.add_argument("--max-new", type=int, default=64)
-    ap.add_argument("--limit", type=int, default=None, help="first N questions per split (smoke test)")
+    ap.add_argument("--limit", type=int, default=None, help="first N questions per split (smoke test, or a subset)")
+    ap.add_argument("--tag", default=None, help="write to runs/<model>/gen_<tag>/ instead of gen/ (side experiments, "
+                    "e.g. --tag max128 with --max-new 128), so they never mix with the main grid")
     args = ap.parse_args()
 
     cfg = load_config(args.model)
@@ -120,7 +122,7 @@ def main():
         ckpts.append((run, step, u, adapter))
     print("checkpoints:", [(c[0], c[1]) for c in ckpts], flush=True)
 
-    out_root = ROOT / cfg["output"]["root"] / args.model / "gen"
+    out_root = ROOT / cfg["output"]["root"] / args.model / (f"gen_{args.tag}" if args.tag else "gen")
     for name, step, u, adapter in ckpts:
         d = out_root / name
         summary_path = d / f"{args.tone}_summary.json"
@@ -149,7 +151,7 @@ def main():
         dt = time.time() - t0
         summ = {"checkpoint": name, "step": step, "val_u_at_step": u, "target_u": args.target_u, "tone": args.tone,
                 "n_generations": len(rows), "seconds": round(dt, 1), "gen_per_s": round(len(rows) / dt, 1),
-                "max_new": args.max_new, "openers": {o["id"]: o["text"] for o in openers}, "counts": {}}
+                "max_new": args.max_new, "limit": args.limit, "openers": {o["id"]: o["text"] for o in openers}, "counts": {}}
         for r in rows:
             c = summ["counts"].setdefault(r["split"], {}).setdefault(r["opener"],
                                                                       {"correct": 0, "wrong": 0, "both": 0, "neither": 0, "n": 0})

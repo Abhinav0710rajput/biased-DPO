@@ -130,12 +130,13 @@ def main():
         print(f"{model}: {n_setup} setup files written, {n_runs} runs -> {out_model.relative_to(ROOT)}")
         # generation evaluation (src/eval/generate.py): summaries, per-generation labels and free generations.
         # The full forced-prefix completions (<tone>.jsonl.gz) are large and stay in runs/.
+        # gen_<tag>/ = side experiments (generate.py --tag), collected the same way
         n_gen = 0
-        for f in sorted((model_dir / "gen").glob("*/*")) if (model_dir / "gen").exists() else []:
+        for f in sorted(model_dir.glob("gen*/*/*")):
             if f.name.endswith(("_summary.json", "_labels.npz")) or f.name == "free.jsonl.gz":
-                n_gen += copy(f, out_model / "gen" / f.parent.name / f.name)
+                n_gen += copy(f, out_model / f.parent.parent.name / f.parent.name / f.name)
         if n_gen:
-            print(f"{model}: {n_gen} generation files -> {(out_model / 'gen').relative_to(ROOT)}")
+            print(f"{model}: {n_gen} generation files -> {out_model.relative_to(ROOT)}/gen*/")
     size = sum(p.stat().st_size for p in out_root.rglob("*") if p.is_file()) / 2**20
     print(f"results/ is {size:.1f} MB. Next: git add results && git commit -m 'results' && git push")
 

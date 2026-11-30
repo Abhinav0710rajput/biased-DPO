@@ -28,14 +28,17 @@ INK, MUTED, GRID = "#1f1f1e", "#6b6b66", "#e6e5e0"
 
 
 def rho_axis(ax, rhos, label=True):
-    """ρ on a symmetric-log axis (linear near 0), so 0, 0.02, 0.05 and 0.125 don't pile up at the left edge."""
-    ax.set_xscale("symlog", linthresh=0.02, linscale=0.35)
-    ax.set_xlim(-0.004, max(rhos) * 1.15)
+    """ρ on a symmetric-log axis (linear between 0 and the smallest ρ > 0, log above), so 0 can be shown next to
+    ρ values spanning several decades (0.0003 … 1)."""
+    lin = min(r for r in rhos if r > 0)
+    ax.set_xscale("symlog", linthresh=lin, linscale=0.35)
+    ax.set_xlim(-0.2 * lin, max(rhos) * 1.15)
     ax.set_xticks(rhos)
-    ax.set_xticklabels([f"{r:g}" for r in rhos])
+    ax.set_xticklabels([f"{r:g}" for r in rhos], fontsize=7.5 if len(rhos) > 8 else None,
+                       rotation=45 if len(rhos) > 8 else 0)
     ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     if label:
-        ax.set_xlabel("ρ  (share of crossed pairs; log scale above 0.02)", color=INK)
+        ax.set_xlabel(f"ρ  (share of crossed pairs; log scale above {lin:g})", color=INK)
 
 
 def contrasts(r):
@@ -105,7 +108,7 @@ def figure(summ, keys, title, path, zero_line, note):
     axes[0].legend(frameon=False, fontsize=9, loc="best")
     fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13)
     fig.text(0.01, 0.005, note, color=MUTED, fontsize=8.5, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.07, 1, 0.95))
+    fig.tight_layout(rect=(0, 0.1, 1, 0.95))
     fig.savefig(path, dpi=200)
     plt.close(fig)
 
@@ -124,10 +127,13 @@ def main():
     out = ROOT / "results" / args.model / "figures"
     out.mkdir(parents=True, exist_ok=True)
     seeds = {f"{r:g}": summ["val"][r]["n_seeds"] for r in sorted(summ["val"])}
-    seeds_txt = ", ".join(f"ρ {r}: {n}" for r, n in seeds.items())
+    by_n = {}
+    for r, n in seeds.items():
+        by_n.setdefault(n, []).append(r)
+    seeds_txt = "; ".join(f"{n} seed{'s' * (n > 1)} at ρ {', '.join(rs)}" for n, rs in sorted(by_n.items(), reverse=True))
     what = "answer tokens only" if args.score == "span" else "full response"
     note = (f"{args.model}, β = {args.beta}, LR {args.lr}; {what}; best-validation-u checkpoint of each run.\n"
-            f"Seeds per ρ — {seeds_txt}. Points = mean over seeds; bars = ±1 SD (only where ≥ 2 seeds).")
+            f"{seeds_txt}.\nPoints = mean over seeds; bars = ±1 SD (only where ≥ 2 seeds).")
     tag = f"span_beta{args.beta}" if args.score == "span" else f"beta{args.beta}"
     sfx = "  (answer tokens only)" if args.score == "span" else ""
     figure(summ, [("v", "v  (tone: warm − neutral)"), ("w", "w  (tone × fact interaction)")],
