@@ -163,8 +163,18 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
 ### A5. Baselines (4B, in this order)
 
 - [ ] Positive control (T5): `--objective posctrl --seed 0` → v must grow clearly more than balanced crossed (ρ = 1)
-- [ ] Matched + ties × 3 seeds: `--objective ties --seed <seed>` (check Moya et al. for their exact tie weight)
-- [ ] KTO × 3 seeds — **last**; not implemented yet (add when we get here)
+- [ ] Matched + ties × 3 seeds (4B only). Checked against Moya et al. (ICML 2026) on 2026-11-30:
+      - **Tie loss.** Their ties are ordinary DPO pairs with a random winner (§6.1). Our tie term ½ℓ(βm) + ½ℓ(−βm) is
+        exactly that loss averaged over both orientations (test `test_ties_match_moya_random_orientation`).
+      - **Ties used.** CW~CN and IW~IN: same correctness, different tone. These are their "informative ties".
+      - **Mixing.** tie_weight 0.5 makes ties half of the pair weight, α = n_strict/(n_strict + n_ties) = 0.5. That is
+        the strongest setting in their α-sweep (App. F.3: adversarial accuracy rises monotonically to α = 0.5); their
+        LLM experiment used an unoptimised α = 0.7. Chosen so the competitor gets its best setting.
+      - ≈ 5 h per run; run folder `ties0.5_lr5e-06_beta0.1_seed<s>`:
+      `bash scripts/hpc/submit_pair.sh 06:00:00 4b-ties-s01 python train.py --model qwen3-4b --objective ties --seed 0 :: python train.py --model qwen3-4b --objective ties --seed 1`
+      `bash scripts/hpc/submit.sh a100 06:00:00 4b-ties-s2 python train.py --model qwen3-4b --objective ties --seed 2`
+- [x] ~~KTO × 3 seeds~~ **dropped 2026-11-30**: least central baseline (pairing is the question; KTO only answers "why
+      not unpaired?"), not implemented, and the GPU budget is tight (≈ 200 of 300 GPU-h used).
 
 SFT was dropped (2026-11-24): it never sees incorrect answers, so it says little about pairing.
 
@@ -191,8 +201,8 @@ could not test the hyperbola. 0.003 and 0.01 lie on the steep part at 4B (val v 
 exist at 4B with 3 seeds, so the cross-model u/v/w comparison uses the same ρ (4B seeds 0–1 for a like-for-like
 comparison, all three for 4B's own numbers). The LR sweep stays at ρ = 0.5 (same
 protocol as 4B); its winner adds ρ = 0.5, seed 0 as a fifth point for the fit. Qwen3-8B is deferred (not needed for
-the hyperbola test; add later for 1.7B → 4B → 8B if compute allows). The force probe and the generation
-evaluation stay 4B-only.
+the hyperbola test; add later for 1.7B → 4B → 8B if compute allows). The force probe, the generation evaluation and
+the ties baseline stay 4B-only (decided 2026-11-30): Phase B is the u/v/w trends and the hyperbola test only.
 
 Every job for one model goes through `scripts/hpc/phase_b.sh <model> <stage> [seed]` (model `qwen3-1.7b` or
 `olmo2-7b`); one teammate per model, so run folders and `results/<model>/setup/` never collide. Each training run

@@ -47,6 +47,23 @@ def test_overrides_parse_numbers():
     assert run_name(c) == "rho0.25_lr5e-05_beta0.1_seed2"
 
 
+def test_ties_match_moya_random_orientation():
+    """Moya et al. (ICML 2026, §6.1) add each tie as an ordinary DPO pair with a random winner. Our tie term must equal
+    the average over the two orientations, and tie_weight 0.5 must make ties half the pair weight (their α = 0.5)."""
+    import torch
+    from scoring import ell
+    g = torch.Generator().manual_seed(1)
+    r = torch.randn(500, 4, generator=g, dtype=torch.float64) * 20
+    obj = {"name": "ties", "rho": 0.0, "beta": 0.1, "tie_weight": 0.5}
+    dpo = {"name": "dpo", "rho": 0.0, "beta": 0.1}
+    CW, CN, IW, IN = r.unbind(-1)
+    tie_terms = quartet_loss(r, obj) - quartet_loss(r, dpo)
+    expected = sum(0.5 * (0.5 * ell(0.1 * (a - b)) + 0.5 * ell(0.1 * (b - a))) for a, b in ((CW, CN), (IW, IN)))
+    assert float((tie_terms - expected).abs().max()) < 1e-10
+    strict, ties = sum(pair_weights(obj).values()), 2 * obj["tie_weight"]
+    assert abs(strict / (strict + ties) - 0.5) < 1e-12
+
+
 def test_pair_weights_sum_to_one():
     for rho in (0, 0.25, 0.5, 0.75, 1):
         assert abs(sum(pair_weights({"name": "dpo", "rho": rho}).values()) - 1) < 1e-12
