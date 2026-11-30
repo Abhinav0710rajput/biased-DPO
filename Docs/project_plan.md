@@ -332,6 +332,24 @@ vs crossed-only update from the same checkpoint (seed 0, ρ ∈ {0, 0.001, 0.003
   as v recovers; Δv_crossed − Δv_matched > 0 at every step after 0.
 - **P16 (balance):** at steps 1000 and 2025 of each 0 < ρ < 1 run, |(1−ρ)·R_m + ρ·R_c| ≤ 0.3 × the larger of the two
   terms (plain-gradient first-order rates).
+- **Outcome (2026-11-30, `Docs/force_probe.md` → Outcome):**
+  - P14: partly supported. The drift is large at steps 0–50 (R_m ≈ −600, 97 % prefix), weak later; at ρ = 0 it is
+    positive at steps 150/200 (n.s.) and negative at 1000/2025 in all runs (pooled −13.7 ± 2.9).
+  - P15: supported. R_c > 0 at all 24 checkpoints with v ≤ −10 (≥ 2.7 SE, 76–93 % prefix), ≈ 153 × (floor − v).
+  - P16: fails as worded (ratio ≤ 0.3 at 1 of 8), but the net rate is within 1.5 SE of 0 at all 8 and leans
+    negative. The plain gradient needs ≈ 2.4× the run's ρ (median).
+  - Post hoc: ρ½ = D/(k|v₀ − floor|) ≈ 0.0010 from the rates (fit 0.0007).
+
+**Predictions for the follow-up (recorded 2026-11-30, before running; full design in `Docs/force_probe.md`,
+"Follow-up").** v keeps rising at low ρ, yet the plain-gradient net rate is ≤ 0.
+- **P18 (the lean is real):** with 1,024 training quartets, the net rate pooled over the 8 checkpoints at steps 1000
+  and 2025 is < 0 by ≥ 2 pooled SE; the balancing ρ exceeds the run's ρ at ≥ 6 of 8. P18-alt: within 1 SE of 0.
+- **P19 (Adam causes the rise):** continuing ρ = 0.001 and 0.003 from step 500 for 300 steps (warmed Adam state,
+  original batches and LRs), the rise of val v with only the plain-gradient component of each Adam update is ≤ ⅓ of the
+  rise with the full Adam update. This holds only if the Adam arm reproduces at least half the original rise.
+  P19-alt: ≥ ⅔.
+- **P20 (Adam amplifies the crossed signal):** at step 500, the Adam-scaled net rate (1−ρ)R^P_m + ρR^P_c > 0 in both
+  runs, and the crossed share is larger than with plain rates.
 
 **Predictions for the hyperbola on other models (recorded 2026-11-30, before any Phase B run).** Law fitted on 4B:
 v(ρ) = floor + (v₀ − floor)/(1 + ρ/ρ½), ρ½ ≈ 0.0007 (val and test). Tested on Qwen3-1.7B and OLMo-2-7B-Instruct

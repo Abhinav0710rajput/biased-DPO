@@ -5,7 +5,7 @@ discarded, so all of them start from exactly the same model.
   # from src/train, as the job scripts do; one GPU per group of runs
   python ../eval/force_probe.py --model qwen3-4b --runs rho0_lr5e-06_beta0.1_seed0 rho0.003_lr5e-06_beta0.1_seed0
 
-Per (run, step) writes runs/<model>/force_probe/<run>/step_XXXXX.json (written last; existing files are skipped, so a
+Per (run, step) writes runs/<model>/force_probe[_<tag>]/<run>/step_XXXXX.json (written last; existing files are skipped, so a
 re-submitted job resumes). Contents:
   base               u, v, w on the held-out subset at the checkpoint (total and per position part)
   updates[d]         change of u, v, w (total and per part) after θ + ε·d, for each direction d:
@@ -156,6 +156,7 @@ def main():
     ap.add_argument("--chunks", type=int, default=4)
     ap.add_argument("--eps", type=float, default=0.03, help="length of every probe update in LoRA parameter space")
     ap.add_argument("--runs-root", default=None, help="default: the config's output root (runs)")
+    ap.add_argument("--tag", default=None, help="write to force_probe_<tag>/ instead of force_probe/ (e.g. n1024)")
     args = ap.parse_args()
 
     cfg = load_config(args.model)
@@ -200,7 +201,7 @@ def main():
             if a != b:
                 raise SystemExit(f"{run}: {k} differs from the {args.model} config: {a} vs {b}")
         rho = float(rc["objective"]["rho"])
-        out_dir = runs_root / "force_probe" / run
+        out_dir = runs_root / (f"force_probe_{args.tag}" if args.tag else "force_probe") / run
         out_dir.mkdir(parents=True, exist_ok=True)
         for step in args.steps:
             out = out_dir / f"step_{step:05d}.json"

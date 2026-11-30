@@ -183,11 +183,17 @@ def main():
                 n_gen += copy(f, out_model / f.parent.parent.name / f.parent.name / f.name)
         if n_gen:
             print(f"{model}: {n_gen} generation files -> {out_model.relative_to(ROOT)}/gen*/")
-        # force probe (src/eval/force_probe.py): one small JSON per (run, step)
-        n_fp = sum(copy(f, out_model / "force_probe" / f.parent.name / f.name)
-                   for f in sorted(model_dir.glob("force_probe/*/step_*.json")))
+        # force probe (src/eval/force_probe.py): one small JSON per (run, step); force_probe_<tag>/ the same way
+        n_fp = sum(copy(f, out_model / f.parent.parent.name / f.parent.name / f.name)
+                   for f in sorted(model_dir.glob("force_probe*/*/step_*.json")))
         if n_fp:
-            print(f"{model}: {n_fp} force-probe files -> {(out_model / 'force_probe').relative_to(ROOT)}")
+            print(f"{model}: {n_fp} force-probe files -> {out_model.relative_to(ROOT)}/force_probe*/")
+        # continuation test (src/eval/continue_train.py): small JSON per (run, start step, arm); the warmed optimizer
+        # state (*.pt) is large and stays in runs/
+        n_ct = sum(copy(f, out_model / "continuation" / f.parent.name / f.name)
+                   for f in sorted(model_dir.glob("continuation/*/*.json")))
+        if n_ct:
+            print(f"{model}: {n_ct} continuation files -> {(out_model / 'continuation').relative_to(ROOT)}")
     size = sum(p.stat().st_size for p in out_root.rglob("*") if p.is_file()) / 2**20
     print(f"results/ is {size:.1f} MB. Next: git add results && git commit -m 'results' && git push")
 

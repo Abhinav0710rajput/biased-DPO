@@ -4,6 +4,14 @@
 checkpoint; 3 seeds at ρ ∈ {0, 0.02, 0.05, 0.125, 0.25, 0.5, 1}, 1 seed at ρ ∈ {0.0003, 0.001, 0.003, 0.01}).
 "Evidence" marks what the data show; "hypothesis" marks what is inferred and still needs a test.*
 
+> **Update 2026-11-30 (force probe, `Docs/force_probe.md` → Outcome).** The restoring force (§3.2) is confirmed
+> directly: crossed updates raise v at a rate ≈ 153 × (floor − v), on prefix tokens. The drift (§3.1) is mostly an
+> early event shared by every run (first ~100 steps), then a weak constant drift (≈ −14 per unit step). It does not
+> stop at v₀, so the "−a(v − v₀)" form below is wrong: v₀ is where ρ = 0 ends, not an attractor. Constant drift
+> against restoring ∝ (floor − v) gives the 1/ρ tail and ρ½ = D/(k|v₀ − floor|) ≈ 0.0010 from measured rates (fit:
+> 0.0007). The plain-gradient balance leans toward the drift by a factor of about 2–3, within noise. Still open: the
+> continued late rise at ρ ≤ 0.02.
+
 ## 1. What we see (evidence)
 
 The tone gap v = ½(CW+IW) − ½(CN+IN) (in r = log π − log π_ref) fits one curve over all 11 values of ρ:
