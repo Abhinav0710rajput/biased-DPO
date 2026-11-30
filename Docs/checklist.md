@@ -3,7 +3,7 @@
 Order of work for the DPO experiments. Decisions and their reasons are in `Docs/project_plan.md` §18;
 this file is the to-do list with the exact commands. Tick items as they are done (with the date).
 
-**Model lineup:** Qwen3-4B main (ρ ∈ {0, 0.25, 0.5, 0.75, 1} × 3 seeds + baselines). Qwen3-1.7B, Qwen3-8B
+**Model lineup:** Qwen3-4B main (ρ ∈ {0, 0.02, 0.05, 0.125, 0.25, 0.5, 1} × 3 seeds, ρ ∈ {0.0003, 0.001, 0.003, 0.01} × 1 seed, + baselines; 0.75 dropped 2026-11-30). Qwen3-1.7B, Qwen3-8B
 (scaling) and OLMo-2-7B-Instruct (second family): ρ ∈ {0, 0.5, 1} × 3 seeds. **Qwen3-4B is finished first
 (Phase A); the other three follow (Phase B) before the extras (Phase C).**
 
@@ -122,10 +122,10 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
   the w shape goes in the paper.
   Seeds 1–2 done 2026-11-28: w −2.32 ± 0.10 (0.02), −3.09 ± 0.06 (0.05); replicates.
 - [x] ρ = 0.125 and ρ = 0.25, seed 1 (done 2026-11-27)
-- [x] ρ = 0.125 and ρ = 0.25, seed 2 (done 2026-11-28; the 4B β = 0.1 grid now has 3 seeds at every ρ except 0.75)
+- [x] ρ = 0.125 and ρ = 0.25, seed 2 (done 2026-11-28; the 4B β = 0.1 grid now has 3 seeds at every ρ of the main grid)
 - [ ] ρ = 0.0003 + 0.001 and ρ = 0.003 + 0.01, seed 0 (added 2026-11-28; predictions P10, P11 in plan §3): where v's
       hyperbola has its midpoint. Seeds 1–2 only where the shape matters.
-- [ ] ρ = 0.75 (later; 0.5 → 1 is flat)
+- [x] ~~ρ = 0.75~~ **dropped 2026-11-30**: the 11-point grid (0 … 1, incl. 0.0003–0.125) already fixes the curve shape; v is at its floor from ρ = 0.05, and 0.75 could only refine a ≈ 0.5-nat w difference between 0.5 and 1 (reason recorded in plan §18, ρ grid row)
 - [ ] ρ = 0.5 (seed 0: already done by the LR sweep). Seeds 1, 2: alone with `submit.sh`, or paired with that
       seed's ties baseline (A5), which takes about as long:
       `bash scripts/hpc/submit.sh a100 06:00:00 4b-s<seed>-r0.5 python train.py --model qwen3-4b --rho 0.5 --seed <seed>`
@@ -163,7 +163,7 @@ cross-family plots. Downloads: `bash scripts/hpc/download_models.sh qwen3-8b olm
 
 ## Phase C: extras
 
-- [ ] β robustness: 4B, ρ ∈ {0, 1}, β ∈ {0.05, 0.5}, seed 0 (`--set objective.beta=0.05`). **Moved earlier
+- [x] β robustness: 4B, ρ ∈ {0, 1}, β ∈ {0.05, 0.5}, seed 0 (`--set objective.beta=0.05`). **Moved earlier
       (2026-11-26), run alongside A4:** at β = 0.1 (step 600) |w| was flat across ρ (~4.5–5, mostly per-quartet
       noise floor) and signed w differed only slightly (ρ = 0 ≈ −1.3, ρ = 1 ≈ −2.4); likely causes: little
       spillover into w with the passage in the prompt, and the loss saturating (βu ≈ 9) so the correction acts only
@@ -171,7 +171,9 @@ cross-family plots. Downloads: `bash scripts/hpc/download_models.sh qwen3-8b olm
       and whether the v result (ρ = 0 |v| ≈ 76 vs ≈ 13) holds across β. **β = 0.05 first (2026-11-26); β = 0.5
       later, depending on the result.** — 2026-11-26 β = 0.05 done: ρ = 0 v = −158 (vs −89 at β = 0.1; drift scales
       with u, 183 vs 117); ρ = 1 v = −3.6. Signed w at matched val u ≈ 100: ρ = 0 −0.6, ρ = 1 −4.5 (same pattern as
-      β = 0.1); |w| still flat. One pair per β:
+      β = 0.1); |w| still flat. **β = 0.5 dropped 2026-11-30:** β = 0.05 and 0.2 (below) already bracket the main
+      β = 0.1 and show the same pattern (large ρ = 0 v drift removed by crossed pairs; w more negative with crossed
+      pairs); the paper reports β = 0.1. One pair per β (if ever needed):
       `submit_pair.sh 06:00:00 4b-b<β>-s0 python train.py --model qwen3-4b --rho 0 --seed 0 --set objective.beta=<β> :: python train.py --model qwen3-4b --rho 1 --seed 0 --set objective.beta=<β>`
 - [x] β = 0.2, ρ ∈ {0, 0.25, 0.5, 1}, seed 0 (added 2026-11-27; predictions P7, P8 in plan §3): tests whether the
       matched pairs' pull on w is too weak at β = 0.1 to hold w at 0 once crossed pairs are present. Two pairs:
