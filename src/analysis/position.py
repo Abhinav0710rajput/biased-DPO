@@ -1,11 +1,12 @@
 """Where in the response v and w live: signed v (left) and w (right) by ρ, split into the text before the answer
-(prefix), the answer tokens, and everything after the answer (suffix: punctuation + end token); last row = their sum.
+(prefix), the answer tokens, the text after the answer (mostly a single punctuation mark) and the end-of-turn token
+(<|im_end|>, the last token of every response); last row = their sum.
 
   python src/analysis/position.py --model qwen3-4b
   python src/analysis/position.py --model qwen3-4b --beta 0.05
 
 Uses token_r.npz at each run's best-val-u step (collect.py keeps the best and final steps), the same checkpoint as
-vw_by_rho.py and fact_gaps.py. prefix + answer + suffix = the full-response value.
+vw_by_rho.py and fact_gaps.py. prefix + answer + after-answer text + end token = the full-response value.
 Writes results/<model>/figures/position_vw_beta<β>.png and position_vw_beta<β>.json.
 """
 
@@ -20,18 +21,21 @@ import numpy as np
 
 from vw_by_rho import COLORS, GRID, INK, MARKERS, MUTED, ROOT, SPLITS, rho_axis
 
-PARTS = {"prefix": "prefix (before the answer)", "answer": "answer tokens", "suffix": "suffix (punctuation + end token)"}
+PARTS = {"prefix": "prefix (before the answer)", "answer": "answer tokens",
+         "after": "after the answer (punctuation)", "eot": "end-of-turn token"}
 ROWS = {**PARTS, "full": "full response (sum of rows above)"}
 
 
 def token_parts(span: np.ndarray, offsets: np.ndarray) -> np.ndarray:
-    """Per-token label: 0 prefix, 1 answer, 2 suffix."""
+    """Per-token label: 0 prefix, 1 answer, 2 text after the answer, 3 end-of-turn token (the last token of each
+    response: data.Encoder appends exactly one, prompt.include_eot = true)."""
     part = np.zeros(len(span), dtype=int)
     for a, b in zip(offsets[:-1], offsets[1:]):
         idx = np.flatnonzero(span[a:b])
         if len(idx):
             part[a + idx[0]: a + idx[-1] + 1] = 1
             part[a + idx[-1] + 1: b] = 2
+        part[b - 1] = 3
     return part
 
 
@@ -82,7 +86,7 @@ def main():
                     x = np.array([s[(sp, p)][j] for s in per_seed])
                     res[sp][p][k][rho] = (float(x.mean()), float(x.std(ddof=1)) if len(x) > 1 else 0.0)
 
-    fig, axes = plt.subplots(len(ROWS), 2, figsize=(12, 14.5), facecolor="white")
+    fig, axes = plt.subplots(len(ROWS), 2, figsize=(12, 17.5), facecolor="white")
     for row, (p, plabel) in enumerate(ROWS.items()):
         for col, (k, klabel) in enumerate((("v", "v  (tone: warm − neutral)"), ("w", "w  (tone × fact interaction)"))):
             ax = axes[row, col]
@@ -108,14 +112,17 @@ def main():
                 ax.spines[s].set_color(MUTED)
             ax.tick_params(colors=MUTED)
     axes[0, 1].legend(frameon=False, fontsize=9, loc="best")
-    seeds_txt = ", ".join(f"ρ {r:g}: {len(runs[r])}" for r in rhos)
+    by_n = {}
+    for r in rhos:
+        by_n.setdefault(len(runs[r]), []).append(f"{r:g}")
+    seeds_txt = "; ".join(f"{n} seed{'s' * (n > 1)} at ρ {', '.join(rs)}" for n, rs in sorted(by_n.items(), reverse=True))
     fig.suptitle("Where v and w live in the response, by ρ", x=0.01, ha="left", color=INK, fontsize=14)
     fig.text(0.01, 0.005,
              f"{args.model}, β = {args.beta}, LR {args.lr}; best-validation-u checkpoint of each run. "
-             f"Each panel has its own y-axis.\nprefix + answer + suffix = full-response value. Seeds per ρ — {seeds_txt}. "
+             f"Each panel has its own y-axis.\nprefix + answer + after-answer text + end token = full-response value.\n{seeds_txt}. "
              f"Points = mean over seeds; bars = ±1 SD (only where ≥ 2 seeds).",
              color=MUTED, fontsize=8.5, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.03, 1, 0.975))
+    fig.tight_layout(rect=(0, 0.035, 1, 0.975))
     out = ROOT / "results" / args.model / "figures"
     out.mkdir(parents=True, exist_ok=True)
     tag = f"beta{args.beta}"
