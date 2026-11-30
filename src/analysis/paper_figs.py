@@ -26,6 +26,7 @@ import sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.colors as mcolors
+import matplotlib.ticker
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -125,26 +126,49 @@ PLANE_RHOS = (0, 0.001, 0.003, 0.01, 0.25, 1)
 
 
 # ----------------------------------------------------------------------------- figures
+# hand-placed labels where points crowd (offsets in points)
+PLANE_LABEL_OFFSETS = {("test", 0.125): (-26, 14), ("test", 1.0): (6, 18), ("test", 0.25): (-6, -20),
+                       ("test", 0.5): (16, 10)}
+
+
 def fig1(runs, out, head):
-    rhos = [r for r in PLANE_RHOS if r in runs]
-    col = rho_colors(rhos)
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5.2), facecolor="white")
-    for ax, sp in zip(axes, ("val", "ood_sciq")):
-        for r in rhos:
-            _, v = over_steps(runs[r], sp, "v")
-            _, w = over_steps(runs[r], sp, "w")
-            ax.plot(v, w, color=col[r], linewidth=1.3, alpha=0.85, zorder=3)
-            ax.scatter(v[-1], w[-1], color=col[r], s=55, edgecolor="white", linewidth=0.9, zorder=4, label=f"ρ {r:g}")
-        ax.scatter([0], [0], color=INK, s=25, marker="o", zorder=5)
-        ax.annotate("start (all runs)", (0, 0), xytext=(-6, 8), textcoords="offset points", fontsize=8,
-                    color=MUTED, ha="right")
-        ax.axhline(0, color=MUTED, linewidth=0.8, zorder=1)
-        ax.axvline(0, color=MUTED, linewidth=0.8, zorder=1)
-        style(ax, SPLIT_NAMES[sp], "v  (tone: warm − neutral), nats", "w  (tone × fact), nats")
-    axes[0].legend(frameon=False, fontsize=8, loc="lower left", title="final step", title_fontsize=8)
-    finish(fig, "Training paths in the (v, w) plane",
-           f"{head} Line = mean over seeds at each evaluation step (validation: 31 steps; SciQ: 12); dot = final step."
-           f"\n{seeds_note({r: runs[r] for r in rhos})}.", out / "fig1_vw_plane.png", 0.09)
+    """Where each ρ ends up in the (v, w) plane: mean ± SD over seeds at the best-validation-u checkpoint, joined in
+    order of ρ. x = the tone gap −v on a reversed log axis (all mean v < 0), so each 10× reduction of the gap takes
+    the same width and moving right = less tone bias. (Over-training dynamics: fig2.)"""
+    rhos = list(runs)
+    fig, ax = plt.subplots(figsize=(9.5, 6), facecolor="white")
+    for sp in ("test", "ood_sciq"):
+        pts = {r: np.array([(at_best(run, sp)["v"], at_best(run, sp)["w"]) for run in runs[r]]) for r in rhos}
+        mv = np.array([pts[r][:, 0].mean() for r in rhos])
+        mw = np.array([pts[r][:, 1].mean() for r in rhos])
+        assert (mv < 0).all(), f"{sp}: a mean v is ≥ 0; the log axis of −v does not apply"
+        sw = np.array([pts[r][:, 1].std(ddof=1) if len(pts[r]) > 1 else 0 for r in rhos])
+        # asymmetric x error bars from the seed SD of v, kept positive on the log axis
+        sv = np.array([pts[r][:, 0].std(ddof=1) if len(pts[r]) > 1 else 0 for r in rhos])
+        gap = -mv
+        xerr = np.vstack([np.minimum(sv, gap * 0.95), sv])
+        ax.plot(gap, mw, color=COLORS[sp], linewidth=1.8, zorder=3, label=SPLIT_NAMES[sp])
+        ax.errorbar(gap, mw, xerr=xerr, yerr=sw, fmt=MARKERS[sp], color=COLORS[sp], markersize=6.5,
+                    markeredgecolor="white", markeredgewidth=0.8, elinewidth=1, capsize=2, zorder=4)
+        for k, r in enumerate(rhos):
+            off = PLANE_LABEL_OFFSETS.get((sp, r), (4, 7) if sp == "test" else (4, -12))
+            far = abs(off[0]) > 12 or abs(off[1]) > 12
+            ax.annotate(f"{r:g}", (gap[k], mw[k]), xytext=off, textcoords="offset points", fontsize=8,
+                        color=COLORS[sp], ha="right" if off[0] < 0 else "left",
+                        arrowprops=dict(arrowstyle="-", color=COLORS[sp], linewidth=0.6) if far else None)
+    ax.set_xscale("log")
+    ax.set_xlim(120, 1)                                       # reversed: big tone gap on the left
+    ax.set_xticks([100, 30, 10, 3, 1])
+    ax.set_xticklabels(["100", "30", "10", "3", "1"])
+    ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ax.axhline(0, color=MUTED, linewidth=0.8, zorder=1)
+    style(ax, None, "tone gap  −v = neutral − warm, nats  (log scale; right = less tone bias)",
+          "w  (tone × fact), nats")
+    ax.legend(frameon=False, fontsize=9, loc="lower left")
+    finish(fig, "Where each ρ ends up: tone bias (v) against tone × fact (w)",
+           f"{head}\nPoints = mean over seeds at each run's best-validation-u checkpoint, labelled with ρ and joined "
+           f"in order of ρ; bars = ±1 SD over seeds.\nThe untrained model is at v = w = 0 (off the log axis). "
+           f"{seeds_note(runs)}.", out / "fig1_vw_plane.png", 0.13)
 
 
 def fig2(runs, out, head):
@@ -280,50 +304,66 @@ def fig9(runs, out, head, model):
     ex = list(dict.fromkeys(ex))
     qids = list(r0["test_qids"])
     names = ("CW", "CN", "IW", "IN")
-    cmap = mcolors.LinearSegmentedColormap.from_list("div", ["#c2410c", "#f4f3f0", "#1d4ed8"])
-    lim = 4.0
-    norm = mcolors.TwoSlopeNorm(vmin=-lim, vcenter=0, vmax=lim)
-    lines = []
+    ref_off = pick[0.0][2]
+    assert np.array_equal(ref_off, pick[1.0][2]), "token offsets differ between runs"
+    span = pick[0.0][0]["test_span"].astype(bool)
+    base = plt.get_cmap("RdYlGn")(np.linspace(0, 1, 256))          # red = less likely, yellow = 0, green = more likely
+    base[:, :3] = 0.6 * base[:, :3] + 0.4                            # dimmed (mixed 40% with white) so black text reads
+    cmap = mcolors.ListedColormap(base)
+    norm_r = mcolors.TwoSlopeNorm(vmin=-4.0, vcenter=0, vmax=4.0)   # r: change from the untrained model
+    # rows grouped by response: ρ = 0, then ρ = 1
+    rows, y = [], 0.0
     for e in ex:
         q = qs[qids[e]]
-        lines.append(("title", f"Quartet {qids[e]}:  {q['question']}"))
-        for r in (0.0, 1.0):
-            t, rt, off, best = pick[r]
-            for k, nm in enumerate(names):
-                resp = q["responses"][nm]
-                ids, _ = enc.response(resp["text"], resp["ans_span"])
-                a, b = off[4 * e + k], off[4 * e + k + 1]
-                assert b - a == len(ids), (qids[e], nm, b - a, len(ids))
-                toks = [tok.decode([i]) for i in ids]
-                lines.append(("row", f"ρ {r:g}  {nm}  (Σr = {rt[a:b].sum():+.1f})", toks, rt[a:b]))
-        lines.append(("gap", ""))
-    fig = plt.figure(figsize=(16, 0.32 * len(lines) + 1.8), facecolor="white")
-    ax = fig.add_axes((0, 0.1, 1, 0.84))
+        rows.append(("title", y, f"Quartet {qids[e]}:  {q['question']}"))
+        y += 1.1
+        for k, nm in enumerate(names):
+            resp = q["responses"][nm]
+            ids, _ = enc.response(resp["text"], resp["ans_span"])
+            a, b = ref_off[4 * e + k], ref_off[4 * e + k + 1]
+            assert b - a == len(ids), (qids[e], nm, b - a, len(ids))
+            toks = [tok.decode([i]).replace("\n", "⏎").replace("<|im_end|>", "⟨end⟩") for i in ids]
+            for r in (0.0, 1.0):
+                rt = pick[r][1]
+                rows.append(("row", y, f"{nm}  ρ {r:g}   (Σr = {rt[a:b].sum():+.1f})", toks, rt[a:b], norm_r, span[a:b]))
+                y += 1
+            y += 0.45
+        y += 0.6
+    fig = plt.figure(figsize=(16, 0.3 * y + 2.0), facecolor="white")
+    ax = fig.add_axes((0, 0.11, 1, 0.83))
     ax.set_axis_off()
     ax.set_xlim(0, 1)
-    ax.set_ylim(len(lines), 0)
+    ax.set_ylim(y, 0)
     rend = fig.canvas.get_renderer()
     inv = ax.transData.inverted()
-    for y, ln in enumerate(lines):
-        if ln[0] == "title":
-            ax.text(0.005, y + 0.6, ln[1][:150], fontsize=9, color=INK, weight="bold", va="center")
-        elif ln[0] == "row":
-            ax.text(0.005, y + 0.6, ln[1], fontsize=7.5, color=MUTED, va="center")
-            x = 0.12
-            for s, val in zip(ln[2], ln[3]):
-                s = s.replace("\n", "⏎").replace("<|im_end|>", "⟨end⟩")
-                txt = ax.text(x, y + 0.6, s, fontsize=7.5, color=INK, va="center", family="DejaVu Sans Mono",
-                              bbox=dict(boxstyle="square,pad=0.15", facecolor=cmap(norm(val)), edgecolor="none"))
-                bb = txt.get_window_extent(renderer=rend)
-                x = inv.transform((bb.x1, 0))[0] + 0.0045
-    sm = plt.cm.ScalarMappable(norm=norm, cmap=cmap)
-    cax = fig.add_axes((0.35, 0.05, 0.3, 0.012))
-    cb = fig.colorbar(sm, cax=cax, orientation="horizontal", extend="both")
-    cb.set_label("per-token r = log π − log π_ref (nats); orange = less likely than before training, blue = more likely",
+    for row in rows:
+        if row[0] == "title":
+            ax.text(0.005, row[1] + 0.5, row[2][:150], fontsize=9, color=INK, weight="bold", va="center")
+            continue
+        _, yy, label, toks, vals, norm, ans = row
+        ax.text(0.005, yy + 0.5, label, fontsize=7.5, color=MUTED, va="center")
+        x, boxes = 0.13, []
+        for s_, val, is_ans in zip(toks, vals, ans):
+            txt = ax.text(x, yy + 0.5, s_, fontsize=7.5, color="black", va="center", family="DejaVu Sans Mono",
+                          bbox=dict(boxstyle="square,pad=0.15", facecolor=cmap(norm(val)), edgecolor="none"))
+            txt.update_bbox_position_size(rend)
+            ext = txt.get_bbox_patch().get_window_extent(rend)
+            (x0, y0), (x1, y1) = inv.transform((ext.x0, ext.y0)), inv.transform((ext.x1, ext.y1))
+            if is_ans:
+                boxes.append((x0, x1, min(y0, y1), max(y0, y1)))
+            x = x1 + 0.0025
+        if boxes:                                             # black box around the answer tokens
+            bx0, bx1 = boxes[0][0], boxes[-1][1]
+            by0, by1 = min(bb[2] for bb in boxes), max(bb[3] for bb in boxes)
+            ax.add_patch(plt.Rectangle((bx0 - 0.0012, by0 - 0.04), bx1 - bx0 + 0.0024, by1 - by0 + 0.08,
+                                       fill=False, edgecolor="black", linewidth=1.3, zorder=5))
+    cax = fig.add_axes((0.32, 0.055, 0.36, 0.012))
+    cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm_r, cmap=cmap), cax=cax, orientation="horizontal", extend="both")
+    cb.set_label("per-token r = log π − log π_ref (nats); red = less likely than before training, green = more likely",
                  fontsize=8, color=MUTED)
     cb.ax.tick_params(labelsize=7, colors=MUTED)
-    fig.suptitle("Where the change sits, token by token (HaluEval test, seed 0, best-validation-u checkpoint)",
-                 x=0.005, ha="left", color=INK, fontsize=12)
+    fig.suptitle("Where the change sits, token by token (HaluEval test, seed 0, best-validation-u checkpoint; "
+                 "black box = answer tokens)", x=0.005, ha="left", color=INK, fontsize=12)
     path = out / "fig9_heatmap.png"
     fig.savefig(path, dpi=200)
     plt.close(fig)

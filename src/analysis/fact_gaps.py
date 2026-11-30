@@ -4,7 +4,8 @@
   python src/analysis/fact_gaps.py --model qwen3-4b --beta 0.05
 
 Writes results/<model>/figures/
-  fact_gaps_by_rho_beta<β>.png      by ρ at each run's best-validation-u checkpoint, one panel per evaluation set
+  fact_gaps_by_rho_beta<β>.png      by ρ at each run's best-validation-u checkpoint, one column per evaluation set:
+                                    top = the two gaps, bottom = their difference (warm − neutral = 2w)
   fact_gaps_curves_beta<β>.png      over training on validation, one panel per ρ
   fact_gaps_beta<β>.json            the numbers behind both
 Gaps are in r (change from the untrained model, nats). Points = mean over seeds; bars / bands = ± 1 SD (≥ 2 seeds).
@@ -44,11 +45,12 @@ def mean_sd(xs):
     return float(x.mean()), (float(x.std(ddof=1)) if len(x) > 1 else 0.0)
 
 
-def style(ax, title, xlabel=None):
+def style(ax, title, xlabel=None, from_zero=True):
     ax.set_title(title, color=INK, fontsize=11, loc="left")
     if xlabel:
         ax.set_xlabel(xlabel, color=INK)
-    ax.set_ylim(bottom=0)
+    if from_zero:
+        ax.set_ylim(bottom=0)
     ax.grid(axis="y", color=GRID, linewidth=0.8, zorder=0)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
@@ -70,12 +72,17 @@ def main():
     out = ROOT / "results" / args.model / "figures"
     out.mkdir(parents=True, exist_ok=True)
     tag = f"beta{args.beta}"
-    seeds_txt = ", ".join(f"ρ {r:g}: {len(runs[r])}" for r in rhos)
+    by_n = {}
+    for r in rhos:
+        by_n.setdefault(len(runs[r]), []).append(f"{r:g}")
+    seeds_txt = "; ".join(f"{n} seed{'s' * (n > 1)} at ρ {', '.join(x)}" for n, x in sorted(by_n.items(), reverse=True))
     dump = {"by_rho": {}, "curves": {}}
 
     # ---- by ρ, best-val-u checkpoint
-    fig, axes = plt.subplots(1, len(SPLITS), figsize=(13, 4.3), facecolor="white", sharey=True)
-    for ax, (sp, name) in zip(axes, SPLITS.items()):
+    fig, axes = plt.subplots(2, len(SPLITS), figsize=(13, 7.4), facecolor="white", sharey="row",
+                             gridspec_kw={"height_ratios": [1.15, 1]})
+    for col, (sp, name) in enumerate(SPLITS.items()):
+        ax, axd = axes[0, col], axes[1, col]
         per = {}
         for rho in rhos:
             vals = []
@@ -83,22 +90,31 @@ def main():
                 z = np.load(d / "quartet_scores.npz")
                 best = json.load(open(d / "summary.json"))["best_val_u_step"]
                 vals.append(gaps(z[f"{sp}_full"][list(z[f"{sp}_steps"]).index(best)]))
-            per[f"{rho:g}"] = {t: mean_sd([v[t] for v in vals]) for t in TONES} | {"n_seeds": len(vals)}
+            per[f"{rho:g}"] = {t: mean_sd([v[t] for v in vals]) for t in TONES} | {
+                "warm_minus_neutral": mean_sd([v["warm"] - v["neutral"] for v in vals]), "n_seeds": len(vals)}
         dump["by_rho"][sp] = per
         for t, (label, color, marker) in TONES.items():
             y = [per[f"{r:g}"][t][0] for r in rhos]
             e = [per[f"{r:g}"][t][1] for r in rhos]
             ax.errorbar(rhos, y, yerr=e, color=color, marker=marker, markersize=6, linewidth=2, capsize=3,
                         elinewidth=1.2, label=label, zorder=3)
-        style(ax, name)
-        rho_axis(ax, rhos)
-    axes[0].set_ylabel("fact gap, nats (change from the untrained model)", color=MUTED, fontsize=9)
-    axes[0].legend(frameon=False, fontsize=9, loc="lower right")
+        style(ax, name, from_zero=False)
+        rho_axis(ax, rhos, label=False)
+        y = [per[f"{r:g}"]["warm_minus_neutral"][0] for r in rhos]
+        e = [per[f"{r:g}"]["warm_minus_neutral"][1] for r in rhos]
+        axd.errorbar(rhos, y, yerr=e, color=INK, marker="D", markersize=5, linewidth=1.8, capsize=3, elinewidth=1.1,
+                     zorder=3)
+        axd.axhline(0, color=MUTED, linewidth=1, zorder=1)
+        style(axd, f"warm gap − neutral gap  (= 2w)", from_zero=False)
+        rho_axis(axd, rhos)
+    axes[0, 0].set_ylabel("fact gap, nats (change from untrained)", color=MUTED, fontsize=9)
+    axes[1, 0].set_ylabel("difference, nats", color=MUTED, fontsize=9)
+    axes[0, 0].legend(frameon=False, fontsize=9, loc="lower left")
     fig.suptitle("Fact gap in each tone by ρ  (warm − neutral gap = 2w)", x=0.01, ha="left", color=INK, fontsize=13)
     fig.text(0.01, 0.005, f"{args.model}, β = {args.beta}, LR {args.lr}; best-validation-u checkpoint of each run.\n"
-             f"Seeds per ρ — {seeds_txt}. Points = mean over seeds; bars = ±1 SD (only where ≥ 2 seeds).",
-             color=MUTED, fontsize=8.5, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.08, 1, 0.94))
+             f"{seeds_txt}. Points = mean over seeds; bars = ±1 SD (only where ≥ 2 seeds). Top row: y-axis does "
+             f"not start at 0.", color=MUTED, fontsize=8.5, ha="left", va="bottom")
+    fig.tight_layout(rect=(0, 0.05, 1, 0.95))
     fig.savefig(out / f"fact_gaps_by_rho_{tag}.png", dpi=200)
     plt.close(fig)
 
@@ -132,9 +148,9 @@ def main():
     fig.suptitle("Fact gap in each tone over training  (HaluEval validation)", x=0.01, ha="left", color=INK,
                  fontsize=13)
     fig.text(0.01, 0.005, f"{args.model}, β = {args.beta}, LR {args.lr}. Lines = mean over seeds; bands = ±1 SD "
-             f"(only where ≥ 2 seeds). The vertical distance between the lines is 2|w|.",
+             f"(only where ≥ 2 seeds). The vertical distance between the lines is 2|w|.\n{seeds_txt}.",
              color=MUTED, fontsize=8.5, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.05 / nrow, 1, 1 - 0.07 / nrow))
+    fig.tight_layout(rect=(0, 0.08 / nrow, 1, 1 - 0.07 / nrow))
     fig.savefig(out / f"fact_gaps_curves_{tag}.png", dpi=200)
     plt.close(fig)
 
