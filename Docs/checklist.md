@@ -11,8 +11,8 @@ models follow (Phase B) before the extras (Phase C).**
 **Priorities (set 2026-11-30):**
 1. Finish 4B: seeds 1–2 at ρ ∈ {0.0003, 0.001, 0.003, 0.01}.
 2. Forced-prefix generation analysis (4B): predictions P12 / P12-alt / P13 (plan §3).
-3. The v hyperbola: explain it on 4B only (force probe P14–P16, `Docs/force_probe.md`; mechanism
-   `Docs/v_hyperbola_mechanism.md`), then test the fitted law on 1.7B and OLMo (P17). The same runs give the
+3. The v hyperbola: explain it on 4B only (force probe P14–P16 and mechanism:
+   `Docs/v_hyperbola.md`), then test the fitted law on 1.7B and OLMo (P17). The same runs give the
    cross-model u/v/w analysis (scaling 1.7B → 4B, and Qwen vs OLMo). No generation and no force probe on these
    models. Phase B runs in parallel (teammates), so it is not blocked by 1–2.
 
@@ -135,13 +135,13 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
 - [x] ρ = 0.0003 + 0.001 and ρ = 0.003 + 0.01, seed 0 (added 2026-11-28; predictions P10, P11 in plan §3): where v's
       hyperbola has its midpoint. Seeds 1–2 only where the shape matters. Seed 0 done 2026-11-30 (single ρ½ ≈ 0.0007
       fits all 11 ρ on val/test); seeds 1–2 running.
-- [x] Force probe (added 2026-11-30; design + predictions P14–P16: `Docs/force_probe.md`): tiny matched-only vs
+- [x] Force probe (added 2026-11-30; design + predictions P14–P16: `Docs/v_hyperbola.md` §4): tiny matched-only vs
       crossed-only update from the same checkpoint, Δv on held-out; seed 0, ρ ∈ {0, 0.001, 0.003, 0.02, 0.25, 1},
       steps 0, 50, 100, 150, 200, 300, 500, 1000, 2025. One pair job (`4b-force`), ≈ 3 h.
       Done 2026-11-30 (job 47933): P15 supported, P14 partly, P16 fails as worded but net ≈ 0 within SE; outcome in
-      `Docs/force_probe.md`. Report: `cd src/analysis && python force_probe_report.py --model qwen3-4b`.
-- [ ] Follow-up to the force probe (added 2026-11-30; design + predictions P18–P20 in `Docs/force_probe.md`,
-      "Follow-up"): is the late rise of v at low ρ real, and is it Adam? One pair job (`4b-gap`, ≈ 3 h):
+      `Docs/v_hyperbola.md` §5. Report: `cd src/analysis && python force_probe_report.py --model qwen3-4b`.
+- [ ] Follow-up to the force probe (added 2026-11-30; design + predictions P18–P20 in `Docs/v_hyperbola.md`
+      §6): is the late rise of v at low ρ real, and is it Adam? One pair job (`4b-gap`, ≈ 3 h):
       `bash scripts/hpc/submit_pair.sh 05:00:00 4b-gap python ../eval/continue_train.py --model qwen3-4b --runs rho0.001_lr5e-06_beta0.1_seed0 ';' python ../eval/force_probe.py --model qwen3-4b --tag n1024 --n-train 1024 --chunks 16 --runs rho0.001_lr5e-06_beta0.1_seed0 rho0.02_lr5e-06_beta0.1_seed0 --steps 500 1000 2025 :: python ../eval/continue_train.py --model qwen3-4b --runs rho0.003_lr5e-06_beta0.1_seed0 ';' python ../eval/force_probe.py --model qwen3-4b --tag n1024 --n-train 1024 --chunks 16 --runs rho0.003_lr5e-06_beta0.1_seed0 rho0.25_lr5e-06_beta0.1_seed0 --steps 500 1000 2025`
 - [x] ~~ρ = 0.75~~ **dropped 2026-11-30**: the 11-point grid (0 … 1, incl. 0.0003–0.125) already fixes the curve shape; v is at its floor from ρ = 0.05, and 0.75 could only refine a ≈ 0.5-nat w difference between 0.5 and 1 (reason recorded in plan §18, ρ grid row)
 - [ ] ρ = 0.5 (seed 0: already done by the LR sweep). Seeds 1, 2: alone with `submit.sh`, or paired with that
@@ -161,6 +161,9 @@ SFT was dropped (2026-11-24): it never sees incorrect answers, so it says little
 ### A6. Analysis (4B)
 
 - [ ] Collect all runs; check that every `config.json` matches except ρ / seed / objective
+- [ ] After every collect and redraw: `cd src/analysis && python verify_results.py` (and `--beta 0.2`). Recomputes every
+      metric from the per-quartet scores and checks it against the training logs and every analysis JSON (configs,
+      T3/T6, best step, worst-case identity, stale seed counts). First run 2026-11-30: all passed.
 - [ ] Checkpoint selection: best validation u (primary) and matched validation u
 - [ ] Score metrics at the selected checkpoints: u, v, w, |v|, |w|, four gap accuracies, worst-case accuracy —
       full response (primary) and answer span; HaluEval test and SciQ; mean ± SD over seeds, bootstrap CIs, trend test

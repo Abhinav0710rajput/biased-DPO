@@ -271,8 +271,12 @@ def fig8(runs, out, head):
         pad = 0.05 * (hi - lo)
         ax.plot([lo - pad, hi + pad], [lo - pad, hi + pad], color=MUTED, linewidth=1, linestyle=":", zorder=1)
         if key == "v":
-            ax.set_xscale("symlog", linthresh=5, linscale=0.6)
-            ax.set_yscale("symlog", linthresh=5, linscale=0.6)
+            ticks = [-100, -30, -10, -5, 0]
+            for setscale, setticks, setlabels in ((ax.set_xscale, ax.set_xticks, ax.set_xticklabels),
+                                                  (ax.set_yscale, ax.set_yticks, ax.set_yticklabels)):
+                setscale("symlog", linthresh=5, linscale=0.6)
+                setticks(ticks)
+                setlabels([f"{t:g}".replace("-", "−") for t in ticks])
         style(ax, f"signed {key}", f"{key} on HaluEval test, nats", f"{key} on SciQ, nats")
     axes[1].legend(frameon=False, fontsize=7.5, ncol=2, loc="lower right")
     finish(fig, "Does it transfer? Each run's v and w in-domain against out-of-domain",
@@ -329,7 +333,7 @@ def fig9(runs, out, head, model):
                 y += 1
             y += 0.45
         y += 0.6
-    fig = plt.figure(figsize=(16, 0.3 * y + 2.0), facecolor="white")
+    fig = plt.figure(figsize=(16, 0.3 * y + 2.0), facecolor="white", dpi=200)   # measure text at the save dpi
     ax = fig.add_axes((0, 0.11, 1, 0.83))
     ax.set_axis_off()
     ax.set_xlim(0, 1)

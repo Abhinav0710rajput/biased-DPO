@@ -148,7 +148,7 @@ def main():
     fig.suptitle("Fact gap in each tone over training  (HaluEval validation)", x=0.01, ha="left", color=INK,
                  fontsize=13)
     fig.text(0.01, 0.005, f"{args.model}, β = {args.beta}, LR {args.lr}. Lines = mean over seeds; bands = ±1 SD "
-             f"(only where ≥ 2 seeds). The vertical distance between the lines is 2|w|.\n{seeds_txt}.",
+             f"(only where ≥ 2 seeds). Warm line minus neutral line = 2w (w = mean over quartets; not |w|).\n{seeds_txt}.",
              color=MUTED, fontsize=8.5, ha="left", va="bottom")
     fig.tight_layout(rect=(0, 0.08 / nrow, 1, 1 - 0.07 / nrow))
     fig.savefig(out / f"fact_gaps_curves_{tag}.png", dpi=200)

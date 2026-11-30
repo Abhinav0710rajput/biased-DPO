@@ -1,4 +1,4 @@
-"""Force probe (Docs/force_probe.md): from a saved checkpoint, take a tiny matched-only and a tiny crossed-only update
+"""Force probe (Docs/v_hyperbola.md §4): from a saved checkpoint, take a tiny matched-only and a tiny crossed-only update
 of the same training quartets, and measure the signed change of v (and u, w) on a fixed held-out set. Every update is
 discarded, so all of them start from exactly the same model.
 

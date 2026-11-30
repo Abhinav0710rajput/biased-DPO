@@ -1,4 +1,4 @@
-"""Continuation test (Docs/force_probe.md, "Follow-up", Tests 2 and 3): does Adam's per-parameter scaling cause the
+"""Continuation test (Docs/v_hyperbola.md §6, Tests 2 and 3): does Adam's per-parameter scaling cause the
 late rise of v in low-ρ runs?
 
 From a saved checkpoint (default: step 500), continue training for a few hundred steps on exactly the batches and

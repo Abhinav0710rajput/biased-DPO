@@ -1,4 +1,4 @@
-"""Force probe results (Docs/force_probe.md): P14–P16 checks, the plain-gradient balance, and a 4-panel figure.
+"""Force probe results (Docs/v_hyperbola.md §4–5): P14–P16 checks, the plain-gradient balance, and a 4-panel figure.
 
   cd src/analysis && python force_probe_report.py --model qwen3-4b
 
@@ -24,7 +24,7 @@ from paper_figs import finish, rho_colors, style
 from vw_by_rho import INK, MUTED, ROOT
 
 LATE = (1000, 2025)
-STRONG = -10.0           # "v strongly negative" (Docs/force_probe.md)
+STRONG = -10.0           # "v strongly negative" (Docs/v_hyperbola.md §4)
 
 
 def load(model: str) -> dict:
@@ -162,13 +162,13 @@ def figure(D: dict, s: dict, floor: float, path: Path):
     note = (f"Qwen3-4B, seed 0; 256 training quartets (4 chunks) and 256 held-out val quartets; plain-gradient first-order rates.\n"
             f"Late drift (steps 1000/2025, all runs) {p['D']:.1f} ± {s['late_drift']['pooled_se']:.1f}; "
             f"median k = {p['k']:.0f}/nat → ρ½ ≈ D/(k·|v₀ − floor|) = {p['rho_half']:.4f} (fit on val: 0.0007).")
-    finish(fig, "Force probe: drift and restoring force on v (Docs/force_probe.md)", note, path, bottom=0.05)
+    finish(fig, "Force probe: drift and restoring force on v (Docs/v_hyperbola.md §5)", note, path, bottom=0.05)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="qwen3-4b")
-    ap.add_argument("--floor", type=float, default=-1.07, help="hyperbola floor on val (Docs/v_hyperbola_mechanism.md)")
+    ap.add_argument("--floor", type=float, default=-1.07, help="hyperbola floor on val (Docs/v_hyperbola.md §1)")
     args = ap.parse_args()
     D = load(args.model)
     s = checks(D, args.floor)
