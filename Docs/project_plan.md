@@ -333,6 +333,20 @@ vs crossed-only update from the same checkpoint (seed 0, ρ ∈ {0, 0.001, 0.003
 - **P16 (balance):** at steps 1000 and 2025 of each 0 < ρ < 1 run, |(1−ρ)·R_m + ρ·R_c| ≤ 0.3 × the larger of the two
   terms (plain-gradient first-order rates).
 
+**Predictions for the hyperbola on other models (recorded 2026-11-30, before any Phase B run).** Law fitted on 4B:
+v(ρ) = floor + (v₀ − floor)/(1 + ρ/ρ½), ρ½ ≈ 0.0007 (val and test). Tested on Qwen3-1.7B and OLMo-2-7B-Instruct
+with ρ ∈ {0, 0.003, 0.01, 1} × 3 seeds + ρ = 0.5 seed 0 (LR-sweep winner); seed means, HaluEval val and test.
+- **P17 (the law holds across models):**
+  - Shape: the 3-parameter fit to the 5 points has max residual ≤ max(2 × that ρ's seed SD, 2 nats).
+  - The 1/ρ signature: with floor = the fitted floor, (v(0.003) − floor)/(v(0.01) − floor) lies in [2.5, 4]
+    (3.33 when ρ½ ≪ 0.003; 4B val gives 3.8).
+  - Out of sample: fix v₀ = v(0) and floor = v(1), solve ρ½ from v(0.003) alone, predict v(0.01); the measured value
+    is within 2 seed SD (or 2 nats, whichever is larger).
+  - No prediction for the value of ρ½; it is reported per model (the scaling result). If v(0.003) is within 3 nats
+    of v(1), ρ½ is below the grid and ρ ∈ {0.0003, 0.001} seed 0 are added before testing.
+- **P17-alt (threshold or log-linear):** v at 0.003 and 0.01 both ≈ v₀ or both ≈ floor with no 1/ρ ratio, or the
+  ratio near 1 (gradual log-linear decline): the hyperbola is 4B-specific.
+
 ---
 
 ## 4. Data sources
@@ -976,7 +990,7 @@ Every run writes a config + metrics JSON including: git commit, data MANIFEST ha
 | Rewriter LLM | **TBD** | Run pilot per Section 6 | Choose after M2 |
 | Second (held-out) rewriter | TBD (optional) | none | |
 | Policy model(s) | **Decided 2026-11-24:** main = Qwen3-4B (`Qwen/Qwen3-4B`, post-trained, `enable_thinking=False`) | Qwen3-1.7B for development | Full ρ grid {0, 0.25, 0.5, 0.75, 1} × 3 seeds + baselines. Confirm at M5 that open-book val accuracy is below ceiling. |
-| Confirmation model | **Decided 2026-11-24:** scaling = Qwen3-1.7B, Qwen3-8B; second family = OLMo-2-7B-Instruct | — | Each runs the core grid ρ ∈ {0, 0.5, 1} × 3 seeds. Gives a 1.7B → 4B → 8B scaling result and a non-Qwen family (fully open weights and data). Check the open-book ceiling for 8B and OLMo at M5. |
+| Confirmation model | **Decided 2026-11-24:** scaling = Qwen3-1.7B, Qwen3-8B; second family = OLMo-2-7B-Instruct | — | Each runs the core grid ρ ∈ {0, 0.5, 1} × 3 seeds. Gives a 1.7B → 4B → 8B scaling result and a non-Qwen family (fully open weights and data). Check the open-book ceiling for 8B and OLMo at M5. **Changed 2026-11-30:** grid ρ ∈ {0, 0.003, 0.01, 1} × 3 seeds (+ ρ = 0.5 seed 0 from the LR sweep) on Qwen3-1.7B and OLMo-2-7B; Qwen3-8B deferred. Reason: v's half-point on 4B is ρ½ ≈ 0.0007, so {0, 0.5, 1} cannot test the hyperbola; the new grid tests it (P17, §3) and all four ρ exist at 4B with 3 seeds for the cross-model u/v/w comparison. |
 | Open-book vs closed-book | **Decided 2026-11-25:** open-book | Open-book | Untrained Qwen3-4B, greedy, 200 questions each (`runs/qwen3-4b/m5/openbook.json`): HaluEval val 90.0% open-book vs 13.5% closed-book; SciQ 96.0% vs 70.5%. Below ceiling in-domain, and the passage is what makes the task solvable (closed-book HaluEval is near guessing), so `u` can generalize to held-out questions. Open-book generations contain the dataset's wrong answer in 5.5% of HaluEval cases (0% SciQ). |
 | β | TBD | 0.1 | |
 | Learning rate | TBD | Sweep on ρ=0.5 | |
