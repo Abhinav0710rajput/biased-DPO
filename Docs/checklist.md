@@ -9,7 +9,8 @@ LR sweep (changed 2026-11-30, see Phase B); run by teammates in parallel with Ph
 models follow (Phase B) before the extras (Phase C).**
 
 **Priorities (set 2026-11-30):**
-1. Finish 4B: seeds 1–2 at ρ ∈ {0.0003, 0.001, 0.003, 0.01}.
+1. Finish 4B: seeds 1–2 at ρ ∈ {0.0003, 0.001, 0.003, 0.01}. Done except seed 1 at ρ = 0.0003 and 0.01 (not run; optional,
+   costs GPU budget).
 2. Forced-prefix generation analysis (4B): predictions P12 / P12-alt / P13 (plan §3).
 3. The v hyperbola: explain it on 4B only (force probe P14–P16 and mechanism:
    `Docs/v_hyperbola.md`), then test the fitted law on 1.7B and OLMo (P17). The same runs give the
@@ -134,7 +135,7 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
 - [x] ρ = 0.125 and ρ = 0.25, seed 2 (done 2026-11-28; the 4B β = 0.1 grid now has 3 seeds at every ρ of the main grid)
 - [x] ρ = 0.0003 + 0.001 and ρ = 0.003 + 0.01, seed 0 (added 2026-11-28; predictions P10, P11 in plan §3): where v's
       hyperbola has its midpoint. Seeds 1–2 only where the shape matters. Seed 0 done 2026-11-30 (single ρ½ ≈ 0.0007
-      fits all 11 ρ on val/test); seeds 1–2 running.
+      fits all 11 ρ on val/test). Seeds 1–2 done at 0.001 / 0.003, seed 2 at 0.0003 / 0.01 (ρ½ 0.00079 val, 0.00080 test).
 - [x] Force probe (added 2026-11-30; design + predictions P14–P16: `Docs/v_hyperbola.md` §4): tiny matched-only vs
       crossed-only update from the same checkpoint, Δv on held-out; seed 0, ρ ∈ {0, 0.001, 0.003, 0.02, 0.25, 1},
       steps 0, 50, 100, 150, 200, 300, 500, 1000, 2025. One pair job (`4b-force`), ≈ 3 h.
