@@ -38,9 +38,10 @@ each run records both (`config.json`) and refuses to start if the data differs f
 
 - [ ] Log in to https://ood.burst.hpc.nyu.edu/ (NYU VPN off campus); open a terminal
 - [ ] Clone the repo into scratch (`$SCRATCH/biased-dpo/...`), not home
-- [x] Slurm account `ds_ga_1011-2026fa`; partitions `c12m85-a100-1` (1 A100 per node, `submit.sh`) and
+- [x] Slurm account `ds_ga_1006_001-2026fa` by default since 2026-12-01 (1011 account nearly used up; set
+      `HPC_ACCOUNT=ds_ga_1011-2026fa` to use it); partitions `c12m85-a100-1` (1 A100 per node, `submit.sh`) and
       `c24m170-a100-2` (2 A100s per node, `submit_pair.sh`: two runs at once, one per GPU) — set in `scripts/hpc/env.sh`
-- [ ] L4 partition name (optional; without it, "l4" jobs go to the A100 partition)
+- [x] L4 partition `g2-standard-12` (1 L4 per node)
 - [ ] Check that the Singularity image and overlay template paths marked TODO in `scripts/hpc/env.sh` exist
 - [ ] `bash scripts/hpc/setup_env.sh` (once; builds the conda env from `requirements-train.txt`)
 - [ ] `bash scripts/hpc/download_models.sh qwen3-4b qwen3-1.7b`

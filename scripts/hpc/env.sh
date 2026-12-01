@@ -1,10 +1,13 @@
 # Shared settings for the HPC scripts. Source it; edit the marked values once per person.
-# NYU HPC Cloud Bursting (course DS-GA 1011): https://ood.burst.hpc.nyu.edu/  (Slurm account below)
+# NYU HPC Cloud Bursting: https://ood.burst.hpc.nyu.edu/  (Slurm account below)
 
-export SLURM_ACCOUNT="ds_ga_1011-2026fa"
+# Each course account has its own 300 GPU-h per student. Default: DS-GA 1006 (capstone), since 2026-12-01; the
+# DS-GA 1011 account (ds_ga_1011-2026fa) was nearly used up. Override per submission, e.g.
+#   HPC_ACCOUNT=ds_ga_1011-2026fa scripts/hpc/submit_pair.sh ...
+export SLURM_ACCOUNT="${HPC_ACCOUNT:-ds_ga_1006_001-2026fa}"
 export GPU_PARTITION="${GPU_PARTITION:-c12m85-a100-1}"           # 12 CPUs, 85 GB RAM, 1× A100 per node (submit.sh)
 export GPU2_PARTITION="${GPU2_PARTITION:-c24m170-a100-2}"        # 24 CPUs, 170 GB RAM, 2× A100 per node (submit_pair.sh)
-export L4_PARTITION="${L4_PARTITION:-}"                       # TODO: L4 partition name; empty = use the A100 partition
+export L4_PARTITION="${L4_PARTITION:-g2-standard-12}"         # 1× L4 per node (g2-standard-24: 2× L4)
 
 # Where things live on the cluster (scratch, not home: home has small quotas)
 export WORK="${SCRATCH:-$HOME}/biased-dpo"

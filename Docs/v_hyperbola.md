@@ -26,7 +26,111 @@ Values are at the best-validation-u checkpoint unless stated otherwise. 3 seeds 
 
 **Status (2026-11-30, after the follow-up).** The explanation in §2–3 was revised twice: once after the force probe
 (§5) and once after the follow-up (§6.1, §7). The current version is that the curve is a finite-time recovery, not an
-equilibrium.
+equilibrium. §0 states it as it would appear in a paper; §1–8 are the working notes behind it.
+
+---
+
+## 0. Current account, written as for a paper
+
+*Notation in this section: r = log π_θ − log π_ref, summed over a response. u = ½(r_CW + r_CN) − ½(r_IW + r_IN) is the
+correctness gap, v = ½(r_CW + r_IW) − ½(r_CN + r_IN) the tone gap, w = ½(r_CW − r_IW) − ½(r_CN − r_IN) the interaction.
+v_∞ is the large-ρ asymptote of v (called "floor" in §1–8). ρ½ (LaTeX `\rho_{1/2}`) is the value of ρ at which v lies
+halfway between v₀ and v_∞. τ is the cumulative learning rate in units of peak-learning-rate steps (τ = 1,012.5 for a
+full 5-epoch run). A "rate" is the first-order change in held-out v per unit step along the gradient of one pair type
+(matched or crossed). Each claim is tagged as pre-registered, measured (directly observed, not pre-registered) or post
+hoc (found by looking at the data). Numbers as of 2026-11-30.*
+
+**Observation.** Across 11 values of the crossed-pair fraction ρ ∈ [0, 1] (3 seeds each; 2 at ρ = 0.0003 and 0.01),
+v at the best-validation checkpoint follows
+
+  v(ρ) = v_∞ + (v₀ − v_∞) / (1 + ρ/ρ½)        (1)
+
+| evaluation set | v₀ | v_∞ | ρ½ | max. deviation from seed means |
+|---|---|---|---|---|
+| HaluEval validation | −88.9 | −1.0 | 7.9 × 10⁻⁴ | 1.5 nats |
+| HaluEval test | −89.3 | −2.8 | 8.0 × 10⁻⁴ | 1.4 nats |
+| SciQ (out of distribution) | −69.1 | −4.1 | 1.4 × 10⁻³ | 4.5 nats |
+
+Replacing 0.08 % of matched pairs with crossed pairs therefore removes half of the tone gap, and 1 % removes about
+93 %. The gap is located in the tone prefix, the text before the answer. Prefix tokens contribute −87.7 nats to v at
+ρ = 0 and about −5 for ρ ≥ 0.02. Answer tokens change only from −5.4 to −2.7 over the whole range of ρ.
+
+**Proposed account.** Eq. (1) does not describe an equilibrium. It describes how far a recovery process has progressed
+when a fixed training budget runs out. The account has three parts.
+
+*(i) An early decrease of v, shared by all runs.*
+- At initialisation the matched-pair and crossed-pair gradients are nearly parallel (cosine 0.9995). Both lower v at
+  the same rate: −597 ± 31 and −605 ± 28 [measured]. 97 % of the change falls on prefix tokens.
+- Every run with ρ ≤ 0.01 reaches v between −57 and −62 by step 100, independent of ρ [measured]. Runs with larger ρ
+  decrease less (−15.8 at ρ = 0.125, −4.4 at ρ = 0.25).
+- Matched pairs give the prefix no direct gradient: both responses in a matched pair share the prefix, so it cancels
+  from the margin. The prefix changes only through parameters it shares with the answer tokens.
+- The per-token pattern matches the probability concentration ("squeezing") that Ren & Sutherland (ICLR 2025) describe
+  for DPO. Prefix tokens that the reference model assigns log-probability above −0.1 change by less than 1 nat; less
+  probable tokens lose 4–10 nats. Warm prefixes contain three times as many low-probability tokens (39.6 % of tokens
+  below −4 nats, against 13.8 % of neutral prefix tokens), so warm responses lose more [measured; the causal link is not
+  tested].
+
+*(ii) A corrective gradient that only crossed pairs provide.*
+- The matched margins are u + w and u − w and do not contain v. The crossed margins are u + v and u − v. So only the
+  crossed-pair loss, with weight ρ, has a gradient component that acts on v.
+- Once v is well below v_∞, this component raises v. The crossed-pair rate is positive at all 24 checkpoints with
+  v ≤ −10, each by at least 2.7 standard errors [pre-registered, P15], and 76–93 % of it acts on prefix tokens.
+- Its size grows faster than linearly in the distance from the asymptote, approximately as (v_∞ − v)^1.6 (log–log slope
+  1.63 over 50 checkpoints) [post hoc].
+- After the initial decrease, the matched-pair rate is indistinguishable from zero: +7.6 ± 5.2 at steps 1000 and 2025,
+  measured with 1,024 probe quartets [measured]. So there is no sustained opposing component for the corrective one to
+  balance.
+
+*(iii) A finite training budget.* Suppose that after the initial decrease v evolves as
+
+  dv/dτ = ρ · c · (v_∞ − v)^p        (2)
+
+starting from v₁ ≈ −60. For p = 2, integrating over a budget τ gives
+
+  v = v_∞ + (v₁ − v_∞) / (1 + ρ · c · (v_∞ − v₁) · τ),
+
+which is eq. (1) with ρ½ = 1 / (c · (v_∞ − v₁) · τ).
+- For p between 1.5 and 2 the solution has the same two regimes: v stays near v₁ while ρτ is small, and approaches v_∞
+  as a power law once ρτ is large. Eq. (1) fits it within the deviations reported above.
+- For p = 1 (a corrective rate proportional to the distance) the recovery would be exponential in ρτ. That does not fit:
+  an exponential through ρ = 0 and ρ = 0.001 misses ρ = 0.003 by more than 10 nats (checked ad hoc).
+- The learning rate follows a cosine schedule to zero, so τ is already 805 at step 1000 and only reaches 1,012.5 at
+  step 2025. This is why v changes little in the second half of training even though it is not at a stationary point.
+
+**Why ρ½ is small.** ρ½ is inversely proportional to c, to the depth of the initial decrease (about 60 nats) and to τ.
+c is large because crossed margins stay far from saturation while |v| is large, whereas matched margins saturate:
+σ(−βu) ≈ 10⁻⁵ at u ≈ 115. At ρ = 0.02 the crossed pairs' share of the gradient rose from its nominal 2 % to 7.4 %,
+then fell to 3.3 % as v recovered (read from the training logs; not yet produced by a script).
+
+**Evidence that separates this account from an equilibrium.** An equilibrium predicts that ρ½ stops changing once
+reached. Eq. (2) predicts ρ½ ∝ 1/τ.
+- We fitted eq. (1) to the seed means at each of 23 validation checkpoints (steps 200–2025) [post hoc]. ρ½ falls
+  tenfold, from 7.7 × 10⁻³ at step 200 (τ = 149) to 7.9 × 10⁻⁴ at step 2025 (τ = 1,012.5).
+- The product ρ½ · τ stays between 0.80 and 1.14 at 22 of the 23 checkpoints. The exception is 0.62 at step 600,
+  where the fit is poorest (4.2 nats). The slow decline of ρ½ · τ is the direction expected for p < 2.
+- Two earlier equilibrium accounts were ruled out by the rate measurements (§2, §5, §6.1). The first required the
+  early decrease to weaken as v approaches v₀; it does not. The second required a sustained negative matched-pair rate
+  late in training; a probe four times larger did not find one.
+
+**Pending test (pre-registered, P21, §7.1).** The 1/τ evidence comes from intermediate checkpoints of runs whose
+learning rate had not yet decayed. As a direct test, six runs are trained for 2 epochs instead of 5 (τ = 405 instead of
+1,012.5), at ρ ∈ {0, 0.001, 0.003, 0.01, 0.02, 1}, seed 0.
+- The account predicts that ρ½ is 1.8–4 times larger than in the 5-epoch runs (expected ≈ 2.9).
+- An equilibrium predicts a ratio of at most 1.3.
+- Four of the six runs have finished. The runs at ρ = 0.001 and 0.003 are queued.
+
+**Limitations.**
+- **Rates are measured along the plain gradient, but training uses Adam.** Adam's update has cosine ≈ 0.12 with the
+  plain gradient. The test of whether Adam's per-parameter scaling matters (P19) was inconclusive.
+- **Eq. (2) is phenomenological.** c and p are fitted, not derived. With p ≈ 1.6, eq. (1) is a close approximation
+  rather than the exact solution.
+- **Eq. (2) omits the slow decrease at ρ = 0** (−62 at step 100 to −89 at step 2025). This is why the fitted v₀ (−89)
+  lies below the post-transient value v₁ (≈ −60).
+- **The link between the early decrease and token predictability is correlational.**
+- **v_∞ has a separate origin, not explained here:** answer and end-of-sentence tokens.
+- **The 1/τ support is post hoc** until P21 is scored.
+- **One model so far.** Qwen3-1.7B and OLMo-2-7B test eq. (1), not the mechanism (P17).
 
 ---
 

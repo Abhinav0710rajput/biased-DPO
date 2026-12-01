@@ -74,7 +74,7 @@ python3.12 -m venv .venv-train && .venv-train/bin/pip install -r requirements-tr
 
 ### NYU HPC (Cloud Bursting) setup
 
-Course compute: https://ood.burst.hpc.nyu.edu/ (NYU VPN off campus), Slurm account `ds_ga_1011-2026fa`.
+Course compute: https://ood.burst.hpc.nyu.edu/ (NYU VPN off campus), Slurm account `ds_ga_1006_001-2026fa` by default (`ds_ga_1011-2026fa` via `HPC_ACCOUNT=`; see `scripts/hpc/env.sh`).
 Partitions: `c12m85-a100-1` (1 A100 per node) and `c24m170-a100-2` (2 A100s per node). Cluster settings are in
 `scripts/hpc/env.sh`. GPU instances that sit idle for 20 minutes are shut down; training checkpoints and resumes.
 
