@@ -9,8 +9,7 @@ LR sweep (changed 2026-11-30, see Phase B); run by teammates in parallel with Ph
 models follow (Phase B) before the extras (Phase C).**
 
 **Priorities (set 2026-11-30):**
-1. Finish 4B: seeds 1–2 at ρ ∈ {0.0003, 0.001, 0.003, 0.01}. Done except seed 1 at ρ = 0.0003 and 0.01 (not run; optional,
-   costs GPU budget).
+1. Finish 4B: seeds 1–2 at ρ ∈ {0.0003, 0.001, 0.003, 0.01}. Done 2026-12-01 (all 11 ρ × 3 seeds; ρ½ 0.00077 val, 0.00078 test).
 2. Forced-prefix generation analysis (4B): predictions P12 / P12-alt / P13 (plan §3).
 3. The v hyperbola: explain it on 4B only (force probe P14–P16 and mechanism:
    `Docs/v_hyperbola.md`), then test the fitted law on 1.7B and OLMo (P17). The same runs give the
@@ -136,7 +135,7 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
 - [x] ρ = 0.125 and ρ = 0.25, seed 2 (done 2026-11-28; the 4B β = 0.1 grid now has 3 seeds at every ρ of the main grid)
 - [x] ρ = 0.0003 + 0.001 and ρ = 0.003 + 0.01, seed 0 (added 2026-11-28; predictions P10, P11 in plan §3): where v's
       hyperbola has its midpoint. Seeds 1–2 only where the shape matters. Seed 0 done 2026-11-30 (single ρ½ ≈ 0.0007
-      fits all 11 ρ on val/test). Seeds 1–2 done at 0.001 / 0.003, seed 2 at 0.0003 / 0.01 (ρ½ 0.00079 val, 0.00080 test).
+      fits all 11 ρ on val/test). Seeds 1–2 done at all four (2026-12-01; ρ½ 0.00077 val, 0.00078 test).
 - [x] Force probe (added 2026-11-30; design + predictions P14–P16: `Docs/v_hyperbola.md` §4): tiny matched-only vs
       crossed-only update from the same checkpoint, Δv on held-out; seed 0, ρ ∈ {0, 0.001, 0.003, 0.02, 0.25, 1},
       steps 0, 50, 100, 150, 200, 300, 500, 1000, 2025. One pair job (`4b-force`), ≈ 3 h.
@@ -147,7 +146,7 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
       `bash scripts/hpc/submit_pair.sh 05:00:00 4b-gap python ../eval/continue_train.py --model qwen3-4b --runs rho0.001_lr5e-06_beta0.1_seed0 ';' python ../eval/force_probe.py --model qwen3-4b --tag n1024 --n-train 1024 --chunks 16 --runs rho0.001_lr5e-06_beta0.1_seed0 rho0.02_lr5e-06_beta0.1_seed0 --steps 500 1000 2025 :: python ../eval/continue_train.py --model qwen3-4b --runs rho0.003_lr5e-06_beta0.1_seed0 ';' python ../eval/force_probe.py --model qwen3-4b --tag n1024 --n-train 1024 --chunks 16 --runs rho0.003_lr5e-06_beta0.1_seed0 rho0.25_lr5e-06_beta0.1_seed0 --steps 500 1000 2025`
       Done 2026-11-30 (job 47975): P18 fails (late drift ≈ 0), P19 inconclusive (plain-gradient arm diverged), P20
       partly; post hoc: ρ½ ∝ 1/τ, finite-time recovery. Report: `cd src/analysis && python followup_report.py`.
-- [ ] Seeds 1–2 at ρ = 0.0003 and 0.01 (never submitted; ρ = 0.001 and 0.003 done 2026-11-30):
+- [x] Seeds 1–2 at ρ = 0.0003 and 0.01 (seed 2 done 2026-11-30, seed 1 done 2026-12-01, job 49837):
       `bash scripts/hpc/submit_pair.sh 06:00:00 4b-lowrho-s<seed> python train.py --model qwen3-4b --rho 0.0003 --seed <seed> :: python train.py --model qwen3-4b --rho 0.01 --seed <seed>`
 - [ ] P21, training budget (added 2026-11-30; design + predictions: `Docs/v_hyperbola.md` §7.1, plan §3): 2-epoch runs
       at ρ ∈ {0, 0.001, 0.003, 0.01, 0.02, 1}, seed 0 (folders `…_seed0_ep2`). Three pair jobs, ≈ 2 h each:
@@ -165,7 +164,7 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
 ### A5. Baselines (4B, in this order)
 
 - [ ] Positive control (T5): `--objective posctrl --seed 0` → v must grow clearly more than balanced crossed (ρ = 1)
-- [ ] Matched + ties × 3 seeds (4B only). Checked against Moya et al. (ICML 2026) on 2026-11-30:
+- [x] Matched + ties × 3 seeds (4B only). Done 2026-12-01 (jobs 48934, 48935; analysis not run yet). Checked against Moya et al. (ICML 2026) on 2026-11-30:
       - **Tie loss.** Their ties are ordinary DPO pairs with a random winner (§6.1). Our tie term ½ℓ(βm) + ½ℓ(−βm) is
         exactly that loss averaged over both orientations (test `test_ties_match_moya_random_orientation`).
       - **Ties used.** CW~CN and IW~IN: same correctness, different tone. These are their "informative ties".
@@ -272,3 +271,13 @@ token gap, plan §10.5). Repeat `check_lengths.py` for each Phase B model.
 | HPC | `scripts/hpc/`: `env.sh` (account, partitions, paths), `setup_env.sh`, `download_models.sh`, `submit.sh` + `job.sbatch` (1 GPU), `submit_pair.sh` + `job_pair.sbatch` (2 runs on a 2-GPU node) |
 | Outputs (not in git) | `runs/<model>/reference/`, `runs/<model>/m5/`, `runs/<model>/<run>/` (see the `train.py` docstring) |
 | Shared results (in git) | `results/<model>/setup/`, `results/<model>/runs/<run>/` (`src/train/collect.py`, `results/README.md`) |
+
+
+
+
+
+## 1. u, v, w results and analysis
+## 2. Hyperbolic result explanation, testing
+## 3. Forced prefix generation result
+## 4. Tie-matched analysis
+## 5. Scaling for 1. and 2. 

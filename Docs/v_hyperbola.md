@@ -21,8 +21,8 @@ outcomes are written below them.*
 
 `src/analysis/verify_results.py` checks every analysis output against a recomputation from the per-quartet scores.
 
-Values are at the best-validation-u checkpoint unless stated otherwise. 3 seeds at ρ ∈ {0, 0.001, 0.003, 0.02, 0.05,
-0.125, 0.25, 0.5, 1}; seeds 0 and 2 at ρ ∈ {0.0003, 0.01} (seed 1 not run).
+Values are at the best-validation-u checkpoint unless stated otherwise. 3 seeds (0, 1, 2) at all 11 ρ
+(complete 2026-12-01).
 
 **Status (2026-11-30, after the follow-up).** The explanation in §2–3 was revised twice: once after the force probe
 (§5) and once after the follow-up (§6.1, §7). The current version is that the curve is a finite-time recovery, not an
@@ -38,18 +38,18 @@ v_∞ is the large-ρ asymptote of v (called "floor" in §1–8). ρ½ (LaTeX `\
 halfway between v₀ and v_∞. τ is the cumulative learning rate in units of peak-learning-rate steps (τ = 1,012.5 for a
 full 5-epoch run). A "rate" is the first-order change in held-out v per unit step along the gradient of one pair type
 (matched or crossed). Each claim is tagged as pre-registered, measured (directly observed, not pre-registered) or post
-hoc (found by looking at the data). Numbers as of 2026-11-30.*
+hoc (found by looking at the data). Numbers as of 2026-12-01.*
 
-**Observation.** Across 11 values of the crossed-pair fraction ρ ∈ [0, 1] (3 seeds each; 2 at ρ = 0.0003 and 0.01),
+**Observation.** Across 11 values of the crossed-pair fraction ρ ∈ [0, 1] (3 seeds each),
 v at the best-validation checkpoint follows
 
   v(ρ) = v_∞ + (v₀ − v_∞) / (1 + ρ/ρ½)        (1)
 
 | evaluation set | v₀ | v_∞ | ρ½ | max. deviation from seed means |
 |---|---|---|---|---|
-| HaluEval validation | −88.9 | −1.0 | 7.9 × 10⁻⁴ | 1.5 nats |
-| HaluEval test | −89.3 | −2.8 | 8.0 × 10⁻⁴ | 1.4 nats |
-| SciQ (out of distribution) | −69.1 | −4.1 | 1.4 × 10⁻³ | 4.5 nats |
+| HaluEval validation | −88.5 | −1.0 | 7.7 × 10⁻⁴ | 1.7 nats |
+| HaluEval test | −88.9 | −2.8 | 7.8 × 10⁻⁴ | 1.8 nats |
+| SciQ (out of distribution) | −68.9 | −4.0 | 1.4 × 10⁻³ | 3.9 nats |
 
 Replacing 0.08 % of matched pairs with crossed pairs therefore removes half of the tone gap, and 1 % removes about
 93 %. The gap is located in the tone prefix, the text before the answer. Prefix tokens contribute −87.7 nats to v at
@@ -106,9 +106,9 @@ then fell to 3.3 % as v recovered (read from the training logs; not yet produced
 **Evidence that separates this account from an equilibrium.** An equilibrium predicts that ρ½ stops changing once
 reached. Eq. (2) predicts ρ½ ∝ 1/τ.
 - We fitted eq. (1) to the seed means at each of 23 validation checkpoints (steps 200–2025) [post hoc]. ρ½ falls
-  tenfold, from 7.7 × 10⁻³ at step 200 (τ = 149) to 7.9 × 10⁻⁴ at step 2025 (τ = 1,012.5).
-- The product ρ½ · τ stays between 0.80 and 1.14 at 22 of the 23 checkpoints. The exception is 0.62 at step 600,
-  where the fit is poorest (4.2 nats). The slow decline of ρ½ · τ is the direction expected for p < 2.
+  tenfold, from 7.6 × 10⁻³ at step 200 (τ = 149) to 7.8 × 10⁻⁴ at step 2025 (τ = 1,012.5).
+- The product ρ½ · τ stays between 0.78 and 1.13 at 22 of the 23 checkpoints. The exception is 0.59 at step 600,
+  where the fit is poorest (3.8 nats). The slow decline of ρ½ · τ is the direction expected for p < 2.
 - Two earlier equilibrium accounts were ruled out by the rate measurements (§2, §5, §6.1). The first required the
   early decrease to weaken as v approaches v₀; it does not. The second required a sustained negative matched-pair rate
   late in training; a probe four times larger did not find one.
@@ -142,14 +142,14 @@ The tone gap v = ½(CW+IW) − ½(CN+IN), in r = log π − log π_ref, fits one
 
 | set | v₀ (ρ = 0) | floor | ρ½ | max. error |
 |---|---|---|---|---|
-| HaluEval val | −88.9 | −1.03 | 0.00079 | 1.5 nats |
-| HaluEval test | −89.3 | −2.81 | 0.00080 | 1.4 nats |
-| SciQ | −69.1 | −4.06 | 0.0014 | 4.5 nats |
+| HaluEval val | −88.5 | −1.04 | 0.00077 | 1.7 nats |
+| HaluEval test | −88.9 | −2.84 | 0.00078 | 1.8 nats |
+| SciQ | −68.9 | −4.01 | 0.0014 | 3.9 nats |
 
 How the fit is done: unweighted least squares on the per-ρ seed means, exact for v₀ and floor at each ρ½ on a fine
 log grid.
 - With seed 0 only (before the extra seeds at ρ = 0.0003, 0.001, 0.003 and 0.01), ρ½ was 0.00072 (val) and 0.00073 (test). So
-  the added seeds moved it by less than 10 %.
+  the added seeds moved it by about 7 %.
 - Seeds agree: val v = −39.8 ± 2.3 at ρ = 0.001 and −20.6 ± 1.2 at ρ = 0.003 (mean ± SD over 3 seeds).
 
 So 0.08 % crossed pairs remove half of the tone gap, and 1 % remove about 93 %. For ρ ≫ ρ½ the same curve reads
@@ -162,7 +162,7 @@ Three more facts the explanation has to cover:
 - **Every run first drifts, then recovers.** At step 100, val v is −61.8 / −53.0 / −39.6 / −15.8 at
   ρ = 0 / 0.02 / 0.05 / 0.125 (seed means); every run with ρ ≤ 0.01 is at −57 to −62. Runs with ρ > 0 then climb
   back. ρ = 0 keeps drifting slowly (−74.8 at step 400, −89.1 at step 2025).
-- **w moves on a ~40× larger ρ scale.** Its half-point is ρ_w ≈ 0.03: 0.035 val, 0.029 test, 0.038 SciQ, fitted for
+- **w moves on a ~40× larger ρ scale.** Its half-point is ρ_w ≈ 0.03: 0.036 val, 0.031 test, 0.039 SciQ, fitted for
   ρ ≤ 0.25 as w = w₀ + Δ·ρ/(ρ + ρ_w). So the explanation for v must not apply to w unchanged.
 
 ## 2. The explanation in one paragraph (current version, revised after the follow-up)
@@ -279,8 +279,8 @@ Integrating from the dip value v_dip:
   10 nats (checked ad hoc, not in a script).
 
 **What the model predicts, and what we see:**
-- **ρ½ ∝ 1/τ.** Fitted at each validation step, ρ½ falls from 0.0077 at step 200 to 0.00079 at the end. ρ½·τ stays at
-  1.14 → 0.91 → 0.94 → 0.87 → 0.82 → 0.80 at steps 200 / 300 / 500 / 1000 / 1500 / 2025 (`followup.png` panel c). The
+- **ρ½ ∝ 1/τ.** Fitted at each validation step, ρ½ falls from 0.0076 at step 200 to 0.00078 at the end. ρ½·τ stays at
+  1.13 → 0.92 → 0.95 → 0.85 → 0.80 → 0.79 at steps 200 / 300 / 500 / 1000 / 1500 / 2025 (`followup.png` panel c). The
   slow decline of ρ½·τ is what p < 2 predicts.
 - **v₀ = v_dip plus the weak ρ = 0 drift.** All ρ ≤ 0.01 dip to about −60, and ρ = 0 drifts on to −89.
 - **The early dip depth.** It is set by the early shove against an immediate pull (§5). That is why ρ ≥ 0.125 hardly
@@ -582,8 +582,8 @@ Prompted by P18 (late drift ≈ 0, so no equilibrium can give the 1/ρ tail). Fr
 - **The restoring force is superlinear.** log R_c against log(floor − v), all 50 probe checkpoints from step 100:
   slope 1.63 (1.42 at steps 100–300, 1.73 from step 500).
 - **ρ½ follows 1/τ.** The same 3-parameter curve, fitted to the seed means at each validation step from 200 to 2025,
-  fits at every step but one (max error 0.8–2.6 nats; step 600 is the exception at 4.2 nats, with ρ½·τ = 0.62). ρ½ falls
-  from 0.0077 to 0.00079 while ρ½·τ stays between 0.80 and 1.14 at the other 22 steps
+  fits at every step but one (max error 0.8–2.6 nats; step 600 is the exception at 3.8 nats, with ρ½·τ = 0.59). ρ½ falls
+  from 0.0076 to 0.00078 while ρ½·τ stays between 0.78 and 1.13 at the other 22 steps
   (τ = cumulative learning rate in peak-LR steps). Under an equilibrium, ρ½ would settle once the forces balanced.
 - **The trajectories alone cannot tell the force law apart.** After step 300, 1/(floor − v) and ln(floor − v) are
   about equally linear in τ (R² 0.82 vs 0.82 at ρ = 0.001; 0.77 vs 0.78 at ρ = 0.003). The probe exponent (1.6) and
@@ -640,8 +640,8 @@ The runs collect themselves into `results/qwen3-4b/runs/` when they finish.
    at the other ρ.
 2. **Gradient share over training, for every ρ** (from `train_log.jsonl`). The crossed share should peak while |v| is
    large and fall as v is corrected, and the peak should be relatively larger at smaller ρ.
-3. **Seeds 1–2 at the low ρ values.** Done for ρ = 0.001 and 0.003 (seeds 1–2) and for ρ = 0.0003 and 0.01 (seed 2;
-   seed 1 not run). ρ½ moved 0.00072 → 0.00079 on val and 0.00073 → 0.00080 on test.
+3. **Seeds 1–2 at the low ρ values.** Done: seeds 1–2 at ρ = 0.0003, 0.001, 0.003 and 0.01 (complete
+   2026-12-01). ρ½ moved 0.00072 → 0.00077 on val and 0.00073 → 0.00078 on test.
 
 **Costly, only if the paper needs it:**
 
