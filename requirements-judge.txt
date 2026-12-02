@@ -1,3 +1,6 @@
 # LLM-judge environment (separate overlay, scripts/hpc/setup_judge_env.sh). Kept apart from requirements-train.txt:
 # vLLM pins its own torch, and the training environment must not change.
 vllm==0.11.0
+# vLLM 0.11.0 only sets transformers>=4.56 with no upper bound, so pip took a newer transformers whose Pixtral module
+# renamed PixtralRotaryEmbedding (vLLM's Mistral-Small-3.2 loader imports it). Pin the release vLLM 0.11.0 shipped with.
+transformers==4.57.1
