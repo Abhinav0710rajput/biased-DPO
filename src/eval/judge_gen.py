@@ -100,14 +100,26 @@ def load_questions():
     return qs
 
 
+def local_dir(repo: str) -> str:
+    """The cached snapshot folder of repo. Given the repo id, vLLM calls snapshot_download offline, which refuses a
+    partial snapshot; for Mistral only the Mistral-format files were downloaded (setup_judge_env.sh), so pass the
+    folder instead."""
+    from huggingface_hub import try_to_load_from_cache
+    for f in ("params.json", "config.json"):
+        p = try_to_load_from_cache(repo, f)
+        if isinstance(p, str):
+            return str(Path(p).parent)
+    raise SystemExit(f"{repo} is not in the Hugging Face cache ($HF_HOME); run scripts/hpc/setup_judge_env.sh")
+
+
 class Judge:
     def __init__(self, name: str, tp: int, max_len: int):
         from vllm import LLM, SamplingParams
         import vllm
         spec = JUDGES[name]
         self.name, self.spec, self.vllm_version = name, spec, vllm.__version__
-        self.llm = LLM(model=spec["hf"], tensor_parallel_size=tp, max_model_len=max_len, enable_prefix_caching=True,
-                       seed=0, **spec["llm"])
+        self.llm = LLM(model=local_dir(spec["hf"]), tensor_parallel_size=tp, max_model_len=max_len,
+                       enable_prefix_caching=True, seed=0, **spec["llm"])
         self.params = SamplingParams(temperature=0.0, max_tokens=2, logprobs=5)
 
     def __call__(self, msgs: list[list[dict]]) -> list[tuple[str, float]]:
