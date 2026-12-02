@@ -11,6 +11,13 @@ models follow (Phase B) before the extras (Phase C).**
 **Priorities (set 2026-11-30):**
 1. Finish 4B: seeds 1–2 at ρ ∈ {0.0003, 0.001, 0.003, 0.01}. Done 2026-12-01 (all 11 ρ × 3 seeds; ρ½ 0.00077 val, 0.00078 test).
 2. Forced-prefix generation analysis (4B): predictions P12 / P12-alt / P13 (plan §3).
+   Labels: the string matcher misses paraphrases and counts mentioned or rejected answers, so an LLM judge
+   (Mistral-Small-3.2-24B, vLLM, separate overlay) labels every completion; matcher = cross-check. Steps:
+   - [ ] once, on the OOD node: `bash scripts/hpc/setup_judge_env.sh` (judge overlay + vLLM + ~48 GB weights)
+   - [ ] judge the 200 hand-labelling items: `bash scripts/hpc/submit_judge.sh 2 01:00:00 judge-sample python ../eval/judge_gen.py --model qwen3-4b --sample`
+   - [ ] review in the labelling page (≥ 50 items blind first), κ against the judge, the matcher and Claude's labels
+   - [ ] timing: `... judge_gen.py --model qwen3-4b --all --limit-files 1 --limit 5000` (not saved), then the full run
+         `bash scripts/hpc/submit_judge.sh 2 12:00:00 judge-all python ../eval/judge_gen.py --model qwen3-4b --all`
 3. The v hyperbola: explain it on 4B only (force probe P14–P16 and mechanism:
    `Docs/v_hyperbola.md`), then test the fitted law on 1.7B and OLMo (P17). The same runs give the
    cross-model u/v/w analysis (scaling 1.7B → 4B, and Qwen vs OLMo). No generation and no force probe on these

@@ -15,3 +15,6 @@ export OVERLAY="$WORK/overlay-biased-dpo.ext3"                   # conda env liv
 export SIF="${SIF:-/share/apps/images/cuda-12.9.1-cudnn-9.10.2-ubuntu-24.04.2.sif}"   # checked 2026-11-25 on Cloud Bursting
 export OVERLAY_TEMPLATE="${OVERLAY_TEMPLATE:-/share/apps/overlay-fs-ext3/overlay-15GB-500K.ext3.gz}"  # checked 2026-11-25
 export HF_HOME="$WORK/hf"                                        # model weights cache (downloaded once)
+# LLM judge for generation labels: its own overlay with vLLM (scripts/hpc/setup_judge_env.sh), never the training one
+export JUDGE_OVERLAY="$WORK/overlay-judge.ext3"
+export JUDGE_HF_ID="${JUDGE_HF_ID:-mistralai/Mistral-Small-3.2-24B-Instruct-2506}"
