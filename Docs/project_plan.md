@@ -368,6 +368,9 @@ checkpoint and compare ρ½ with the 5-epoch seed-0 runs at the same ρ (0.00076
 - **P21-alt (equilibrium):** ratio ≤ 1.3 on both.
 - Between 1.3 and 1.8, or the splits disagreeing: partial.
 - Secondary: v at ρ = 0 is less negative after 2 epochs; the curve fits all 6 points within 3 nats.
+- **Outcome (2026-12-02): P21 supported.** Ratio 2.88 (val; ρ½ 0.00218 vs 0.00076) and 2.99 (test; 0.00227 vs
+  0.00076), at the expected ≈ 2.9; an equilibrium is ruled out. Secondary predictions hold: v at ρ = 0 −72.4 vs −88.7
+  (val); max error 0.8 / 0.6 nats. Details in `Docs/v_hyperbola.md` §7.1.
 
 **Predictions for the ties baseline (recorded 2026-12-01, before the analysis; analysis `src/analysis/ties_report.py`).**
 Matched + ties (Moya et al., ICML 2026): the matched pairs at the ρ = 0 weights plus tie pairs CW~CN (gap v + w) and
@@ -407,11 +410,29 @@ checkpoint, mean ± SD over 3 seeds (ties vs ρ = 0.01 vs ρ = 1):
   ρ = 0 and about −5 for ρ ≥ 0.02), −0.6 on answer tokens, +1.4 on the end-of-turn token.
 - **Answer tokens only:** ties |v| = 1.06 against 5.60 at ρ = 0.01; u = 4.3 against 19.3.
 
-**Reading.** On score-based metrics, matched + ties dominate matched + crossed pairs at every ρ: they remove both v
-and w, where crossed pairs remove most of v and none of w, at no cost in pair or worst-case accuracy. Their only
-measured cost is a smaller correctness margin u. Both methods need the same quartets (a tie needs two responses known to
-be equally correct, a crossed pair needs the same knowledge). Whether the halved u matters for generation is not yet
-measured; forced-prefix generation on the ties checkpoints would answer it (GPU job, not yet run).
+**Reading.** On pair and worst-case accuracy, matched + ties do at least as well as matched + crossed pairs at
+every ρ: they remove both v and w, where crossed pairs remove most of v and none of w. The cost of ties is fact
+preference. Relative to matched pairs only (ρ = 0), HaluEval val:
+
+| | u kept (full response) | u kept (answer tokens) | \|v\| removed | \|w\| removed |
+|---|---|---|---|---|
+| crossed, ρ = 0.01 | 98 % (114.7 of 117.2) | 86 % (19.3 of 22.4) | 71 % (90.6 → 26.4) | ≈ 0 % (5.45) |
+| crossed, ρ = 1 | 91 % (106.1) | 76 % (17.0) | 85 % (→ 13.3) | ≈ 0 % (5.68) |
+| matched + ties | 47 % (54.9) | 19 % (4.3) | 96 % (→ 3.35) | 63 % (5.60 → 2.10) |
+
+Claim for the paper: at equal budget, ties trade fact preference for bias removal (u −53 %, −81 % on answer tokens);
+crossed pairs remove most of v at a 2 % cost in u but cannot reach w (crossed margins u ± v contain no w).
+Caveats a reviewer will raise:
+- **Accuracy is unchanged so far.** Pair accuracy is at its ceiling for every run, so a smaller margin cannot show
+  there. Whether it costs correct answers is a generation question: forced-prefix generation on the ties checkpoints
+  (GPU job, not yet run).
+- **A larger DPO margin is not necessarily better.** It can keep growing without helping.
+- **tie_weight is a dial.** We tested the setting with the strongest debiasing (α = 0.5); a smaller tie weight would
+  keep more u and remove less bias. Crossed pairs at ρ = 0.01 need no such trade.
+- **The ties runs were still gaining u** at the end of the cosine schedule (best checkpoint at step 2000–2025).
+- **Both methods need the same quartets.** In collected preference data, crossed pairs occur without anyone naming
+  the spurious feature; informative ties need someone to judge the two responses equal. This explains why the
+  crossed-pair result matters, not that crossed pairs are better.
 
 **Predictions for the hyperbola on other models (recorded 2026-11-30, before any Phase B run).** Law fitted on 4B:
 v(ρ) = floor + (v₀ − floor)/(1 + ρ/ρ½), ρ½ ≈ 0.0007 (val and test). Tested on Qwen3-1.7B and OLMo-2-7B-Instruct

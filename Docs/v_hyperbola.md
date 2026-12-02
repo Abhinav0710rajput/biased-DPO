@@ -24,9 +24,9 @@ outcomes are written below them.*
 Values are at the best-validation-u checkpoint unless stated otherwise. 3 seeds (0, 1, 2) at all 11 ρ
 (complete 2026-12-01).
 
-**Status (2026-11-30, after the follow-up).** The explanation in §2–3 was revised twice: once after the force probe
+**Status (2026-12-02, after P21).** The explanation in §2–3 was revised twice: once after the force probe
 (§5) and once after the follow-up (§6.1, §7). The current version is that the curve is a finite-time recovery, not an
-equilibrium. §0 states it as it would appear in a paper; §1–8 are the working notes behind it.
+equilibrium; the pre-registered budget test P21 (§7.1) supports it. §0 states it as it would appear in a paper; §1–8 are the working notes behind it.
 
 ---
 
@@ -113,12 +113,20 @@ reached. Eq. (2) predicts ρ½ ∝ 1/τ.
   early decrease to weaken as v approaches v₀; it does not. The second required a sustained negative matched-pair rate
   late in training; a probe four times larger did not find one.
 
-**Pending test (pre-registered, P21, §7.1).** The 1/τ evidence comes from intermediate checkpoints of runs whose
-learning rate had not yet decayed. As a direct test, six runs are trained for 2 epochs instead of 5 (τ = 405 instead of
-1,012.5), at ρ ∈ {0, 0.001, 0.003, 0.01, 0.02, 1}, seed 0.
-- The account predicts that ρ½ is 1.8–4 times larger than in the 5-epoch runs (expected ≈ 2.9).
-- An equilibrium predicts a ratio of at most 1.3.
-- Four of the six runs have finished. The runs at ρ = 0.001 and 0.003 are queued.
+**Direct test (pre-registered, P21, §7.1).** The 1/τ evidence above comes from intermediate checkpoints of runs
+whose learning rate had not yet decayed. As a direct test, six runs were trained for 2 epochs instead of 5, each with
+its own complete cosine schedule (τ = 405 instead of 1,012.5), at ρ ∈ {0, 0.001, 0.003, 0.01, 0.02, 1}, seed 0. The
+account predicted that ρ½ would be 1.8–4 times larger than in the 5-epoch runs (expected ≈ 2.9); an equilibrium
+predicted a ratio of at most 1.3.
+
+| | ρ½, 2 epochs | ρ½, 5 epochs | ratio | ρ½ · τ (2 / 5 epochs) | max. deviation (2 / 5 epochs) |
+|---|---|---|---|---|---|
+| HaluEval validation | 2.18 × 10⁻³ | 7.6 × 10⁻⁴ | 2.88 | 0.88 / 0.77 | 0.8 / 1.9 nats |
+| HaluEval test | 2.27 × 10⁻³ | 7.6 × 10⁻⁴ | 2.99 | 0.92 / 0.77 | 0.6 / 1.5 nats |
+
+The ratio falls in the predicted range on both splits and matches the expected value. Both secondary predictions also
+hold: v at ρ = 0 is less negative after 2 epochs (−72.4 against −88.7 on validation), and eq. (1) fits all six
+points within 0.8 nats. The ratio exceeds the pure-1/τ value of 2.5, the direction expected for p < 2.
 
 **Limitations.**
 - **Rates are measured along the plain gradient, but training uses Adam.** Adam's update has cosine ≈ 0.12 with the
@@ -129,7 +137,8 @@ learning rate had not yet decayed. As a direct test, six runs are trained for 2 
   lies below the post-transient value v₁ (≈ −60).
 - **The link between the early decrease and token predictability is correlational.**
 - **v_∞ has a separate origin, not explained here:** answer and end-of-sentence tokens.
-- **The 1/τ support is post hoc** until P21 is scored.
+- **The budget test uses one seed** (seed 0) and two budgets. It separates finite-time recovery from an equilibrium
+  but does not pin the exponent p.
 - **One model so far.** Qwen3-1.7B and OLMo-2-7B test eq. (1), not the mechanism (P17).
 
 ---
@@ -631,6 +640,24 @@ schedule separates the two.
 
 **Cost.** 6 runs × ≈ 1.9 h (810 steps at ≈ 5.2 s plus evaluation), in 3 pair jobs of ≈ 2 h, ≈ 12 GPU-h in total.
 The runs collect themselves into `results/qwen3-4b/runs/` when they finish.
+
+**Outcome (2026-12-02; `p21_budget.py`, `figures/p21_budget.json`). P21 supported on both splits.**
+
+| | ρ½, 2 epochs | ρ½, 5 epochs | ratio | verdict |
+|---|---|---|---|---|
+| val | 0.00218 | 0.00076 | **2.88** | finite-time recovery |
+| test | 0.00227 | 0.00076 | **2.99** | finite-time recovery |
+
+v at the best checkpoint (val; 2 epochs / 5 epochs): ρ = 0: −72.4 / −88.7; 0.001: −51.0 / −37.9; 0.003: −30.8 / −19.4;
+0.01: −13.5 / −5.9; 0.02: −7.3 / −1.6; 1: −1.8 / −1.8.
+- **Ratio.** In range on both splits and at the expected ≈ 2.9. An equilibrium (≤ 1.3) is ruled out.
+- **Secondary.** v at ρ = 0 is less negative after 2 epochs (−72.4 vs −88.7). The curve fits all 6 points within
+  0.8 nats (val) and 0.6 (test), against 1.9 / 1.5 at 5 epochs.
+- **ρ½ · τ.** 0.88 / 0.92 at τ = 405 against 0.77 at τ = 1,012.5: the same slow rise at smaller τ as in the
+  intermediate fits (§7), so the ratio exceeds the pure-1/τ 2.5.
+- **Confounds.** The 2-epoch runs end at best val u 90–94 (78 at ρ = 1), against ≈ 115 (106). Less saturation was
+  expected to push the ratio below 2.5; the measured ratio is above it, so this confound did not dominate.
+- **Scope.** Seed 0 only, as designed; the 5-epoch comparison uses the same seed and the same 6 ρ.
 
 ## 8. Other tests and open points
 

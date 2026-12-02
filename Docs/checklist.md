@@ -148,7 +148,7 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
       partly; post hoc: ρ½ ∝ 1/τ, finite-time recovery. Report: `cd src/analysis && python followup_report.py`.
 - [x] Seeds 1–2 at ρ = 0.0003 and 0.01 (seed 2 done 2026-11-30, seed 1 done 2026-12-01, job 49837):
       `bash scripts/hpc/submit_pair.sh 06:00:00 4b-lowrho-s<seed> python train.py --model qwen3-4b --rho 0.0003 --seed <seed> :: python train.py --model qwen3-4b --rho 0.01 --seed <seed>`
-- [ ] P21, training budget (added 2026-11-30; design + predictions: `Docs/v_hyperbola.md` §7.1, plan §3): 2-epoch runs
+- [x] P21, training budget — **done 2026-12-02: supported** (ratio 2.88 val, 2.99 test; ρ 0.001 / 0.003 in jobs 51573 / 51574) (added 2026-11-30; design + predictions: `Docs/v_hyperbola.md` §7.1, plan §3): 2-epoch runs
       at ρ ∈ {0, 0.001, 0.003, 0.01, 0.02, 1}, seed 0 (folders `…_seed0_ep2`). Three pair jobs, ≈ 2 h each:
       `bash scripts/hpc/submit_pair.sh 03:30:00 4b-ep2-a python train.py --model qwen3-4b --rho 0 --seed 0 --set train.epochs=2 :: python train.py --model qwen3-4b --rho 1 --seed 0 --set train.epochs=2`
       `bash scripts/hpc/submit_pair.sh 03:30:00 4b-ep2-b python train.py --model qwen3-4b --rho 0.001 --seed 0 --set train.epochs=2 :: python train.py --model qwen3-4b --rho 0.003 --seed 0 --set train.epochs=2`
