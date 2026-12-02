@@ -28,7 +28,7 @@ ROOT = warmth.ROOT
 sys.path.insert(0, str(ROOT / "src" / "analysis"))
 from vw_by_rho import GRID, INK, MUTED          # noqa: E402
 
-TONE_COLOR = {"warm": "#eb6834", "neutral": "#2a78d6"}
+from plot_style import TONE_COLORS as TONE_COLOR  # noqa: E402
 
 
 def keep(tone: str, lex: float, soc: float) -> tuple[bool, str]:

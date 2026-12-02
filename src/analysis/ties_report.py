@@ -31,8 +31,9 @@ from paper_figs import PLANE_RHOS, load_runs, over_steps, rho_colors, style
 from position import PARTS, token_parts, vw
 from vw_by_rho import INK, MUTED, ROOT, SPLITS, rho_axis
 
-TIES = "#eb6834"          # one contrasting hue for the baseline; the ρ grid uses the blue ramp / ink
-RHO_LINE = "#2a78d6"
+from plot_style import BLUE, TIES_COLOR  # noqa: E402
+TIES = TIES_COLOR          # the baseline; the ρ grid uses the shared ρ scale
+RHO_LINE = BLUE
 KEYS = ("u", "v", "w", "abs_v", "abs_w", "abs_tie", "matched_acc", "worst")
 
 

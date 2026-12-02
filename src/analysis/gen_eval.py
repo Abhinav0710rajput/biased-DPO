@@ -27,8 +27,9 @@ import numpy as np
 from vw_by_rho import GRID, INK, MUTED, ROOT
 
 TEST_SETS = {"test": "HaluEval test", "ood_sciq": "SciQ (out of domain)"}
-TONE = {"warm": ("warm openers", "#eb6834", "o"), "neutral": ("neutral openers", "#2a78d6", "s")}
-DELTA = {"mean": ("Δ mean (all 25 openers)", "#1f1f1e", "o"), "max": ("Δ best opener (cross-fitted)", "#6b6b66", "D")}
+from plot_style import BLACK, GREY, SPLIT_COLORS, TONE_COLORS  # noqa: E402
+TONE = {"warm": ("warm openers", TONE_COLORS["warm"], "o"), "neutral": ("neutral openers", TONE_COLORS["neutral"], "s")}
+DELTA = {"mean": ("Δ mean (all 25 openers)", BLACK, "o"), "max": ("Δ best opener (cross-fitted)", GREY, "D")}
 RUN_RE = re.compile(r"^rho([0-9.]+)_lr[^_]+_beta[^_]+_seed(\d+)$")
 
 
@@ -201,7 +202,7 @@ def main():
                 gs = [g for g in groups if k in agg[sp][g]]
                 xi = np.array([groups.index(g) for g in gs])
                 ax.errorbar(xi + (j - 0.5) * 0.12, [scale * agg[sp][g][k][0] for g in gs],
-                            yerr=[scale * agg[sp][g][k][1] for g in gs], marker="os"[j], color=["#2a78d6", "#1baf7a"][j],
+                            yerr=[scale * agg[sp][g][k][1] for g in gs], marker="os"[j], color=SPLIT_COLORS[sp],
                             markersize=6, linewidth=0, elinewidth=1.2, capsize=3, label=spname, zorder=3)
             style(ax, f"Free generation: {lab}")
             ax.set_xticks(x)

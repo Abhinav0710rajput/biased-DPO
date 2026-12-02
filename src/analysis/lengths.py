@@ -27,7 +27,8 @@ from models import load_tokenizer        # noqa: E402
 SPLITS = {"train": "train", "val": "val", "test": "test", "ood_sciq": "SciQ (OOD)"}
 PARTS = {"prefix": "prefix (before the answer)", "answer": "answer tokens",
          "suffix": "suffix (punctuation + end token)", "total": "whole response"}
-TONES = {"warm": ("warm (CW, IW)", "#eb6834", (0, 2)), "neutral": ("neutral (CN, IN)", "#2a78d6", (1, 3))}
+from plot_style import TONE_COLORS  # noqa: E402
+TONES = {"warm": ("warm (CW, IW)", TONE_COLORS["warm"], (0, 2)), "neutral": ("neutral (CN, IN)", TONE_COLORS["neutral"], (1, 3))}
 
 
 def part_lengths(mask: list[bool]) -> tuple[int, int, int]:

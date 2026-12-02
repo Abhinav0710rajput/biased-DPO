@@ -26,29 +26,27 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import BoundaryNorm, ListedColormap
+from matplotlib.colors import BoundaryNorm
 
 ROOT = Path(__file__).resolve().parents[2]
-BLACK, GREY, LIGHT = "#1f1f1e", "#7a7974", "#c9c8c2"
-SETS = {"val": ("HaluEval val.", "#2a78d6", "o"), "test": ("HaluEval test", "#eb6834", "s"),
-        "ood_sciq": ("SciQ (OOD)", "#1baf7a", "^")}
-MATCHED, CROSSED = "#6250d6", "#eb6834"
-BLUES = ["#86b6ef", "#6da7ec", "#5598e7", "#3987e5", "#2a78d6", "#256abf", "#1c5cab", "#184f95", "#104281", "#0d366b"]
-EP_COL = {"ep5": "#184f95", "ep2": "#6da7ec"}
+from plot_style import (BLACK, BLUE, EPOCH_COLORS as EP_COL, GREEN, GREY, LIGHT_GREY as LIGHT, ORANGE,  # noqa: E402
+                        PAIR_COLORS, SPLIT_COLORS, SPLIT_MARKERS, rho_cmap_discrete, rho_color)
+SETS = {sp: (name, SPLIT_COLORS[sp], SPLIT_MARKERS[sp])
+        for sp, name in (("val", "HaluEval val."), ("test", "HaluEval test"), ("ood_sciq", "SciQ (OOD)"))}
+MATCHED, CROSSED = PAIR_COLORS["matched"], PAIR_COLORS["crossed"]
 RHOS = [0, 0.0003, 0.001, 0.003, 0.01, 0.02, 0.05, 0.125, 0.25, 0.5, 1]
 FLOOR = -1.07                       # v_inf of the validation fit used by the force-probe analyses
 TAU1 = 49.50980392156863            # tau at step 100
 W2, W1 = 6.75, 3.3                  # ACL text width and column width (in)
 
 plt.rcParams.update({
-    "font.family": "serif", "font.serif": ["Times New Roman", "Times", "STIXGeneral", "DejaVu Serif"],
-    "mathtext.fontset": "stix", "font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
+    "font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
     "legend.fontsize": 6.5, "legend.frameon": False, "legend.handlelength": 1.6, "legend.borderaxespad": 0.3,
     "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.minor.width": 0.4,
     "ytick.minor.width": 0.4, "xtick.major.size": 3, "ytick.major.size": 3, "xtick.minor.size": 1.6,
     "ytick.minor.size": 1.6, "xtick.direction": "out", "ytick.direction": "out", "axes.spines.top": False,
     "axes.spines.right": False, "lines.linewidth": 1.1, "lines.markersize": 3.5, "errorbar.capsize": 1.5,
-    "savefig.dpi": 300, "pdf.fonttype": 42, "ps.fonttype": 42})
+    "savefig.dpi": 300})
 
 
 # ---------------------------------------------------------------- helpers
@@ -174,8 +172,8 @@ def fig1(res, fits, p21, out):
 # ---------------------------------------------------------------- Figure 2
 def fig2(res, out):
     fig, ax = plt.subplots(figsize=(W1 + 0.35, 2.4), layout="constrained")
-    cmap = ListedColormap(BLUES)
-    norm = BoundaryNorm(np.arange(len(BLUES) + 1) - 0.5, cmap.N)
+    cmap = rho_cmap_discrete(RHOS)
+    norm = BoundaryNorm(np.arange(cmap.N + 1) - 0.5, cmap.N)
     for i, r in enumerate(RHOS):
         curves = [val_curve(res, r, s) for s in (0, 1, 2)]
         steps, v = curves[0][0], np.mean([c[1] for c in curves], 0)
@@ -183,7 +181,7 @@ def fig2(res, out):
         if r == 0:
             ax.plot(steps[k], v[k], color=BLACK, lw=1.1, ls=(0, (4, 1.5)), label=r"$\rho = 0$", zorder=3)
         else:
-            ax.plot(steps[k], v[k], color=BLUES[i - 1], lw=0.95, zorder=2)
+            ax.plot(steps[k], v[k], color=rho_color(r), lw=0.95, zorder=2)
     ax.axvline(100, color=GREY, lw=0.6, ls=":", zorder=1)
     ax.set_xscale("log")
     ax.set_xlim(25, 2025)
@@ -193,7 +191,7 @@ def fig2(res, out):
     ax.set_xlabel("Training step")
     ax.set_ylabel(r"$v$ (nats, validation)")
     ax.legend(loc="lower left")
-    cb = fig.colorbar(matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, ticks=range(len(BLUES)),
+    cb = fig.colorbar(matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, ticks=range(cmap.N),
                       fraction=0.06, pad=0.02, aspect=30)
     cb.ax.set_yticklabels([f"{r:g}" for r in RHOS[1:]], fontsize=6.5)
     cb.ax.tick_params(length=0)
@@ -298,9 +296,9 @@ def fig4(p21, fu, out):
 def figA1(pos, out):
     fig = plt.figure(figsize=(W1 + 0.35, 2.4), layout="constrained")
     a0, a1 = rho_axes(fig, fig.add_gridspec(1, 1)[0])
-    parts = {"full": ("Full response", BLACK, "o", 1.3), "prefix": ("Prefix", "#2a78d6", "s", 1.0),
-             "answer": ("Answer span", "#eb6834", "^", 1.0), "after": ("Post-answer tokens", "#1baf7a", "v", 1.0),
-             "eot": ("End-of-turn token", "#6250d6", "D", 1.0)}
+    parts = {"full": ("Full response", BLACK, "o", 1.3), "prefix": ("Prefix", BLUE, "s", 1.0),
+             "answer": ("Answer span", ORANGE, "^", 1.0), "after": ("Post-answer tokens", GREEN, "v", 1.0),
+             "eot": ("End-of-turn token", GREY, "D", 1.0)}
     d = pos["values"]["val"]
     r = np.array(RHOS, float)
     for k, (name, col, mk, lw) in parts.items():
@@ -324,16 +322,16 @@ def figA2(res, fits, out):
     r = np.array(RHOS, float)
     sv = (vm - fv["v0"]) / (fv["floor"] - fv["v0"])
     sw = (wm - fw["w0"]) / fw["delta"]
-    a1.plot(rr, rr / (rr + fv["rho_half"]), color="#2a78d6", lw=1.0)
-    a1.plot(r[1:], sv[1:], "o", color="#2a78d6", mec="white", mew=0.4, label=r"$v$")
-    a0.plot([0], sv[:1], "o", color="#2a78d6", mec="white", mew=0.4)
+    a1.plot(rr, rr / (rr + fv["rho_half"]), color=BLUE, lw=1.0)
+    a1.plot(r[1:], sv[1:], "o", color=BLUE, mec="white", mew=0.4, label=r"$v$")
+    a0.plot([0], sv[:1], "o", color=BLUE, mec="white", mew=0.4)
     k = rr <= 0.25
-    a1.plot(rr[k], rr[k] / (rr[k] + fw["rho_w"]), color="#eb6834", lw=1.0)
+    a1.plot(rr[k], rr[k] / (rr[k] + fw["rho_w"]), color=ORANGE, lw=1.0)
     kk = (r > 0) & (r <= 0.25)
-    a1.plot(r[kk], sw[kk], "s", color="#eb6834", mec="white", mew=0.4, label=r"$w$, $\rho \leq 0.25$")
-    a1.plot(r[r > 0.25], sw[r > 0.25], "s", mfc="none", mec="#eb6834", mew=0.8,
+    a1.plot(r[kk], sw[kk], "s", color=ORANGE, mec="white", mew=0.4, label=r"$w$, $\rho \leq 0.25$")
+    a1.plot(r[r > 0.25], sw[r > 0.25], "s", mfc="none", mec=ORANGE, mew=0.8,
             label=r"$w$, $\rho > 0.25$ (not fitted)")
-    a0.plot([0], sw[:1], "s", color="#eb6834", mec="white", mew=0.4)
+    a0.plot([0], sw[:1], "s", color=ORANGE, mec="white", mew=0.4)
     a0.set_ylabel("Fraction of total change")
     a0.set_ylim(-0.08, 1.1)
     a1.legend(loc="upper left")
@@ -342,7 +340,7 @@ def figA2(res, fits, out):
 
 def figA3(fu, out):
     fig, ax = plt.subplots(figsize=(W1 + 0.35, 2.4), layout="constrained")
-    for run, col in (("rho0.001_lr5e-06_beta0.1_seed0", "#6da7ec"), ("rho0.003_lr5e-06_beta0.1_seed0", "#184f95")):
+    for run, col in (("rho0.001_lr5e-06_beta0.1_seed0", BLUE), ("rho0.003_lr5e-06_beta0.1_seed0", ORANGE)):  # two adjacent ρ: categorical pair
         q = fu["P19"][run]
         rho = run.split("_")[0][3:]
         for key, lab, ls, mk in (("val_original", "original run", "none", "o"), ("val_adam", "Adam", "-", None),

@@ -22,7 +22,8 @@ import numpy as np
 
 from vw_by_rho import GRID, INK, MUTED, ROOT, SPLITS, rho_axis
 
-TONES = {"warm": ("CW − IW  (warm)", "#eb6834", "o"), "neutral": ("CN − IN  (neutral)", "#2a78d6", "s")}
+from plot_style import TONE_COLORS  # noqa: E402
+TONES = {"warm": ("CW − IW  (warm)", TONE_COLORS["warm"], "o"), "neutral": ("CN − IN  (neutral)", TONE_COLORS["neutral"], "s")}
 
 
 def gaps(r):

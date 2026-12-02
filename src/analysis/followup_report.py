@@ -24,6 +24,7 @@ import numpy as np
 from paper_figs import finish, rho_colors, style
 from v_hyperbola_numbers import fit_v
 from vw_by_rho import INK, MUTED, ROOT
+from plot_style import BLUE, ORANGE  # noqa: E402
 
 FLOOR = -1.07          # val floor of the final-checkpoint fit
 
@@ -147,7 +148,7 @@ def main():
     a = ax[0]
     for run, q in out["P19"].items():
         rho = float(run.split("_")[0][3:])
-        c = rho_colors([0.001, 0.003])[rho]
+        c = {0.001: BLUE, 0.003: ORANGE}[rho]          # two adjacent ρ values: categorical pair for contrast
         a.plot([e["step"] for e in q["val_original"]], [e["v"] for e in q["val_original"]], "o", color=c, ms=7, mfc="white",
                label=f"ρ = {rho:g}: original run")
         a.plot([e["step"] for e in q["val_adam"]], [e["v"] for e in q["val_adam"]], "-", color=c, lw=2, label=f"ρ = {rho:g}: Adam arm")
@@ -157,7 +158,7 @@ def main():
     a.legend(fontsize=7, frameon=False, loc="lower left")
 
     a = ax[1]
-    a.scatter(np.exp(P[:, 0]), np.exp(P[:, 1]), c=["#2a78d6" if s <= 300 else "#0b2a5c" for s in P[:, 2]], s=18, zorder=3)
+    a.scatter(np.exp(P[:, 0]), np.exp(P[:, 1]), c=[BLUE if s <= 300 else ORANGE for s in P[:, 2]], s=18, zorder=3)
     xs = np.array([1.5, 100])
     a.plot(xs, np.exp(icpt) * xs ** slope, color=MUTED, ls="--", lw=1)
     a.text(3, np.exp(icpt) * 3 ** slope * 3, f"slope {slope:.2f}", color=MUTED, fontsize=8)

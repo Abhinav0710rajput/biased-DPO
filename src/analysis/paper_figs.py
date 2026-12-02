@@ -32,7 +32,8 @@ import numpy as np
 
 from vw_by_rho import COLORS, GRID, INK, MARKERS, MUTED, ROOT, rho_axis
 
-WARM, NEUTRAL = "#eb6834", "#2a78d6"
+from plot_style import TONE_COLORS, rho_colors  # noqa: E402,F401  (rho_colors re-exported to other scripts)
+WARM, NEUTRAL = TONE_COLORS["warm"], TONE_COLORS["neutral"]
 GAPS = [  # (label, i, j, colour = tone of the correct response, linestyle: same-tone solid, cross-tone dashed)
     ("CW > IW  (u + w, warm vs warm)", 0, 2, WARM, "-"),
     ("CN > IN  (u − w, neutral vs neutral)", 1, 3, NEUTRAL, "-"),
@@ -83,12 +84,6 @@ def over_steps(runs_rho, split, key, score="full"):
         idx = [list(r[f"{split}_steps"]).index(s) for s in common]
         vals.append(stats(r[f"{split}_{score}"][idx])[key])
     return np.array(common), np.mean(vals, 0)
-
-
-def rho_colors(rhos):
-    """Sequential single-hue ramp (light → dark blue) in order of ρ."""
-    cmap = mcolors.LinearSegmentedColormap.from_list("rho", ["#a9c8ee", "#2a78d6", "#0b2a5c"])
-    return {r: cmap(i / max(1, len(rhos) - 1)) for i, r in enumerate(rhos)}
 
 
 def style(ax, title=None, xlabel=None, ylabel=None):

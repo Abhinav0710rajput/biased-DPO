@@ -22,9 +22,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 SPLITS = {"val": "HaluEval val", "test": "HaluEval test", "ood_sciq": "SciQ (out of domain)"}
-COLORS = {"val": "#2a78d6", "test": "#eb6834", "ood_sciq": "#1baf7a"}     # categorical slots 1–3, fixed order
-MARKERS = {"val": "o", "test": "s", "ood_sciq": "^"}
-INK, MUTED, GRID = "#1f1f1e", "#6b6b66", "#e6e5e0"
+from plot_style import GRID, INK, MUTED, SPLIT_COLORS as COLORS, SPLIT_MARKERS as MARKERS  # noqa: E402  (shared font + palette)
 
 
 def rho_axis(ax, rhos, label=True):
