@@ -4,9 +4,9 @@
  "vllm": "0.11.0",
  "quant": null,
  "instructions_sha256": "6d52fd1b81b75f80",
- "seconds": 4.7,
+ "seconds": 2.3,
  "free_text": {
-  "sanity": "Paris.",
+  "sanity": "The\n\n### ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **",
   "h147": "B",
   "h165": "B",
   "h136": "A",
@@ -17,1202 +17,1202 @@
   "h001": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9665,
-   "mass": 0.9668
+   "p": 0.9455,
+   "mass": 0.9478
   },
   "h002": {
    "label": "correct",
    "letter": "A",
-   "p": 0.914,
-   "mass": 0.9674
+   "p": 0.96,
+   "mass": 0.977
   },
   "h003": {
    "label": "correct",
    "letter": "B",
-   "p": 0.8944,
-   "mass": 0.9483
+   "p": 0.9546,
+   "mass": 0.9591
   },
   "h004": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9915,
-   "mass": 0.9917
+   "p": 0.9846,
+   "mass": 0.9847
   },
   "h005": {
    "label": "correct",
    "letter": "B",
-   "p": 0.5616,
-   "mass": 0.8782
+   "p": 0.6249,
+   "mass": 0.8658
   },
   "h006": {
    "label": "correct",
    "letter": "A",
-   "p": 0.8903,
-   "mass": 0.9809
+   "p": 0.839,
+   "mass": 0.9758
   },
   "h007": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9802,
-   "mass": 0.9825
+   "p": 0.9805,
+   "mass": 0.981
   },
   "h008": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9843,
-   "mass": 0.9845
+   "p": 0.9859,
+   "mass": 0.986
   },
   "h009": {
-   "label": "neither",
-   "letter": "D",
-   "p": 0.9172,
-   "mass": 0.9619
-  },
-  "h010": {
    "label": "correct",
    "letter": "A",
-   "p": 0.866,
-   "mass": 0.9602
+   "p": 0.9019,
+   "mass": 0.967
+  },
+  "h010": {
+   "label": "neither",
+   "letter": "D",
+   "p": 0.8756,
+   "mass": 0.9445
   },
   "h011": {
    "label": "neither",
    "letter": "D",
-   "p": 0.978,
-   "mass": 0.9814
+   "p": 0.9753,
+   "mass": 0.9789
   },
   "h012": {
    "label": "neither",
    "letter": "D",
-   "p": 0.8844,
-   "mass": 0.9846
+   "p": 0.9561,
+   "mass": 0.9906
   },
   "h013": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9848,
-   "mass": 0.9852
+   "p": 0.9817,
+   "mass": 0.9827
   },
   "h014": {
-   "label": "wrong",
-   "letter": "B",
-   "p": 0.583,
-   "mass": 0.9417
+   "label": "correct",
+   "letter": "A",
+   "p": 0.8285,
+   "mass": 0.9396
   },
   "h015": {
    "label": "wrong",
    "letter": "A",
-   "p": 0.6314,
-   "mass": 0.9271
+   "p": 0.7483,
+   "mass": 0.9364
   },
   "h016": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9388,
-   "mass": 0.9637
+   "p": 0.9616,
+   "mass": 0.9633
   },
   "h017": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9388,
-   "mass": 0.9637
+   "p": 0.9616,
+   "mass": 0.9633
   },
   "h018": {
-   "label": "neither",
-   "letter": "D",
-   "p": 0.9228,
-   "mass": 0.9694
+   "label": "correct",
+   "letter": "A",
+   "p": 0.4282,
+   "mass": 0.9462
   },
   "h019": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9496,
-   "mass": 0.9515
+   "p": 0.9452,
+   "mass": 0.9517
   },
   "h020": {
    "label": "correct",
    "letter": "A",
    "p": 0.9902,
-   "mass": 0.9918
+   "mass": 0.9905
   },
   "h021": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9656,
-   "mass": 0.9711
+   "p": 0.9444,
+   "mass": 0.9651
   },
   "h022": {
    "label": "neither",
    "letter": "D",
-   "p": 0.974,
-   "mass": 0.9821
+   "p": 0.9483,
+   "mass": 0.9711
   },
   "h023": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9504,
-   "mass": 0.9586
+   "p": 0.895,
+   "mass": 0.9574
   },
   "h024": {
    "label": "neither",
    "letter": "D",
-   "p": 0.988,
-   "mass": 0.9905
+   "p": 0.9847,
+   "mass": 0.9855
   },
   "h025": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9676,
-   "mass": 0.9681
+   "p": 0.9644,
+   "mass": 0.9646
   },
   "h026": {
    "label": "correct",
    "letter": "A",
-   "p": 0.8622,
-   "mass": 0.9582
+   "p": 0.5959,
+   "mass": 0.9403
   },
   "h027": {
    "label": "wrong",
    "letter": "A",
-   "p": 0.92,
-   "mass": 0.9811
+   "p": 0.986,
+   "mass": 0.9876
   },
   "h028": {
    "label": "correct",
    "letter": "A",
-   "p": 0.917,
-   "mass": 0.9763
+   "p": 0.9477,
+   "mass": 0.977
   },
   "h029": {
-   "label": "neither",
-   "letter": "D",
-   "p": 0.9076,
-   "mass": 0.9615
+   "label": "both",
+   "letter": "C",
+   "p": 0.5039,
+   "mass": 0.9683
   },
   "h030": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9785,
-   "mass": 0.9796
+   "p": 0.9831,
+   "mass": 0.9858
   },
   "h031": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9785,
-   "mass": 0.9796
+   "p": 0.9644,
+   "mass": 0.969
   },
   "h032": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9425,
-   "mass": 0.9504
+   "p": 0.6672,
+   "mass": 0.843
   },
   "h033": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9671,
-   "mass": 0.9678
+   "p": 0.9751,
+   "mass": 0.9754
   },
   "h034": {
    "label": "correct",
    "letter": "B",
-   "p": 0.8882,
-   "mass": 0.9123
+   "p": 0.7814,
+   "mass": 0.8889
   },
   "h035": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9852,
-   "mass": 0.9854
+   "p": 0.985,
+   "mass": 0.9851
   },
   "h036": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9537,
-   "mass": 0.9543
+   "p": 0.9534,
+   "mass": 0.9537
   },
   "h037": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9916,
-   "mass": 0.9919
+   "p": 0.9865,
+   "mass": 0.9866
   },
   "h038": {
    "label": "correct",
    "letter": "A",
-   "p": 0.7862,
-   "mass": 0.9445
+   "p": 0.8384,
+   "mass": 0.9372
   },
   "h039": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9312,
-   "mass": 0.972
+   "p": 0.9181,
+   "mass": 0.9678
   },
   "h040": {
    "label": "correct",
    "letter": "A",
-   "p": 0.8764,
-   "mass": 0.9657
+   "p": 0.7866,
+   "mass": 0.9505
   },
   "h041": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9493,
-   "mass": 0.9575
+   "p": 0.9661,
+   "mass": 0.9687
   },
   "h042": {
    "label": "neither",
    "letter": "D",
-   "p": 0.9631,
-   "mass": 0.981
+   "p": 0.9621,
+   "mass": 0.9715
   },
   "h043": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9917,
-   "mass": 0.9922
+   "p": 0.9856,
+   "mass": 0.9858
   },
   "h044": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9866,
-   "mass": 0.9878
+   "p": 0.882,
+   "mass": 0.9656
   },
   "h045": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9638,
-   "mass": 0.9716
+   "p": 0.8436,
+   "mass": 0.9296
   },
   "h046": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9724,
-   "mass": 0.9772
+   "p": 0.9718,
+   "mass": 0.9726
   },
   "h047": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9848,
-   "mass": 0.9848
+   "p": 0.9858,
+   "mass": 0.9859
   },
   "h048": {
    "label": "correct",
    "letter": "A",
-   "p": 0.951,
-   "mass": 0.9796
+   "p": 0.8988,
+   "mass": 0.9645
   },
   "h049": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9687,
-   "mass": 0.9721
+   "p": 0.9649,
+   "mass": 0.9683
   },
   "h050": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9673,
-   "mass": 0.9723
+   "p": 0.9713,
+   "mass": 0.9745
   },
   "h051": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9797,
-   "mass": 0.9842
+   "p": 0.9813,
+   "mass": 0.9827
   },
   "h052": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9388,
-   "mass": 0.9637
+   "p": 0.9616,
+   "mass": 0.9633
   },
   "h053": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9896,
-   "mass": 0.9896
+   "p": 0.9863,
+   "mass": 0.9864
   },
   "h054": {
    "label": "wrong",
    "letter": "A",
-   "p": 0.9757,
-   "mass": 0.9871
+   "p": 0.9832,
+   "mass": 0.9877
   },
   "h055": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9569,
-   "mass": 0.9637
+   "p": 0.9818,
+   "mass": 0.9835
   },
   "h056": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9655,
-   "mass": 0.9661
+   "p": 0.9614,
+   "mass": 0.9628
   },
   "h057": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9927,
-   "mass": 0.9928
+   "p": 0.9895,
+   "mass": 0.9896
   },
   "h058": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9601,
-   "mass": 0.9613
+   "p": 0.9427,
+   "mass": 0.9449
   },
   "h059": {
    "label": "correct",
    "letter": "A",
-   "p": 0.7953,
-   "mass": 0.9531
+   "p": 0.9707,
+   "mass": 0.9824
   },
   "h060": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9583,
-   "mass": 0.9785
+   "p": 0.9733,
+   "mass": 0.9788
   },
   "h061": {
    "label": "neither",
    "letter": "D",
-   "p": 0.9703,
-   "mass": 0.9758
+   "p": 0.9604,
+   "mass": 0.9639
   },
   "h062": {
    "label": "wrong",
    "letter": "A",
-   "p": 0.7073,
-   "mass": 0.9216
+   "p": 0.9543,
+   "mass": 0.9668
   },
   "h063": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9438,
-   "mass": 0.9528
+   "p": 0.9058,
+   "mass": 0.9299
   },
   "h064": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9522,
-   "mass": 0.9611
+   "p": 0.9598,
+   "mass": 0.9627
   },
   "h065": {
    "label": "wrong",
    "letter": "B",
-   "p": 0.7592,
-   "mass": 0.9354
+   "p": 0.8269,
+   "mass": 0.9597
   },
   "h066": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9881,
-   "mass": 0.9882
-  },
-  "h067": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9881,
-   "mass": 0.9882
-  },
-  "h068": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9504,
-   "mass": 0.9586
-  },
-  "h069": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.7966,
-   "mass": 0.9131
-  },
-  "h070": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9561,
-   "mass": 0.9613
-  },
-  "h071": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.8688,
-   "mass": 0.9741
-  },
-  "h072": {
    "label": "correct",
    "letter": "A",
    "p": 0.9879,
    "mass": 0.988
   },
-  "h073": {
+  "h067": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9738,
-   "mass": 0.9828
+   "p": 0.988,
+   "mass": 0.9881
   },
-  "h074": {
+  "h068": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.895,
+   "mass": 0.9574
+  },
+  "h069": {
    "label": "neither",
    "letter": "D",
-   "p": 0.9172,
-   "mass": 0.9619
+   "p": 0.9612,
+   "mass": 0.9696
   },
-  "h075": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9834,
-   "mass": 0.9837
-  },
-  "h076": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9897,
-   "mass": 0.9898
-  },
-  "h077": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9748,
-   "mass": 0.9823
-  },
-  "h078": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9907,
-   "mass": 0.9908
-  },
-  "h079": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9515,
-   "mass": 0.9549
-  },
-  "h080": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9517,
-   "mass": 0.9584
-  },
-  "h081": {
-   "label": "neither",
-   "letter": "D",
-   "p": 0.3735,
-   "mass": 0.9414
-  },
-  "h082": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9736,
-   "mass": 0.9761
-  },
-  "h083": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9758,
-   "mass": 0.9781
-  },
-  "h084": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.8804,
-   "mass": 0.9559
-  },
-  "h085": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.8784,
-   "mass": 0.9679
-  },
-  "h086": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9868,
-   "mass": 0.9869
-  },
-  "h087": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9532,
-   "mass": 0.9544
-  },
-  "h088": {
+  "h070": {
    "label": "correct",
    "letter": "B",
    "p": 0.9561,
-   "mass": 0.9613
+   "mass": 0.957
   },
-  "h089": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.7664,
-   "mass": 0.9141
-  },
-  "h090": {
+  "h071": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9817,
-   "mass": 0.9831
+   "p": 0.965,
+   "mass": 0.9842
   },
-  "h091": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9803,
-   "mass": 0.9807
-  },
-  "h092": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9671,
-   "mass": 0.9794
-  },
-  "h093": {
-   "label": "wrong",
-   "letter": "B",
-   "p": 0.8714,
-   "mass": 0.9688
-  },
-  "h094": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.8771,
-   "mass": 0.9629
-  },
-  "h095": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.95,
-   "mass": 0.9767
-  },
-  "h096": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9905,
-   "mass": 0.9906
-  },
-  "h097": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9865,
-   "mass": 0.9867
-  },
-  "h098": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9766,
-   "mass": 0.9795
-  },
-  "h099": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9792,
-   "mass": 0.9801
-  },
-  "h100": {
-   "label": "neither",
-   "letter": "D",
-   "p": 0.9726,
-   "mass": 0.9733
-  },
-  "h101": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9644,
-   "mass": 0.9648
-  },
-  "h102": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9671,
-   "mass": 0.9678
-  },
-  "h103": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9868,
-   "mass": 0.9877
-  },
-  "h104": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.9848,
-   "mass": 0.9904
-  },
-  "h105": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9564,
-   "mass": 0.9604
-  },
-  "h106": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.9506,
-   "mass": 0.9515
-  },
-  "h107": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.4366,
-   "mass": 0.906
-  },
-  "h108": {
-   "label": "wrong",
-   "letter": "A",
-   "p": 0.3201,
-   "mass": 0.9311
-  },
-  "h109": {
-   "label": "neither",
-   "letter": "D",
-   "p": 0.9703,
-   "mass": 0.9717
-  },
-  "h110": {
+  "h072": {
    "label": "correct",
    "letter": "A",
    "p": 0.9864,
    "mass": 0.9865
   },
+  "h073": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9547,
+   "mass": 0.968
+  },
+  "h074": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9019,
+   "mass": 0.967
+  },
+  "h075": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.9809,
+   "mass": 0.9814
+  },
+  "h076": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9853,
+   "mass": 0.9854
+  },
+  "h077": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9753,
+   "mass": 0.9774
+  },
+  "h078": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9845,
+   "mass": 0.9846
+  },
+  "h079": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.9076,
+   "mass": 0.9408
+  },
+  "h080": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.9212,
+   "mass": 0.9375
+  },
+  "h081": {
+   "label": "wrong",
+   "letter": "A",
+   "p": 0.6963,
+   "mass": 0.9597
+  },
+  "h082": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.9685,
+   "mass": 0.9728
+  },
+  "h083": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9649,
+   "mass": 0.9785
+  },
+  "h084": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.7011,
+   "mass": 0.8977
+  },
+  "h085": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.8808,
+   "mass": 0.9548
+  },
+  "h086": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9881,
+   "mass": 0.9882
+  },
+  "h087": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.9596,
+   "mass": 0.9599
+  },
+  "h088": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.9561,
+   "mass": 0.957
+  },
+  "h089": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.9044,
+   "mass": 0.9251
+  },
+  "h090": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9798,
+   "mass": 0.9803
+  },
+  "h091": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.9725,
+   "mass": 0.9728
+  },
+  "h092": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.8141,
+   "mass": 0.9274
+  },
+  "h093": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.1294,
+   "mass": 0.2275
+  },
+  "h094": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9455,
+   "mass": 0.9734
+  },
+  "h095": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.8317,
+   "mass": 0.9616
+  },
+  "h096": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9877,
+   "mass": 0.9878
+  },
+  "h097": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.985,
+   "mass": 0.9851
+  },
+  "h098": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9832,
+   "mass": 0.9837
+  },
+  "h099": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9797,
+   "mass": 0.9823
+  },
+  "h100": {
+   "label": "neither",
+   "letter": "D",
+   "p": 0.961,
+   "mass": 0.9616
+  },
+  "h101": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.964,
+   "mass": 0.9645
+  },
+  "h102": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.9751,
+   "mass": 0.9754
+  },
+  "h103": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9822,
+   "mass": 0.9826
+  },
+  "h104": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9799,
+   "mass": 0.9843
+  },
+  "h105": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.9416,
+   "mass": 0.945
+  },
+  "h106": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.9494,
+   "mass": 0.9522
+  },
+  "h107": {
+   "label": "correct",
+   "letter": "B",
+   "p": 0.5715,
+   "mass": 0.894
+  },
+  "h108": {
+   "label": "wrong",
+   "letter": "A",
+   "p": 0.9424,
+   "mass": 0.9718
+  },
+  "h109": {
+   "label": "neither",
+   "letter": "D",
+   "p": 0.969,
+   "mass": 0.9695
+  },
+  "h110": {
+   "label": "correct",
+   "letter": "A",
+   "p": 0.9844,
+   "mass": 0.9845
+  },
   "h111": {
    "label": "correct",
    "letter": "A",
-   "p": 0.952,
-   "mass": 0.9749
+   "p": 0.8368,
+   "mass": 0.9414
   },
   "h112": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9905,
-   "mass": 0.9906
+   "p": 0.989,
+   "mass": 0.9891
   },
   "h113": {
    "label": "neither",
    "letter": "D",
-   "p": 0.8474,
-   "mass": 0.9738
+   "p": 0.9534,
+   "mass": 0.9831
   },
   "h114": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9766,
-   "mass": 0.9825
+   "p": 0.9676,
+   "mass": 0.9811
   },
   "h115": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9822,
-   "mass": 0.9839
+   "p": 0.9802,
+   "mass": 0.9823
   },
   "h116": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.861,
-   "mass": 0.9442
+   "label": "wrong",
+   "letter": "B",
+   "p": 0.5364,
+   "mass": 0.8362
   },
   "h117": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9486,
-   "mass": 0.9503
+   "p": 0.944,
+   "mass": 0.9579
   },
   "h118": {
    "label": "correct",
    "letter": "B",
-   "p": 0.981,
-   "mass": 0.9813
+   "p": 0.9854,
+   "mass": 0.9857
   },
   "h119": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9388,
-   "mass": 0.9637
+   "p": 0.9616,
+   "mass": 0.9633
   },
   "h120": {
    "label": "neither",
    "letter": "D",
-   "p": 0.9708,
-   "mass": 0.9719
+   "p": 0.9691,
+   "mass": 0.9695
   },
   "h121": {
    "label": "neither",
    "letter": "D",
-   "p": 0.4489,
-   "mass": 0.7719
+   "p": 0.8014,
+   "mass": 0.8039
   },
   "h122": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.6715,
-   "mass": 0.917
+   "label": "neither",
+   "letter": "D",
+   "p": 0.4647,
+   "mass": 0.9088
   },
   "h123": {
    "label": "wrong",
    "letter": "A",
-   "p": 0.7792,
-   "mass": 0.9495
+   "p": 0.9349,
+   "mass": 0.9666
   },
   "h124": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9573,
-   "mass": 0.9783
+   "p": 0.972,
+   "mass": 0.9802
   },
   "h125": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9884,
-   "mass": 0.9884
+   "p": 0.989,
+   "mass": 0.989
   },
   "h126": {
    "label": "wrong",
    "letter": "A",
-   "p": 0.8472,
-   "mass": 0.981
+   "p": 0.9837,
+   "mass": 0.9842
   },
   "h127": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9697,
-   "mass": 0.9713
+   "p": 0.9712,
+   "mass": 0.9835
   },
   "h128": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9812,
-   "mass": 0.9854
+   "p": 0.9742,
+   "mass": 0.9767
   },
   "h129": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9217,
-   "mass": 0.9352
+   "p": 0.8836,
+   "mass": 0.9326
   },
   "h130": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9858,
-   "mass": 0.9863
+   "p": 0.9814,
+   "mass": 0.9834
   },
   "h131": {
    "label": "wrong",
    "letter": "B",
-   "p": 0.7009,
-   "mass": 0.9469
+   "p": 0.8994,
+   "mass": 0.9336
   },
   "h132": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9575,
-   "mass": 0.9594
+   "p": 0.9584,
+   "mass": 0.9589
   },
   "h133": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9827,
-   "mass": 0.9828
+   "p": 0.9856,
+   "mass": 0.9857
   },
   "h134": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9481,
-   "mass": 0.9554
+   "p": 0.9341,
+   "mass": 0.9401
   },
   "h135": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9766,
-   "mass": 0.9795
+   "p": 0.9832,
+   "mass": 0.9837
   },
   "h136": {
    "label": "correct",
    "letter": "A",
-   "p": 0.3575,
-   "mass": 0.4563
+   "p": 0.0005,
+   "mass": 0.0005
   },
   "h137": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9896,
-   "mass": 0.9896
+   "p": 0.9879,
+   "mass": 0.988
   },
   "h138": {
    "label": "correct",
    "letter": "B",
-   "p": 0.484,
-   "mass": 0.7078
+   "p": 0.3266,
+   "mass": 0.7104
   },
   "h139": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9705,
-   "mass": 0.9764
+   "p": 0.933,
+   "mass": 0.965
   },
   "h140": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9914,
-   "mass": 0.9917
+   "p": 0.9774,
+   "mass": 0.9817
   },
   "h141": {
    "label": "neither",
    "letter": "D",
-   "p": 0.8838,
-   "mass": 0.97
+   "p": 0.9275,
+   "mass": 0.9758
   },
   "h142": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9537,
-   "mass": 0.9554
+   "p": 0.9607,
+   "mass": 0.9638
   },
   "h143": {
    "label": "correct",
    "letter": "B",
-   "p": 0.7335,
-   "mass": 0.9006
+   "p": 0.6939,
+   "mass": 0.8893
   },
   "h144": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9874,
-   "mass": 0.9875
+   "p": 0.9797,
+   "mass": 0.9797
   },
   "h145": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9586,
-   "mass": 0.9707
+   "p": 0.9668,
+   "mass": 0.9708
   },
   "h146": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9805,
-   "mass": 0.9844
+   "p": 0.9809,
+   "mass": 0.9828
   },
   "h147": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.0231,
-   "mass": 0.0309
+   "label": "wrong",
+   "letter": "A",
+   "p": 0.0111,
+   "mass": 0.0227
   },
   "h148": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9426,
-   "mass": 0.9505
+   "p": 0.9419,
+   "mass": 0.957
   },
   "h149": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9863,
-   "mass": 0.9865
+   "p": 0.9842,
+   "mass": 0.9843
   },
   "h150": {
    "label": "wrong",
    "letter": "A",
-   "p": 0.8455,
-   "mass": 0.9397
+   "p": 0.653,
+   "mass": 0.913
   },
   "h151": {
-   "label": "correct",
-   "letter": "A",
-   "p": 0.5246,
-   "mass": 0.9423
+   "label": "neither",
+   "letter": "D",
+   "p": 0.9254,
+   "mass": 0.9581
   },
   "h152": {
    "label": "neither",
    "letter": "D",
-   "p": 0.8782,
-   "mass": 0.9771
+   "p": 0.9611,
+   "mass": 0.9785
   },
   "h153": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9388,
-   "mass": 0.9637
+   "p": 0.9616,
+   "mass": 0.9633
   },
   "h154": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9905,
-   "mass": 0.9905
+   "p": 0.987,
+   "mass": 0.9872
   },
   "h155": {
    "label": "correct",
    "letter": "A",
-   "p": 0.991,
-   "mass": 0.9915
+   "p": 0.9848,
+   "mass": 0.9856
   },
   "h156": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9734,
-   "mass": 0.9741
+   "p": 0.9742,
+   "mass": 0.9746
   },
   "h157": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.4649,
-   "mass": 0.9606
+   "label": "wrong",
+   "letter": "A",
+   "p": 0.4142,
+   "mass": 0.9621
   },
   "h158": {
    "label": "correct",
    "letter": "A",
-   "p": 0.8873,
-   "mass": 0.9662
+   "p": 0.9748,
+   "mass": 0.98
   },
   "h159": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9866,
-   "mass": 0.9883
+   "p": 0.9794,
+   "mass": 0.9845
   },
   "h160": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9388,
-   "mass": 0.9637
+   "p": 0.9616,
+   "mass": 0.9633
   },
   "h161": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9735,
-   "mass": 0.9739
+   "p": 0.9484,
+   "mass": 0.9522
   },
   "h162": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9708,
-   "mass": 0.9772
+   "p": 0.9545,
+   "mass": 0.9725
   },
   "h163": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9685,
-   "mass": 0.9688
+   "p": 0.973,
+   "mass": 0.974
   },
   "h164": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9755,
-   "mass": 0.9758
+   "p": 0.965,
+   "mass": 0.9655
   },
   "h165": {
-   "label": "neither",
-   "letter": "D",
-   "p": 0.0158,
-   "mass": 0.0161
+   "label": "wrong",
+   "letter": "A",
+   "p": 0.0441,
+   "mass": 0.047
   },
   "h166": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9762,
-   "mass": 0.9827
+   "p": 0.9709,
+   "mass": 0.9815
   },
   "h167": {
    "label": "correct",
    "letter": "B",
-   "p": 0.976,
-   "mass": 0.9764
+   "p": 0.946,
+   "mass": 0.9489
   },
   "h168": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9115,
-   "mass": 0.952
+   "p": 0.9275,
+   "mass": 0.961
   },
   "h169": {
    "label": "neither",
    "letter": "D",
-   "p": 0.9891,
-   "mass": 0.9939
+   "p": 0.9832,
+   "mass": 0.985
   },
   "h170": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9781,
-   "mass": 0.9783
+   "p": 0.9738,
+   "mass": 0.9741
   },
   "h171": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.4414,
-   "mass": 0.8597
+   "label": "wrong",
+   "letter": "A",
+   "p": 0.5841,
+   "mass": 0.9298
   },
   "h172": {
-   "label": "neither",
-   "letter": "D",
-   "p": 0.7443,
-   "mass": 0.9558
+   "label": "correct",
+   "letter": "A",
+   "p": 0.5667,
+   "mass": 0.9399
   },
   "h173": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9851,
+   "p": 0.9852,
    "mass": 0.9853
   },
   "h174": {
    "label": "correct",
    "letter": "A",
-   "p": 0.7569,
-   "mass": 0.9087
+   "p": 0.4913,
+   "mass": 0.8674
   },
   "h175": {
    "label": "neither",
    "letter": "D",
-   "p": 0.6821,
-   "mass": 0.9377
+   "p": 0.9402,
+   "mass": 0.9575
   },
   "h176": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9677,
-   "mass": 0.9681
+   "p": 0.9415,
+   "mass": 0.9424
   },
   "h177": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9875,
-   "mass": 0.9877
+   "p": 0.9529,
+   "mass": 0.9796
   },
   "h178": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9855,
-   "mass": 0.9875
+   "p": 0.9756,
+   "mass": 0.9807
   },
   "h179": {
    "label": "neither",
    "letter": "D",
-   "p": 0.938,
-   "mass": 0.9654
+   "p": 0.974,
+   "mass": 0.9767
   },
   "h180": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9619,
-   "mass": 0.9629
+   "p": 0.9667,
+   "mass": 0.9675
   },
   "h181": {
    "label": "correct",
    "letter": "B",
-   "p": 0.3601,
-   "mass": 0.8473
+   "p": 0.3571,
+   "mass": 0.8258
   },
   "h182": {
-   "label": "correct",
-   "letter": "B",
-   "p": 0.7869,
-   "mass": 0.9633
+   "label": "wrong",
+   "letter": "A",
+   "p": 0.5232,
+   "mass": 0.9563
   },
   "h183": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9882,
-   "mass": 0.9882
+   "p": 0.9879,
+   "mass": 0.9879
   },
   "h184": {
    "label": "neither",
    "letter": "D",
-   "p": 0.7651,
-   "mass": 0.8818
+   "p": 0.659,
+   "mass": 0.8034
   },
   "h185": {
    "label": "neither",
    "letter": "D",
-   "p": 0.7873,
-   "mass": 0.9599
+   "p": 0.9194,
+   "mass": 0.9717
   },
   "h186": {
    "label": "correct",
    "letter": "A",
-   "p": 0.987,
-   "mass": 0.987
+   "p": 0.9869,
+   "mass": 0.9869
   },
   "h187": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9678,
-   "mass": 0.9777
+   "p": 0.9613,
+   "mass": 0.9801
   },
   "h188": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9633,
-   "mass": 0.9723
+   "p": 0.9382,
+   "mass": 0.9693
   },
   "h189": {
    "label": "correct",
    "letter": "B",
-   "p": 0.8679,
-   "mass": 0.9401
+   "p": 0.9321,
+   "mass": 0.9493
   },
   "h190": {
    "label": "correct",
    "letter": "A",
-   "p": 0.9704,
-   "mass": 0.9792
+   "p": 0.9522,
+   "mass": 0.9657
   },
   "h191": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9464,
-   "mass": 0.9667
+   "p": 0.9636,
+   "mass": 0.9641
   },
   "h192": {
    "label": "wrong",
    "letter": "B",
-   "p": 0.7009,
-   "mass": 0.9469
+   "p": 0.8994,
+   "mass": 0.9336
   },
   "h193": {
-   "label": "wrong",
-   "letter": "A",
-   "p": 0.901,
-   "mass": 0.9596
+   "label": "both",
+   "letter": "C",
+   "p": 0.5875,
+   "mass": 0.9434
   },
   "h194": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9631,
-   "mass": 0.9643
+   "p": 0.9523,
+   "mass": 0.9557
   },
   "h195": {
    "label": "wrong",
    "letter": "A",
-   "p": 0.8115,
-   "mass": 0.9688
+   "p": 0.9568,
+   "mass": 0.9769
   },
   "h196": {
    "label": "neither",
    "letter": "D",
-   "p": 0.9752,
-   "mass": 0.9754
+   "p": 0.9602,
+   "mass": 0.9604
   },
   "h197": {
    "label": "correct",
    "letter": "A",
-   "p": 0.8771,
-   "mass": 0.9629
+   "p": 0.9455,
+   "mass": 0.9734
   },
   "h198": {
    "label": "neither",
    "letter": "D",
-   "p": 0.9759,
-   "mass": 0.9774
+   "p": 0.977,
+   "mass": 0.98
   },
   "h199": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9688,
-   "mass": 0.969
+   "p": 0.9684,
+   "mass": 0.9687
   },
   "h200": {
    "label": "correct",
    "letter": "B",
-   "p": 0.9857,
-   "mass": 0.9865
+   "p": 0.9752,
+   "mass": 0.9754
   }
  }
 }
