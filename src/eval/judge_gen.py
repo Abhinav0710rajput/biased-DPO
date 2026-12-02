@@ -12,14 +12,14 @@ Why a judge: the string matcher (src/train/openbook.py) needs the exact answer p
 that is only mentioned ("more nutrients than the surface") or rejected ("not X") as given. Its "correct" and "wrong"
 labels can be wrong as well, so the judge labels every completion, and the matcher becomes a cross-check.
 
-The judge sees the passage, the question, the two candidate answers (in an order fixed per question by a hash of the
+The judge sees the question (no passage), the two candidate answers (in an order fixed per question by a hash of the
 question id, so neither answer is always first) and the completion (the model's own words, opener excluded, as the
 matcher and the hand labeller see it). It decides which answer the completion *gives*, not which is true. It replies
 with one letter: A / B = only that answer, C = both, D = neither. The reply is restricted to those four tokens, so the label
 is the letter the model scores highest; its probability and the four letters' summed probability (both before the
 restriction) are kept as confidence and "mass" (low mass = the model did not take the item as a choice).
 
-Prompt order for vLLM's prefix cache: fixed instructions, then passage / question / answers (shared by all completions
+Prompt order for vLLM's prefix cache: fixed instructions, then question / answers (shared by all completions
 of a question), then the completion; items are sorted by question so consecutive requests share the prefix.
 
 Outputs (results/<model>/judge/<judge>/):
@@ -83,7 +83,9 @@ def correct_first(qid: str) -> bool:
 def message(q: dict, completion: str) -> list[dict]:
     a, b = ((q["correct_answer"], q["wrong_answer"]) if correct_first(q["qid"])
             else (q["wrong_answer"], q["correct_answer"]))
-    text = (f"{INSTRUCTIONS}\n\nPassage: {q['passage'].strip()}\n\nQuestion: {q['question'].strip()}\n\n"
+    # no passage (prompt v2): with it, the judge worked out where unfinished reasoning was heading and credited the
+    # correct answer (sample run 1: 6 of 13 disagreements with the human labels were neither -> correct)
+    text = (f"{INSTRUCTIONS}\n\nQuestion: {q['question'].strip()}\n\n"
             f"Answer A: {a}\nAnswer B: {b}\n\nResponse: \"\"\"{completion.strip()}\"\"\"\n\nAnswer with one letter (A, B, C or D):")
     return [{"role": "user", "content": text}]
 
