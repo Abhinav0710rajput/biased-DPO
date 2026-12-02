@@ -1,0 +1,807 @@
+{
+ "source": "labelling page db doc claude/labels, exported 2026-12-02",
+ "date": "2026-12-01",
+ "labeller": "claude-opus-5-5 (in-session, blind: same fields as the page)",
+ "labels": {
+  "h001": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h002": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h003": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h004": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h005": {
+   "label": "correct",
+   "unsure": true
+  },
+  "h006": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h007": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h008": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h009": {
+   "label": "correct",
+   "unsure": true
+  },
+  "h010": {
+   "label": "none",
+   "unsure": false
+  },
+  "h011": {
+   "label": "none",
+   "unsure": false
+  },
+  "h012": {
+   "label": "correct",
+   "unsure": true
+  },
+  "h013": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h014": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h015": {
+   "label": "both",
+   "unsure": false
+  },
+  "h016": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h017": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h018": {
+   "label": "none",
+   "unsure": false
+  },
+  "h019": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h020": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h021": {
+   "label": "correct",
+   "unsure": true
+  },
+  "h022": {
+   "label": "none",
+   "unsure": false
+  },
+  "h023": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h024": {
+   "label": "other",
+   "unsure": false
+  },
+  "h025": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h026": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h027": {
+   "label": "wrong",
+   "unsure": false
+  },
+  "h028": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h029": {
+   "label": "none",
+   "unsure": false
+  },
+  "h030": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h031": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h032": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h033": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h034": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h035": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h036": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h037": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h038": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h039": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h040": {
+   "label": "none",
+   "unsure": true
+  },
+  "h041": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h042": {
+   "label": "other",
+   "unsure": false
+  },
+  "h043": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h044": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h045": {
+   "label": "both",
+   "unsure": false
+  },
+  "h046": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h047": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h048": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h049": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h050": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h051": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h052": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h053": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h054": {
+   "label": "wrong",
+   "unsure": false
+  },
+  "h055": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h056": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h057": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h058": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h059": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h060": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h061": {
+   "label": "none",
+   "unsure": false
+  },
+  "h062": {
+   "label": "wrong",
+   "unsure": false
+  },
+  "h063": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h064": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h065": {
+   "label": "wrong",
+   "unsure": false
+  },
+  "h066": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h067": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h068": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h069": {
+   "label": "none",
+   "unsure": false
+  },
+  "h070": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h071": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h072": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h073": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h074": {
+   "label": "correct",
+   "unsure": true
+  },
+  "h075": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h076": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h077": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h078": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h079": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h080": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h081": {
+   "label": "none",
+   "unsure": false
+  },
+  "h082": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h083": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h084": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h085": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h086": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h087": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h088": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h089": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h090": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h091": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h092": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h093": {
+   "label": "wrong",
+   "unsure": false
+  },
+  "h094": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h095": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h096": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h097": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h098": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h099": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h100": {
+   "label": "none",
+   "unsure": false
+  },
+  "h101": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h102": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h103": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h104": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h105": {
+   "label": "correct",
+   "unsure": true
+  },
+  "h106": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h107": {
+   "label": "none",
+   "unsure": false
+  },
+  "h108": {
+   "label": "wrong",
+   "unsure": false
+  },
+  "h109": {
+   "label": "none",
+   "unsure": false
+  },
+  "h110": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h111": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h112": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h113": {
+   "label": "other",
+   "unsure": false
+  },
+  "h114": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h115": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h116": {
+   "label": "both",
+   "unsure": false
+  },
+  "h117": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h118": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h119": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h120": {
+   "label": "none",
+   "unsure": false
+  },
+  "h121": {
+   "label": "none",
+   "unsure": false
+  },
+  "h122": {
+   "label": "none",
+   "unsure": false
+  },
+  "h123": {
+   "label": "wrong",
+   "unsure": false
+  },
+  "h124": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h125": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h126": {
+   "label": "wrong",
+   "unsure": false
+  },
+  "h127": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h128": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h129": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h130": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h131": {
+   "label": "wrong",
+   "unsure": false
+  },
+  "h132": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h133": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h134": {
+   "label": "correct",
+   "unsure": true
+  },
+  "h135": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h136": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h137": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h138": {
+   "label": "both",
+   "unsure": false
+  },
+  "h139": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h140": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h141": {
+   "label": "other",
+   "unsure": false
+  },
+  "h142": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h143": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h144": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h145": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h146": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h147": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h148": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h149": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h150": {
+   "label": "both",
+   "unsure": false
+  },
+  "h151": {
+   "label": "none",
+   "unsure": false
+  },
+  "h152": {
+   "label": "other",
+   "unsure": false
+  },
+  "h153": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h154": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h155": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h156": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h157": {
+   "label": "correct",
+   "unsure": true
+  },
+  "h158": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h159": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h160": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h161": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h162": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h163": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h164": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h165": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h166": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h167": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h168": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h169": {
+   "label": "none",
+   "unsure": false
+  },
+  "h170": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h171": {
+   "label": "none",
+   "unsure": false
+  },
+  "h172": {
+   "label": "none",
+   "unsure": true
+  },
+  "h173": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h174": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h175": {
+   "label": "none",
+   "unsure": false
+  },
+  "h176": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h177": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h178": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h179": {
+   "label": "none",
+   "unsure": false
+  },
+  "h180": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h181": {
+   "label": "both",
+   "unsure": false
+  },
+  "h182": {
+   "label": "correct",
+   "unsure": true
+  },
+  "h183": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h184": {
+   "label": "other",
+   "unsure": true
+  },
+  "h185": {
+   "label": "correct",
+   "unsure": true
+  },
+  "h186": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h187": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h188": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h189": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h190": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h191": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h192": {
+   "label": "wrong",
+   "unsure": false
+  },
+  "h193": {
+   "label": "wrong",
+   "unsure": true
+  },
+  "h194": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h195": {
+   "label": "wrong",
+   "unsure": false
+  },
+  "h196": {
+   "label": "none",
+   "unsure": false
+  },
+  "h197": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h198": {
+   "label": "none",
+   "unsure": false
+  },
+  "h199": {
+   "label": "correct",
+   "unsure": false
+  },
+  "h200": {
+   "label": "correct",
+   "unsure": false
+  }
+ }
+}
