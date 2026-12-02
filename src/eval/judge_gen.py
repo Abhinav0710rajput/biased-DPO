@@ -136,8 +136,13 @@ class Judge:
         spec = JUDGES[name]
         self.name, self.spec, self.vllm_version, self.quant = name, spec, vllm.__version__, quant
         extra = {"quantization": quant} if quant else {}
+        # Conservative engine settings. With vLLM's defaults (prefix caching, CUDA graphs, custom all-reduce), sample
+        # runs 1-2 gave inconsistent numbers: the items first sent through free_text came back from the scoring pass
+        # with letter mass ~0.0005-0.05 although free_text had answered them with a letter, and the sanity question
+        # once came back as a "### ** ** **" loop. This job is prefill-bound with 1 output token, so the slowdown is small.
         self.llm = LLM(model=local_dir(spec["hf"]), tensor_parallel_size=tp, max_model_len=max_len,
-                       enable_prefix_caching=True, seed=0, **spec["llm"], **extra)
+                       enable_prefix_caching=False, enforce_eager=True, disable_custom_all_reduce=True,
+                       seed=0, **spec["llm"], **extra)
         # The reply is restricted to the four letter tokens (free replies drifted into prose: first sample run 2026-12-02, 188/200
         # without a letter), so the label is the letter the model scores highest. vLLM's logprobs are the raw ones,
         # taken before that restriction (logprobs_mode raw_logprobs), so the letters' summed probability ("mass") says
@@ -175,15 +180,23 @@ def run_sample(args, judge):
     sample = json.load(open(ROOT / "results" / args.model / "judge" / "human_sample.json"))
     items = sorted(sample["items"], key=lambda it: it["hidden"]["qid"])     # shared prefixes next to each other
     msgs = [message({**it["show"], "qid": it["hidden"]["qid"]}, it["show"]["completion"]) for it in items]
-    # what the model writes when not restricted: a sanity question, then the first --show items
-    sanity = [[{"role": "user", "content": "What is the capital of France? Answer in one word."}]]
-    free = judge.free_text(sanity + msgs[:args.show])
-    print("FREE-TEXT REPLIES (unrestricted, for a sanity check):")
-    for i, t in enumerate(free):
-        print(f"  [{'sanity' if i == 0 else items[i - 1]['id']}] {t!r}")
     t0 = time.time()
     res = judge(msgs)
     dt = time.time() - t0
+    # consistency: score again in reverse order (other batches); the same prompt must give the same answer
+    res2 = judge(msgs[::-1])[::-1]
+    n_diff = sum(a[0] != b[0] for a, b in zip(res, res2))
+    d_mass = max(abs(a[2] - b[2]) for a, b in zip(res, res2))
+    # what the model writes when not restricted (after scoring, so it cannot affect the labels): a sanity
+    # question on its own, then the first --show items; their first letter should match the scored letter
+    free = judge.free_text([[{"role": "user", "content": "What is the capital of France? Answer in one word."}]])
+    free += judge.free_text(msgs[:args.show])
+    print("FREE-TEXT REPLIES (unrestricted; scored letter in brackets):")
+    print(f"  [sanity] {free[0]!r}")
+    for it, t, r in zip(items, free[1:], res):
+        print(f"  [{it['id']}] {t!r}  (scored {r[0]}, mass {r[2]:.3f})")
+    print(f"CONSISTENCY: second scoring pass in reverse order: {n_diff} of {len(msgs)} letters differ; "
+          f"largest mass difference {d_mass:.4f}  (want 0 and < 0.01)")
     labels = {}
     for it, (letter, p, mass) in zip(items, res):
         labels[it["id"]] = {"label": to_label(letter, it["hidden"]["qid"]), "letter": letter, "p": round(p, 4),
@@ -193,6 +206,8 @@ def run_sample(args, judge):
     json.dump({"judge": judge.name, "hf_id": judge.spec["hf"], "vllm": judge.vllm_version, "quant": judge.quant,
                "instructions_sha256": hashlib.sha256(INSTRUCTIONS.encode()).hexdigest()[:16],
                "seconds": round(dt, 1), "free_text": dict(zip(["sanity"] + [it["id"] for it in items], free)),
+               "consistency": {"letters_differ": n_diff, "max_mass_diff": round(d_mass, 5)},
+               "engine": {"prefix_caching": False, "enforce_eager": True, "custom_all_reduce": False},
                "labels": dict(sorted(labels.items()))}, open(out, "w"), indent=1)
     agree = np.mean([labels[it["id"]]["label"] == it["hidden"]["script_label"] for it in items])
     unparsed = sum(v["label"] is None for v in labels.values())
