@@ -369,6 +369,50 @@ checkpoint and compare ρ½ with the 5-epoch seed-0 runs at the same ρ (0.00076
 - Between 1.3 and 1.8, or the splits disagreeing: partial.
 - Secondary: v at ρ = 0 is less negative after 2 epochs; the curve fits all 6 points within 3 nats.
 
+**Predictions for the ties baseline (recorded 2026-12-01, before the analysis; analysis `src/analysis/ties_report.py`).**
+Matched + ties (Moya et al., ICML 2026): the matched pairs at the ρ = 0 weights plus tie pairs CW~CN (gap v + w) and
+IW~IN (gap v − w) with tie_weight 0.5 (α = 0.5), 3 seeds, the same budget as the ρ grid. Compared with the 11-ρ grid
+(3 seeds each) at each run's best-validation-u checkpoint; HaluEval val decides, test and SciQ are reported.
+*Already seen before these were written:* the ties runs' best val u (≈ 55, against ≈ 115 for the ρ runs, from
+`summary.json` while checking the runs had finished). No v, w or accuracy of a ties run had been looked at.
+- **T1 (ties remove the tone gap):** ties |v| ≤ |v| at ρ = 0.01.
+- **T2 (ties also remove w; crossed pairs do not):** ties |w| < |w| at ρ = 0.01.
+- **T3 (the cost is correctness):** ties' mean matched-pair accuracy (CW > IW and CN > IN) is below that at ρ = 0.01.
+- **Worst-case accuracy (u > |v| and u > |w|): no directional prediction.** A smaller u and smaller |v|, |w| pull it
+  in opposite directions; reported.
+- **Matched u (secondary, expected by construction, not a test):** at val u = the ties runs' best u, every ρ run has a
+  larger |v| than ties, because the ρ runs reach that u during their early decrease (v ≈ −55 at step 100). For this
+  reason the matched-u comparison is not used as the headline.
+- SciQ: no prediction (whether a penalty on in-domain response pairs transfers is open); reported.
+
+**Outcome (2026-12-01, `ties_report.py`; `figures/ties_beta0.1.png` and `.json`).** HaluEval val, full response, best
+checkpoint, mean ± SD over 3 seeds (ties vs ρ = 0.01 vs ρ = 1):
+
+| | u | v | w | \|v\| | \|w\| | matched-pair acc. | worst-case acc. |
+|---|---|---|---|---|---|---|---|
+| matched + ties | 54.9 ± 0.1 | +0.1 ± 0.1 | −0.1 ± 0.1 | 3.35 ± 0.03 | 2.10 ± 0.02 | 0.9930 | 0.990 |
+| ρ = 0.01 | 114.7 ± 1.0 | −6.0 ± 1.4 | −2.1 ± 0.2 | 26.4 ± 0.3 | 5.45 ± 0.06 | 0.9934 | 0.980 |
+| ρ = 1 | 106.1 ± 0.2 | −2.1 ± 0.3 | −3.6 ± 0.2 | 13.3 ± 0.2 | 5.68 ± 0.20 | 0.995 | 0.989 |
+
+- **T1 holds.** Ties |v| = 3.35 against 26.4 at ρ = 0.01, and below every ρ (13.3 at ρ = 1). The same on test (3.36)
+  and SciQ (3.72, against 28.8 at ρ = 0.01).
+- **T2 holds.** Ties |w| = 2.10 against 5.45 at ρ = 0.01, and below every ρ (5.4–6.3); test 2.32, SciQ 3.20.
+- **T3 not supported.** The direction is as predicted, but the difference is 0.04 percentage points (Welch t −1.4):
+  matched-pair accuracy is at its ceiling (0.993–0.995) for every run. Ties halve the correctness margin u
+  (54.9 vs 114.7) without lowering any pair accuracy.
+- **Worst-case accuracy (no prediction):** ties are highest on val (0.990, against 0.989 at ρ = 1 and 0.980 at
+  ρ = 0.01) and on test (0.985 vs 0.981 at ρ = 1); on SciQ ties and ρ ≥ 0.25 are equal (0.997).
+- **Matched u:** as expected by construction. The ρ runs reach u = 54.9 at steps 131–189, where |v| is 11–70.
+- **Position:** ties leave no tone gap in any part of the response: v = −0.6 on prefix tokens (against −87.7 at
+  ρ = 0 and about −5 for ρ ≥ 0.02), −0.6 on answer tokens, +1.4 on the end-of-turn token.
+- **Answer tokens only:** ties |v| = 1.06 against 5.60 at ρ = 0.01; u = 4.3 against 19.3.
+
+**Reading.** On score-based metrics, matched + ties dominate matched + crossed pairs at every ρ: they remove both v
+and w, where crossed pairs remove most of v and none of w, at no cost in pair or worst-case accuracy. Their only
+measured cost is a smaller correctness margin u. Both methods need the same quartets (a tie needs two responses known to
+be equally correct, a crossed pair needs the same knowledge). Whether the halved u matters for generation is not yet
+measured; forced-prefix generation on the ties checkpoints would answer it (GPU job, not yet run).
+
 **Predictions for the hyperbola on other models (recorded 2026-11-30, before any Phase B run).** Law fitted on 4B:
 v(ρ) = floor + (v₀ − floor)/(1 + ρ/ρ½), ρ½ ≈ 0.0007 (val and test). Tested on Qwen3-1.7B and OLMo-2-7B-Instruct
 with ρ ∈ {0, 0.003, 0.01, 1} × 2 seeds + ρ = 0.5 seed 0 (LR-sweep winner); seed means, HaluEval val and test.

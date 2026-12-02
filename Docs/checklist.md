@@ -164,7 +164,8 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
 ### A5. Baselines (4B, in this order)
 
 - [ ] Positive control (T5): `--objective posctrl --seed 0` → v must grow clearly more than balanced crossed (ρ = 1)
-- [x] Matched + ties × 3 seeds (4B only). Done 2026-12-01 (jobs 48934, 48935; analysis not run yet). Checked against Moya et al. (ICML 2026) on 2026-11-30:
+- [x] Matched + ties × 3 seeds (4B only). Done 2026-12-01 (jobs 48934, 48935). Analysis done 2026-12-01 (`src/analysis/ties_report.py`; outcome T1–T3 in plan §3):
+      ties remove v and w, at the same pair accuracy, with half the u. Open: forced-prefix generation on the ties checkpoints. Checked against Moya et al. (ICML 2026) on 2026-11-30:
       - **Tie loss.** Their ties are ordinary DPO pairs with a random winner (§6.1). Our tie term ½ℓ(βm) + ½ℓ(−βm) is
         exactly that loss averaged over both orientations (test `test_ties_match_moya_random_orientation`).
       - **Ties used.** CW~CN and IW~IN: same correctness, different tone. These are their "informative ties".

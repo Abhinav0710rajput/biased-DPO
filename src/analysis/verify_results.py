@@ -243,6 +243,32 @@ def main():
                  for sp in SPLITS for rho in {k[2] for k in per if k[0] == sp})
         check(f"{f.name}: seed counts current", ok, "" if ok else "STALE: re-run v_hyperbola_numbers.py")
 
+    f = figs / f"ties_beta{args.beta}.json"
+    if f.exists():      # the ties baseline: config vs the ρ = 0 runs, and ties_report.py vs the training logs
+        d = json.load(open(f))
+        tie_dirs = [res / "runs" / n for n in d["ties_runs"]]
+        now = sorted(p.name for p in (res / "runs").glob(f"ties*_lr{args.lr}_beta{args.beta}_seed*")
+                     if (p / "summary.json").exists())
+        cfg_bad, err = [], 0.0
+        rho0 = strip(next(c for n, c in cfgs.items() if runs[n]["rho"] == 0.0))
+        for p in tie_dirs:
+            c = strip(json.load(open(p / "config.json"))["config"])
+            cfg_bad += [f"{p.name}: {k}" for k in diff_keys(rho0, c)
+                        if k not in ("objective.name", "objective.tie_weight")]
+            log = [json.loads(l) for l in open(p / "eval_log.jsonl")]
+            best = json.load(open(p / "summary.json"))["best_val_u_step"]
+            i = [x.name for x in tie_dirs].index(p.name)
+            for sp in SPLITS:
+                row = next(x for x in log if x["split"] == sp and x["step"] == best)
+                got = d["same_budget"]["full"][sp]["ties"]
+                for k, lk in (("u", "u"), ("v", "v"), ("w", "w"), ("abs_v", "abs_v"), ("abs_w", "abs_w"),
+                              ("worst", "worst_case_acc")):
+                    err = max(err, abs(got[k]["per_seed"][i] - row[lk]))
+        check(f"{f.name}: ties config = ρ = 0 config except the objective; values = training logs; runs current",
+              not cfg_bad and err < 5e-3 and now == sorted(d["ties_runs"]),
+              f"max |diff| {err:.1e}" + (f"; config differs: {cfg_bad[:3]}" if cfg_bad else "")
+              + ("" if now == sorted(d["ties_runs"]) else "; STALE: re-run ties_report.py"))
+
     f = res / "force_probe" / "summary.json"
     if f.exists():
         s = json.load(open(f))
