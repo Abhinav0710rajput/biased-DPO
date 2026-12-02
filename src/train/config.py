@@ -67,7 +67,7 @@ def default_epochs() -> int:
 
 def run_name(cfg: dict) -> str:
     """rho<ρ>_lr<LR>_beta<β>_seed<s>, plus _ep<E> when the number of epochs differs from the default (training-budget
-    runs, Docs/v_hyperbola.md §7 P21), so they never share a folder with, or get averaged into, the main grid."""
+    runs, Docs/v_hyperbola_notes.md §7 P21), so they never share a folder with, or get averaged into, the main grid."""
     o, t = cfg["objective"], cfg["train"]
     if o["name"] == "dpo":
         tag = f"rho{o['rho']:g}"

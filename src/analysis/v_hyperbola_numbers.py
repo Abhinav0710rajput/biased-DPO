@@ -1,4 +1,4 @@
-"""Every number in Docs/v_hyperbola.md §1 and §3.1 that comes from the training runs (the force-probe numbers come
+"""Every number in Docs/v_hyperbola_notes.md §1 and §3.1 that comes from the training runs (the force-probe numbers come
 from force_probe_report.py):
 
   cd src/analysis && python v_hyperbola_numbers.py --model qwen3-4b

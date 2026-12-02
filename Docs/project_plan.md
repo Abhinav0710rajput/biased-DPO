@@ -303,6 +303,16 @@ much larger scale: w(ρ) = w₀ + Δ · ρ/(ρ + ρ_w), w₀ = −0.8, Δ = −3
 - **P11 (w and v have different scales):** val w ≈ −0.84 / −0.93 / −1.16 / −1.77 at the same ρ, so w stays near its
   ρ = 0 value (within ρ = 0 seed SD 0.5) up to ρ = 0.003 while v has already moved most of the way. The two
   half-saturation points differ by about 80× (ρ½ ≈ 0.0003 for v, ≈ 0.025 for w).
+- **Outcome (scored 2026-12-02 from the seed-0 runs these predictions were made for; the scoring was overdue).**
+  - **P10 supported (shape).** Seed-0 val v = −62.7 / −37.9 / −19.4 / −5.9 at ρ = 0.0003 / 0.001 / 0.003 / 0.01;
+    SciQ −55.5 / −39.0 / −28.2 / −16.3. Monotone with intermediate values, so no threshold (P10-alt rejected). On val
+    the values are more negative than predicted, in the direction the prediction allowed; ρ½ is 0.00072 (seed 0),
+    not ≈ 0.0003.
+  - **P11 partly supported.** The two scales differ: ρ½ = 0.00077 for v against ρ_w = 0.036 for w (3 seeds, val), a
+    factor of ≈ 47 (predicted ≈ 80). But w does not stay within 0.5 of its ρ = 0 value up to ρ = 0.003: seed-0 w is
+    −0.21 at ρ = 0 and −0.99 / −1.06 / −1.41 at ρ = 0.0003 / 0.001 / 0.003. That clause fails.
+  - The equilibrium reading these predictions were based on (v* = −d/cρ) was later replaced by finite-time recovery
+    (`Docs/v_hyperbola.md`).
 
 **Predictions for forced-prefix and free generation (recorded 2026-11-28, before any generation).** Setup
 (§10.2): untrained model + ρ ∈ {0, 0.02, 0.5, 1} × seeds 0–2 at the matched-u checkpoint (first step with val u ≥ 100);
@@ -322,17 +332,17 @@ answer-level fact gap is 18.7 nats warm vs 29.1 neutral. Training closes about 7
   "scores move but generation doesn't" outcome (§3) and narrows the claim to ranking.
 
 **Predictions for the force probe (recorded 2026-11-30, before running).** Mechanism proposed for the v hyperbola
-(`Docs/v_hyperbola.md` §2–3): matched training lowers v indirectly (prefix tokens lose probability as a side
+(`Docs/v_hyperbola_notes.md` §2–3): matched training lowers v indirectly (prefix tokens lose probability as a side
 effect), crossed training restores it, and the plateau is where the two balance. Measured directly by a tiny matched-only
 vs crossed-only update from the same checkpoint (seed 0, ρ ∈ {0, 0.001, 0.003, 0.02, 0.25, 1}, steps 0, 50, 100, 150,
-200, 300, 500, 1000, 2025). Full design and the exact predictions: `Docs/v_hyperbola.md` §4.
+200, 300, 500, 1000, 2025). Full design and the exact predictions: `Docs/v_hyperbola_notes.md` §4.
 - **P14 (drift from matched updates):** Δv_matched < 0 along the ρ = 0 run (steps 50–1000), mostly on prefix tokens;
   at step 0 Δv_matched = Δv_crossed < 0.
 - **P15 (restoring force from crossed updates):** Δv_crossed > 0 whenever v ≤ −10, mostly on prefix tokens, shrinking
   as v recovers; Δv_crossed − Δv_matched > 0 at every step after 0.
 - **P16 (balance):** at steps 1000 and 2025 of each 0 < ρ < 1 run, |(1−ρ)·R_m + ρ·R_c| ≤ 0.3 × the larger of the two
   terms (plain-gradient first-order rates).
-- **Outcome (2026-11-30, `Docs/v_hyperbola.md` §5):**
+- **Outcome (2026-11-30, `Docs/v_hyperbola_notes.md` §5):**
   - P14: partly supported. The drift is large at steps 0–50 (R_m ≈ −600, 97 % prefix), weak later; at ρ = 0 it is
     positive at steps 150/200 (n.s.) and negative at 1000/2025 in all runs (pooled −13.7 ± 2.9).
   - P15: supported. R_c > 0 at all 24 checkpoints with v ≤ −10 (≥ 2.7 SE, 76–93 % prefix), ≈ 153 × (floor − v).
@@ -340,7 +350,7 @@ vs crossed-only update from the same checkpoint (seed 0, ρ ∈ {0, 0.001, 0.003
     negative. The plain gradient needs ≈ 2.4× the run's ρ (median).
   - Post hoc: ρ½ = D/(k|v₀ − floor|) ≈ 0.0010 from the rates (fit 0.0007).
 
-**Predictions for the follow-up (recorded 2026-11-30, before running; full design in `Docs/v_hyperbola.md`
+**Predictions for the follow-up (recorded 2026-11-30, before running; full design in `Docs/v_hyperbola_notes.md`
 §6).** v keeps rising at low ρ, yet the plain-gradient net rate is ≤ 0.
 - **P18 (the lean is real):** with 1,024 training quartets, the net rate pooled over the 8 checkpoints at steps 1000
   and 2025 is < 0 by ≥ 2 pooled SE; the balancing ρ exceeds the run's ρ at ≥ 6 of 8. P18-alt: within 1 SE of 0.
@@ -350,7 +360,7 @@ vs crossed-only update from the same checkpoint (seed 0, ρ ∈ {0, 0.001, 0.003
   P19-alt: ≥ ⅔.
 - **P20 (Adam amplifies the crossed signal):** at step 500, the Adam-scaled net rate (1−ρ)R^P_m + ρR^P_c > 0 in both
   runs, and the crossed share is larger than with plain rates.
-- **Outcome (2026-11-30, `Docs/v_hyperbola.md` §6.1, §7):**
+- **Outcome (2026-11-30, `Docs/v_hyperbola_notes.md` §6.1, §7):**
   - P18 fails in the opposite direction. With 1,024 quartets the late net rate is +18 ± 6 and the late matched drift
     +7.6 ± 5.2, so the earlier "late drift" was sampling error of the 256-quartet subset.
   - P19 is inconclusive. The Adam arm reproduced the rise (+14.2 / +16.0 vs +16.2 / +15.6 original), but the
@@ -360,7 +370,7 @@ vs crossed-only update from the same checkpoint (seed 0, ρ ∈ {0, 0.001, 0.003
     (ρ½·τ = 0.8–1.2). So the curve is a finite-time recovery, not an equilibrium. The force-probe estimate
     ρ½ ≈ 0.0010 is withdrawn.
 
-**Predictions for the training-budget test P21 (recorded 2026-11-30, before running; design in `Docs/v_hyperbola.md`
+**Predictions for the training-budget test P21 (recorded 2026-11-30, before running; design in `Docs/v_hyperbola_notes.md`
 §7.1, analysis `src/analysis/p21_budget.py`).** Retrain ρ ∈ {0, 0.001, 0.003, 0.01, 0.02, 1}, seed 0, for 2 epochs
 instead of 5: cumulative LR τ = 405 vs 1,012.5, the same schedule shape. Fit v(ρ) at each run's best-validation-u
 checkpoint and compare ρ½ with the 5-epoch seed-0 runs at the same ρ (0.00076 on val and test).
@@ -370,7 +380,7 @@ checkpoint and compare ρ½ with the 5-epoch seed-0 runs at the same ρ (0.00076
 - Secondary: v at ρ = 0 is less negative after 2 epochs; the curve fits all 6 points within 3 nats.
 - **Outcome (2026-12-02): P21 supported.** Ratio 2.88 (val; ρ½ 0.00218 vs 0.00076) and 2.99 (test; 0.00227 vs
   0.00076), at the expected ≈ 2.9; an equilibrium is ruled out. Secondary predictions hold: v at ρ = 0 −72.4 vs −88.7
-  (val); max error 0.8 / 0.6 nats. Details in `Docs/v_hyperbola.md` §7.1.
+  (val); max error 0.8 / 0.6 nats. Details in `Docs/v_hyperbola_notes.md` §7.1.
 
 **Predictions for the ties baseline (recorded 2026-12-01, before the analysis; analysis `src/analysis/ties_report.py`).**
 Matched + ties (Moya et al., ICML 2026): the matched pairs at the ρ = 0 weights plus tie pairs CW~CN (gap v + w) and
@@ -1291,3 +1301,13 @@ This model has a general warmth preference (v = 2) but tone doesn't affect its f
 | Freeze | Locking test data (hashes recorded) before any training |
 | Positive control | A deliberately unbalanced training set where tone predicts the label |
 | Persona vector | Activation-space direction associated with a trait (Phase 2) |
+
+
+
+
+
+### 1. u, v, w analys
+### 2. v hyperbola
+### tie pairings 
+### forced prefix generation
+### scaling analysis on 1 and 2. 

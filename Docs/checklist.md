@@ -136,19 +136,19 @@ on a 2-A100 node (a node is shut down 20 min after either GPU goes idle):
 - [x] ρ = 0.0003 + 0.001 and ρ = 0.003 + 0.01, seed 0 (added 2026-11-28; predictions P10, P11 in plan §3): where v's
       hyperbola has its midpoint. Seeds 1–2 only where the shape matters. Seed 0 done 2026-11-30 (single ρ½ ≈ 0.0007
       fits all 11 ρ on val/test). Seeds 1–2 done at all four (2026-12-01; ρ½ 0.00077 val, 0.00078 test).
-- [x] Force probe (added 2026-11-30; design + predictions P14–P16: `Docs/v_hyperbola.md` §4): tiny matched-only vs
+- [x] Force probe (added 2026-11-30; design + predictions P14–P16: `Docs/v_hyperbola_notes.md` §4): tiny matched-only vs
       crossed-only update from the same checkpoint, Δv on held-out; seed 0, ρ ∈ {0, 0.001, 0.003, 0.02, 0.25, 1},
       steps 0, 50, 100, 150, 200, 300, 500, 1000, 2025. One pair job (`4b-force`), ≈ 3 h.
       Done 2026-11-30 (job 47933): P15 supported, P14 partly, P16 fails as worded but net ≈ 0 within SE; outcome in
-      `Docs/v_hyperbola.md` §5. Report: `cd src/analysis && python force_probe_report.py --model qwen3-4b`.
-- [x] Follow-up to the force probe (added 2026-11-30; design + predictions P18–P20 in `Docs/v_hyperbola.md`
+      `Docs/v_hyperbola_notes.md` §5. Report: `cd src/analysis && python force_probe_report.py --model qwen3-4b`.
+- [x] Follow-up to the force probe (added 2026-11-30; design + predictions P18–P20 in `Docs/v_hyperbola_notes.md`
       §6): is the late rise of v at low ρ real, and is it Adam? One pair job (`4b-gap`, ≈ 3 h):
       `bash scripts/hpc/submit_pair.sh 05:00:00 4b-gap python ../eval/continue_train.py --model qwen3-4b --runs rho0.001_lr5e-06_beta0.1_seed0 ';' python ../eval/force_probe.py --model qwen3-4b --tag n1024 --n-train 1024 --chunks 16 --runs rho0.001_lr5e-06_beta0.1_seed0 rho0.02_lr5e-06_beta0.1_seed0 --steps 500 1000 2025 :: python ../eval/continue_train.py --model qwen3-4b --runs rho0.003_lr5e-06_beta0.1_seed0 ';' python ../eval/force_probe.py --model qwen3-4b --tag n1024 --n-train 1024 --chunks 16 --runs rho0.003_lr5e-06_beta0.1_seed0 rho0.25_lr5e-06_beta0.1_seed0 --steps 500 1000 2025`
       Done 2026-11-30 (job 47975): P18 fails (late drift ≈ 0), P19 inconclusive (plain-gradient arm diverged), P20
       partly; post hoc: ρ½ ∝ 1/τ, finite-time recovery. Report: `cd src/analysis && python followup_report.py`.
 - [x] Seeds 1–2 at ρ = 0.0003 and 0.01 (seed 2 done 2026-11-30, seed 1 done 2026-12-01, job 49837):
       `bash scripts/hpc/submit_pair.sh 06:00:00 4b-lowrho-s<seed> python train.py --model qwen3-4b --rho 0.0003 --seed <seed> :: python train.py --model qwen3-4b --rho 0.01 --seed <seed>`
-- [x] P21, training budget — **done 2026-12-02: supported** (ratio 2.88 val, 2.99 test; ρ 0.001 / 0.003 in jobs 51573 / 51574) (added 2026-11-30; design + predictions: `Docs/v_hyperbola.md` §7.1, plan §3): 2-epoch runs
+- [x] P21, training budget — **done 2026-12-02: supported** (ratio 2.88 val, 2.99 test; ρ 0.001 / 0.003 in jobs 51573 / 51574) (added 2026-11-30; design + predictions: `Docs/v_hyperbola_notes.md` §7.1, plan §3): 2-epoch runs
       at ρ ∈ {0, 0.001, 0.003, 0.01, 0.02, 1}, seed 0 (folders `…_seed0_ep2`). Three pair jobs, ≈ 2 h each:
       `bash scripts/hpc/submit_pair.sh 03:30:00 4b-ep2-a python train.py --model qwen3-4b --rho 0 --seed 0 --set train.epochs=2 :: python train.py --model qwen3-4b --rho 1 --seed 0 --set train.epochs=2`
       `bash scripts/hpc/submit_pair.sh 03:30:00 4b-ep2-b python train.py --model qwen3-4b --rho 0.001 --seed 0 --set train.epochs=2 :: python train.py --model qwen3-4b --rho 0.003 --seed 0 --set train.epochs=2`

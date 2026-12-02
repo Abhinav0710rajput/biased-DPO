@@ -1,4 +1,4 @@
-"""Follow-up to the force probe (Docs/v_hyperbola.md §6–7): scores P18–P20 and the post hoc checks that followed.
+"""Follow-up to the force probe (Docs/v_hyperbola_notes.md §6–7): scores P18–P20 and the post hoc checks that followed.
 
   cd src/analysis && python followup_report.py --model qwen3-4b
 
@@ -120,6 +120,23 @@ def main():
     out["rho_half_along_training"] = rows
     print("ρ½ × τ along training:", ", ".join(f"{r['step']}: {r['rho_half_x_tau']:.2f}" for r in rows if r["step"] in
                                                 (200, 300, 500, 1000, 1500, 2025)))
+    # Recovery starts after the early decrease (by step 100), so the recovery clock is τ − τ₁ with τ₁ = τ(step 100).
+    # Eq. (2) with fixed c and v₁ predicts ρ½ · (τ − τ₁) constant for any exponent p. Coefficient of variation over
+    # the steps, without step 600 (the poorest fit), for the two clocks.
+    tau1 = float(tau[100])
+    for r in rows:
+        r["rho_half_x_tau_after_dip"] = r["rho_half"] * (r["tau"] - tau1)
+    keep = [r for r in rows if r["step"] != 600]
+
+    def cv(k):
+        x = np.array([r[k] for r in keep])
+        return {"min": float(x.min()), "max": float(x.max()), "cv": float(x.std() / x.mean())}
+    out["rho_half_clock"] = {"tau1": tau1, "excluded_steps": [600], "tau": cv("rho_half_x_tau"),
+                             "tau_minus_tau1": cv("rho_half_x_tau_after_dip")}
+    c = out["rho_half_clock"]
+    print(f"ρ½ × τ: {c['tau']['min']:.2f}–{c['tau']['max']:.2f} (CV {c['tau']['cv']:.3f}); "
+          f"ρ½ × (τ − τ₁), τ₁ = {tau1:.1f}: {c['tau_minus_tau1']['min']:.2f}–{c['tau_minus_tau1']['max']:.2f} "
+          f"(CV {c['tau_minus_tau1']['cv']:.3f})")
 
     path = res / "figures" / "followup_beta0.1.json"
     json.dump(out, open(path, "w"), indent=1)
@@ -154,7 +171,7 @@ def main():
     a.set_xscale("log"); a.set_yscale("log")
     style(a, "c. ρ½ shrinks as training accumulates", "cumulative learning rate τ (peak-LR steps, log)", "ρ½ (log)")
     a.legend(fontsize=8, frameon=False)
-    finish(fig, "Follow-up: the late gap, the Adam test, and what sets ρ½ (Docs/v_hyperbola.md §6–7)",
+    finish(fig, "Follow-up: the late gap, the Adam test, and what sets ρ½ (Docs/v_hyperbola_notes.md §6–7)",
            "Qwen3-4B, seed 0 (a); force probes with 256 and 1,024 training quartets (b); ρ½ from all seeds at each "
            "validation step (c). Post hoc analyses (b, c) were not pre-registered.", ROOT / "results" / args.model /
            "figures" / "followup.png")

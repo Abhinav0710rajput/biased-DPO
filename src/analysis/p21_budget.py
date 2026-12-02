@@ -1,4 +1,4 @@
-"""P21 (Docs/v_hyperbola.md §7, recorded before the runs): is the v curve a finite-time recovery (ρ½ ∝ 1/τ) or an
+"""P21 (Docs/v_hyperbola_notes.md §7, recorded before the runs): is the v curve a finite-time recovery (ρ½ ∝ 1/τ) or an
 equilibrium (ρ½ independent of the training budget)?
 
   cd src/analysis && python p21_budget.py --model qwen3-4b
