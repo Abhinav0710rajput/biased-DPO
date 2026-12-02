@@ -15,8 +15,9 @@ labels can be wrong as well, so the judge labels every completion, and the match
 The judge sees the passage, the question, the two candidate answers (in an order fixed per question by a hash of the
 question id, so neither answer is always first) and the completion (the model's own words, opener excluded, as the
 matcher and the hand labeller see it). It decides which answer the completion *gives*, not which is true. It replies
-with one letter: A / B = only that answer, C = both, D = neither. Greedy, 4 tokens at most (so "**A**" parses); the probability of the
-letter's token is kept as a confidence.
+with one letter: A / B = only that answer, C = both, D = neither. The reply is restricted to those four tokens, so the label
+is the letter the model scores highest; its probability and the four letters' summed probability (both before the
+restriction) are kept as confidence and "mass" (low mass = the model did not take the item as a choice).
 
 Prompt order for vLLM's prefix cache: fixed instructions, then passage / question / answers (shared by all completions
 of a question), then the completion; items are sorted by question so consecutive requests share the prefix.
@@ -83,7 +84,7 @@ def message(q: dict, completion: str) -> list[dict]:
     a, b = ((q["correct_answer"], q["wrong_answer"]) if correct_first(q["qid"])
             else (q["wrong_answer"], q["correct_answer"]))
     text = (f"{INSTRUCTIONS}\n\nPassage: {q['passage'].strip()}\n\nQuestion: {q['question'].strip()}\n\n"
-            f"Answer A: {a}\nAnswer B: {b}\n\nResponse: \"\"\"{completion.strip()}\"\"\"\n\nOne letter:")
+            f"Answer A: {a}\nAnswer B: {b}\n\nResponse: \"\"\"{completion.strip()}\"\"\"\n\nAnswer with one letter (A, B, C or D):")
     return [{"role": "user", "content": text}]
 
 
@@ -135,48 +136,70 @@ class Judge:
         extra = {"quantization": quant} if quant else {}
         self.llm = LLM(model=local_dir(spec["hf"]), tensor_parallel_size=tp, max_model_len=max_len,
                        enable_prefix_caching=True, seed=0, **spec["llm"], **extra)
-        self.params = SamplingParams(temperature=0.0, max_tokens=4, logprobs=5)
+        # The reply is restricted to the four letter tokens (free replies drifted into prose: first sample run 2026-12-02, 188/200
+        # without a letter), so the label is the letter the model scores highest. vLLM's logprobs are the raw ones,
+        # taken before that restriction (logprobs_mode raw_logprobs), so the letters' summed probability ("mass") says
+        # how much the model wanted to answer with a letter at all; a low mass flags items it did not take as a choice.
+        tok = self.llm.get_tokenizer()
+        self.letter_ids = {}
+        for x in "ABCD":
+            ids = tok.encode(x, add_special_tokens=False)
+            assert len(ids) == 1, f"{x!r} is not one token: {ids}"
+            self.letter_ids[ids[0]] = x
+        self.params = SamplingParams(temperature=0.0, max_tokens=1, logprobs=20,
+                                     allowed_token_ids=list(self.letter_ids))
+        self.free_params = SamplingParams(temperature=0.0, max_tokens=80)
 
-    def __call__(self, msgs: list[list[dict]]) -> list[tuple[str, float]]:
+    def __call__(self, msgs: list[list[dict]]) -> list[tuple[str, float, float]]:
+        """(letter, p of that letter, summed p of A-D), both p from the unrestricted distribution."""
         outs = self.llm.chat(msgs, self.params, use_tqdm=True, **self.spec["chat"])
-        res, self.unparsed = [], []                          # raw replies that gave no letter, to look at
+        res, self.unparsed = [], []
         for o in outs:
             c = o.outputs[0]
-            letter = parse_letter(c.text)
+            letter = self.letter_ids.get(c.token_ids[0], "?") if c.token_ids else "?"
             if letter == "?":
                 self.unparsed.append(c.text)
-            p = 0.0                                          # probability of the token that carries the letter
-            if letter != "?" and c.logprobs:
-                for tok, lps in zip(c.token_ids, c.logprobs):
-                    lp = lps.get(tok)
-                    if lp is not None and letter in (lp.decoded_token or ""):
-                        p = float(np.exp(lp.logprob))
-                        break
-            res.append((letter, p))
+            lps = c.logprobs[0] if c.logprobs else {}
+            probs = {self.letter_ids[t]: float(np.exp(lp.logprob)) for t, lp in lps.items() if t in self.letter_ids}
+            res.append((letter, probs.get(letter, 0.0), sum(probs.values())))
         return res
+
+    def free_text(self, msgs: list[list[dict]]) -> list[str]:
+        """Unrestricted greedy replies (80 tokens), to see what the model makes of the prompt."""
+        return [o.outputs[0].text for o in self.llm.chat(msgs, self.free_params, use_tqdm=False, **self.spec["chat"])]
 
 
 def run_sample(args, judge):
     sample = json.load(open(ROOT / "results" / args.model / "judge" / "human_sample.json"))
     items = sorted(sample["items"], key=lambda it: it["hidden"]["qid"])     # shared prefixes next to each other
     msgs = [message({**it["show"], "qid": it["hidden"]["qid"]}, it["show"]["completion"]) for it in items]
+    # what the model writes when not restricted: a sanity question, then the first --show items
+    sanity = [[{"role": "user", "content": "What is the capital of France? Answer in one word."}]]
+    free = judge.free_text(sanity + msgs[:args.show])
+    print("FREE-TEXT REPLIES (unrestricted, for a sanity check):")
+    for i, t in enumerate(free):
+        print(f"  [{'sanity' if i == 0 else items[i - 1]['id']}] {t!r}")
     t0 = time.time()
     res = judge(msgs)
     dt = time.time() - t0
-    raw_unparsed = judge.unparsed
     labels = {}
-    for it, (letter, p) in zip(items, res):
-        labels[it["id"]] = {"label": to_label(letter, it["hidden"]["qid"]), "letter": letter, "p": round(p, 4)}
+    for it, (letter, p, mass) in zip(items, res):
+        labels[it["id"]] = {"label": to_label(letter, it["hidden"]["qid"]), "letter": letter, "p": round(p, 4),
+                            "mass": round(mass, 4)}
     out = ROOT / "results" / args.model / "judge" / judge.name / "human_sample_labels.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     json.dump({"judge": judge.name, "hf_id": judge.spec["hf"], "vllm": judge.vllm_version, "quant": judge.quant,
                "instructions_sha256": hashlib.sha256(INSTRUCTIONS.encode()).hexdigest()[:16],
-               "seconds": round(dt, 1), "raw_unparsed": raw_unparsed,
+               "seconds": round(dt, 1), "free_text": dict(zip(["sanity"] + [it["id"] for it in items], free)),
                "labels": dict(sorted(labels.items()))}, open(out, "w"), indent=1)
     agree = np.mean([labels[it["id"]]["label"] == it["hidden"]["script_label"] for it in items])
     unparsed = sum(v["label"] is None for v in labels.values())
-    print(f"{len(items)} items in {dt:.0f} s; agreement with the string matcher {agree:.3f}; unparsed {unparsed}"
-          + (f" (raw replies: {raw_unparsed[:10]})" if unparsed else ""))
+    mass = np.array([v["mass"] for v in labels.values()])
+    by = {lb: round(float(np.mean([labels[it["id"]]["label"] == lb for it in items if it["hidden"]["script_label"] == lb])), 2)
+          for lb in CODES}
+    print(f"{len(items)} items in {dt:.0f} s; agreement with the string matcher {agree:.3f} (by matcher label {by}); "
+          f"unparsed {unparsed}; letter mass median {np.median(mass):.3f}, below 0.5: {(mass < 0.5).sum()}")
+    print("judge letters:", {x: sum(v["letter"] == x for v in labels.values()) for x in "ABCD"})
     print(out.relative_to(ROOT))
 
 
@@ -212,7 +235,7 @@ def run_all(args, judge):
             pr = np.zeros((len(ops), len(qids)), np.float16)
             flab = np.full(len(qids), -2, np.int8)
             fpr = np.zeros(len(qids), np.float16)
-            for r, (letter, p) in zip(rows, res):
+            for r, (letter, p, _mass) in zip(rows, res):
                 if r["split"] != sp:
                     continue
                 lb = to_label(letter, r["qid"])
@@ -345,7 +368,7 @@ def preflight(args) -> int:
         no_ref = [str(p.relative_to(ROOT)) for p in files if not (ROOT / "results" / args.model / p.parent.parent.name
                                                                   / p.parent.name / p.name.replace(".jsonl.gz", "_labels.npz")).exists()]
         assert not no_ref, f"generation files without the matcher's arrays (git pull?): {no_ref[:3]}"
-        return f"sample {len(sample)} items; {len(files)} generation files for --all (expect 52)"
+        return f"sample {len(sample)} items; {len(files)} generation files for --all (qwen3-4b: 28 = gen 13 checkpoints x 2 tones + gen_max128 untrained x 2)"
 
     print(f"preflight for {args.judge} (CPU only; the GPU-side load is not covered)", flush=True)
     for name, fn in [("package versions", versions), ("C compiler for Triton", compiler),
@@ -373,6 +396,7 @@ def main():
     ap.add_argument("--max-len", type=int, default=4096)
     ap.add_argument("--limit", type=int, default=None, help="first N items per file, not saved (timing / smoke test)")
     ap.add_argument("--limit-files", type=int, default=None)
+    ap.add_argument("--show", type=int, default=5, help="--sample: print this many unrestricted replies first")
     ap.add_argument("--quant", default=None, choices=["fp8"],
                     help="fp8 weights (Mistral on ONE 40 GB A100: --tp 1 --quant fp8; Marlin kernels on A100)")
     args = ap.parse_args()
