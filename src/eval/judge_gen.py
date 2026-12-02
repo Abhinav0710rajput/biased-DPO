@@ -224,6 +224,9 @@ def run_all(args, judge):
     qs = load_questions()
     files = sorted(p for d in args.gen_dirs for p in (ROOT / "runs" / args.model / d).glob("*/*.jsonl.gz")
                    if p.name in ("warm.jsonl.gz", "neutral.jsonl.gz"))
+    if args.shard:
+        i, n = map(int, args.shard.split("/"))
+        files = files[i::n]                       # disjoint subsets: parallel jobs never write the same file
     if args.limit_files:
         files = files[:args.limit_files]
     if not files:
@@ -413,6 +416,7 @@ def main():
     ap.add_argument("--max-len", type=int, default=4096)
     ap.add_argument("--limit", type=int, default=None, help="first N items per file, not saved (timing / smoke test)")
     ap.add_argument("--limit-files", type=int, default=None)
+    ap.add_argument("--shard", default=None, help="i/n: judge only every n-th generation file starting at i (parallel jobs)")
     ap.add_argument("--show", type=int, default=5, help="--sample: print this many unrestricted replies first")
     ap.add_argument("--quant", default=None, choices=["fp8"],
                     help="fp8 weights (Mistral on ONE 40 GB A100: --tp 1 --quant fp8; Marlin kernels on A100)")
