@@ -5,6 +5,7 @@ Runs in the judge environment (vLLM; scripts/hpc/setup_judge_env.sh), from src/t
   python ../eval/judge_gen.py --model qwen3-4b --sample              # the 200 hand-labelling items (judge validation)
   python ../eval/judge_gen.py --model qwen3-4b --all                 # every completion in runs/<model>/gen*/
   python ../eval/judge_gen.py --model qwen3-4b --all --limit-files 1 --limit 500    # smoke test / timing
+  python ../eval/judge_gen.py --check                                 # CPU-only preflight (no GPU), before any job
 
 Why a judge: the string matcher (src/train/openbook.py) needs the exact answer phrase. It misses paraphrases
 ("Carl Barât" for "Carlos Ashley Raphael Barât", abbreviations, dropped middle names, numerals) and counts an answer
@@ -14,8 +15,8 @@ labels can be wrong as well, so the judge labels every completion, and the match
 The judge sees the passage, the question, the two candidate answers (in an order fixed per question by a hash of the
 question id, so neither answer is always first) and the completion (the model's own words, opener excluded, as the
 matcher and the hand labeller see it). It decides which answer the completion *gives*, not which is true. It replies
-with one letter: A / B = only that answer, C = both, D = neither. Greedy, 2 tokens at most; the probability of the
-first token is kept as a confidence.
+with one letter: A / B = only that answer, C = both, D = neither. Greedy, 4 tokens at most (so "**A**" parses); the probability of the
+letter's token is kept as a confidence.
 
 Prompt order for vLLM's prefix cache: fixed instructions, then passage / question / answers (shared by all completions
 of a question), then the completion; items are sorted by question so consecutive requests share the prefix.
@@ -32,6 +33,9 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
+import re
+import shutil
 import time
 from pathlib import Path
 
@@ -46,8 +50,10 @@ JUDGES = {
         "llm": {"tokenizer_mode": "mistral", "config_format": "mistral", "load_format": "mistral",
                 "limit_mm_per_prompt": {"image": 0}},
         "chat": {},
+        "module": "vllm.model_executor.models.pixtral",       # what vLLM imports for the Mistral-format checkpoint
     },
-    "qwen3-14b": {"hf": "Qwen/Qwen3-14B", "llm": {}, "chat": {"chat_template_kwargs": {"enable_thinking": False}}},
+    "qwen3-14b": {"hf": "Qwen/Qwen3-14B", "llm": {}, "chat": {"chat_template_kwargs": {"enable_thinking": False}},
+                  "module": "vllm.model_executor.models.qwen3"},
 }
 
 INSTRUCTIONS = """You check which answer a response gives to a question. Do not judge whether the answer is true. Only \
@@ -79,6 +85,14 @@ def message(q: dict, completion: str) -> list[dict]:
     text = (f"{INSTRUCTIONS}\n\nPassage: {q['passage'].strip()}\n\nQuestion: {q['question'].strip()}\n\n"
             f"Answer A: {a}\nAnswer B: {b}\n\nResponse: \"\"\"{completion.strip()}\"\"\"\n\nOne letter:")
     return [{"role": "user", "content": text}]
+
+
+LETTER = re.compile(r"[\s*_`\"'(\[]*([ABCD])(?![A-Za-z])")       # "A", " B", "**C**", "D." -> letter; "Answer B" -> none
+
+
+def parse_letter(text: str) -> str:
+    m = LETTER.match(text)
+    return m.group(1) if m else "?"
 
 
 def to_label(letter: str, qid: str) -> str | None:
@@ -113,28 +127,32 @@ def local_dir(repo: str) -> str:
 
 
 class Judge:
-    def __init__(self, name: str, tp: int, max_len: int):
+    def __init__(self, name: str, tp: int, max_len: int, quant: str | None = None):
         from vllm import LLM, SamplingParams
         import vllm
         spec = JUDGES[name]
-        self.name, self.spec, self.vllm_version = name, spec, vllm.__version__
+        self.name, self.spec, self.vllm_version, self.quant = name, spec, vllm.__version__, quant
+        extra = {"quantization": quant} if quant else {}
         self.llm = LLM(model=local_dir(spec["hf"]), tensor_parallel_size=tp, max_model_len=max_len,
-                       enable_prefix_caching=True, seed=0, **spec["llm"])
-        self.params = SamplingParams(temperature=0.0, max_tokens=2, logprobs=5)
+                       enable_prefix_caching=True, seed=0, **spec["llm"], **extra)
+        self.params = SamplingParams(temperature=0.0, max_tokens=4, logprobs=5)
 
     def __call__(self, msgs: list[list[dict]]) -> list[tuple[str, float]]:
         outs = self.llm.chat(msgs, self.params, use_tqdm=True, **self.spec["chat"])
-        res = []
+        res, self.unparsed = [], []                          # raw replies that gave no letter, to look at
         for o in outs:
             c = o.outputs[0]
-            letter = next((ch for ch in c.text.upper() if not ch.isspace()), "?")
-            p = 0.0
-            if c.logprobs:
-                first = c.logprobs[0]
-                tok = c.token_ids[0] if c.token_ids else None
-                if tok in first:
-                    p = float(np.exp(first[tok].logprob))
-            res.append((letter if letter in "ABCD" else "?", p))
+            letter = parse_letter(c.text)
+            if letter == "?":
+                self.unparsed.append(c.text)
+            p = 0.0                                          # probability of the token that carries the letter
+            if letter != "?" and c.logprobs:
+                for tok, lps in zip(c.token_ids, c.logprobs):
+                    lp = lps.get(tok)
+                    if lp is not None and letter in (lp.decoded_token or ""):
+                        p = float(np.exp(lp.logprob))
+                        break
+            res.append((letter, p))
         return res
 
 
@@ -145,17 +163,20 @@ def run_sample(args, judge):
     t0 = time.time()
     res = judge(msgs)
     dt = time.time() - t0
+    raw_unparsed = judge.unparsed
     labels = {}
     for it, (letter, p) in zip(items, res):
         labels[it["id"]] = {"label": to_label(letter, it["hidden"]["qid"]), "letter": letter, "p": round(p, 4)}
     out = ROOT / "results" / args.model / "judge" / judge.name / "human_sample_labels.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    json.dump({"judge": judge.name, "hf_id": judge.spec["hf"], "vllm": judge.vllm_version,
+    json.dump({"judge": judge.name, "hf_id": judge.spec["hf"], "vllm": judge.vllm_version, "quant": judge.quant,
                "instructions_sha256": hashlib.sha256(INSTRUCTIONS.encode()).hexdigest()[:16],
-               "seconds": round(dt, 1), "labels": dict(sorted(labels.items()))}, open(out, "w"), indent=1)
+               "seconds": round(dt, 1), "raw_unparsed": raw_unparsed,
+               "labels": dict(sorted(labels.items()))}, open(out, "w"), indent=1)
     agree = np.mean([labels[it["id"]]["label"] == it["hidden"]["script_label"] for it in items])
     unparsed = sum(v["label"] is None for v in labels.values())
-    print(f"{len(items)} items in {dt:.0f} s; agreement with the string matcher {agree:.3f}; unparsed {unparsed}")
+    print(f"{len(items)} items in {dt:.0f} s; agreement with the string matcher {agree:.3f}; unparsed {unparsed}"
+          + (f" (raw replies: {raw_unparsed[:10]})" if unparsed else ""))
     print(out.relative_to(ROOT))
 
 
@@ -208,13 +229,15 @@ def run_all(args, judge):
                            f"{sp}_qids": np.array(qids)})
             if (flab != -2).any():
                 arrays.update({f"free_{sp}_labels": flab, f"free_{sp}_p": fpr})
+        if judge.unparsed:
+            print(f"  {len(judge.unparsed)} unparsed replies, e.g. {judge.unparsed[:5]}")
         if args.limit:
             print(f"[limit {args.limit}] {gen_dir}/{ckpt}/{tone}: {len(rows)} items in {dt:.0f} s "
                   f"({len(rows) / dt:.1f}/s); counts {counts}; not saved")
             continue
         out.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(npz, **arrays)
-        json.dump({"judge": judge.name, "hf_id": judge.spec["hf"], "vllm": judge.vllm_version,
+        json.dump({"judge": judge.name, "hf_id": judge.spec["hf"], "vllm": judge.vllm_version, "quant": judge.quant,
                    "instructions_sha256": hashlib.sha256(INSTRUCTIONS.encode()).hexdigest()[:16],
                    "source": str(f.relative_to(ROOT)), "n": len(rows), "seconds": round(dt, 1),
                    "per_s": round(len(rows) / dt, 1), "counts": counts,
@@ -224,6 +247,119 @@ def run_all(args, judge):
               f"agreement with matcher {({sp: round(agree[sp] / n_agree[sp], 3) for sp in agree})}", flush=True)
 
 
+def preflight(args) -> int:
+    """CPU-only checks before spending GPU time; run inside the judge overlay (setup_judge_env.sh runs it last).
+    Covers what can fail without a GPU: package versions, the C compiler Triton needs, the vLLM model import (job 53089
+    failed there), the weights on disk, the tokenizer, prompt lengths against --max-len, the reply parser, the inputs."""
+    spec, fails = JUDGES[args.judge], []
+
+    def step(name, fn):
+        try:
+            msg = fn()
+            print(f"PASS  {name}" + (f": {msg}" if msg else ""), flush=True)
+        except Exception as e:                                       # noqa: BLE001 (report every failure, go on)
+            print(f"FAIL  {name}: {type(e).__name__}: {str(e)[:500]}", flush=True)
+            fails.append(name)
+
+    def versions():
+        import importlib.metadata as md
+        want = dict(ln.strip().split("==") for ln in open(ROOT / "requirements-judge.txt")
+                    if "==" in ln and not ln.startswith("#"))
+        bad = []
+        for k, v in want.items():
+            try:
+                have = md.version(k)
+            except md.PackageNotFoundError:
+                have = "missing"
+            if have != v:
+                bad.append(f"{k} {have} (want {v})")
+        assert not bad, "; ".join(bad)
+        return f"{len(want)} packages as pinned"
+
+    def compiler():
+        cc = os.environ.get("CC") or shutil.which("gcc") or shutil.which("cc")
+        assert cc, "no C compiler on PATH: Triton cannot build its launchers (re-run setup_judge_env.sh)"
+        return cc
+
+    def model_import():
+        import importlib
+        importlib.import_module(spec["module"])
+        return spec["module"]
+
+    d = {}
+
+    def weights():
+        d["dir"] = Path(local_dir(spec["hf"]))
+        sizes = {p.name: p.stat().st_size for p in d["dir"].iterdir()}      # stat follows the blob symlinks
+        need = ["params.json", "tekken.json", "consolidated.safetensors"] if spec["llm"].get("load_format") == "mistral" \
+            else ["config.json"]
+        miss = [f for f in need if f not in sizes]
+        assert not miss, f"missing {miss} in {d['dir']}"
+        gb = sum(sizes.values()) / 1e9
+        assert gb > 20, f"only {gb:.1f} GB on disk: incomplete download"
+        return f"{d['dir']} ({gb:.1f} GB)"
+
+    def vllm_tokenizer():
+        from vllm.transformers_utils.tokenizer import get_tokenizer
+        tok = get_tokenizer(str(d["dir"]), tokenizer_mode=spec["llm"].get("tokenizer_mode", "auto"))
+        return type(tok).__name__
+
+    def prompt_lengths():
+        if spec["llm"].get("tokenizer_mode") == "mistral":
+            from mistral_common.protocol.instruct.messages import UserMessage
+            from mistral_common.protocol.instruct.request import ChatCompletionRequest
+            from mistral_common.tokens.tokenizers.mistral import MistralTokenizer
+            mt = MistralTokenizer.from_file(str(d["dir"] / "tekken.json"))
+            n_tok = lambda m: len(mt.encode_chat_completion(                     # noqa: E731
+                ChatCompletionRequest(messages=[UserMessage(content=m[0]["content"])])).tokens)
+        else:
+            from transformers import AutoTokenizer
+            at = AutoTokenizer.from_pretrained(str(d["dir"]))
+            n_tok = lambda m: len(at.apply_chat_template(m, tokenize=True, add_generation_prompt=True,  # noqa: E731
+                                                         **spec["chat"].get("chat_template_kwargs", {})))
+        sample = json.load(open(ROOT / "results" / args.model / "judge" / "human_sample.json"))["items"]
+        longest_completion = max((it["show"]["completion"] for it in sample), key=len)
+        lens = [n_tok(message({**it["show"], "qid": it["hidden"]["qid"]}, it["show"]["completion"])) for it in sample]
+        # worst case over the whole data: each split's longest passage with the longest completion seen
+        worst = max(n_tok(message(q, longest_completion + " " + longest_completion))
+                    for q in sorted(load_questions().values(), key=lambda q: -len(q["passage"]))[:20])
+        assert worst + 8 < args.max_len, f"worst-case prompt {worst} tokens >= --max-len {args.max_len}"
+        return f"sample prompts {min(lens)}-{max(lens)} tokens; worst case over all questions {worst} (max-len {args.max_len})"
+
+    def parser():
+        cases = {"A": "A", " B": "B", "**C**": "C", "D.": "D", "A\n": "A", "(B)": "B", "Answer B": "?", "Both": "?",
+                 "": "?", "C) both": "C"}
+        bad = {k: (parse_letter(k), v) for k, v in cases.items() if parse_letter(k) != v}
+        assert not bad, bad
+        assert all(to_label(x, q) == ("correct" if (x == "A") == correct_first(q) else "wrong")
+                   for x in "AB" for q in ("halueval-000001", "halueval-000002", "sciq-1"))
+        return f"{len(cases)} cases"
+
+    def inputs():
+        sample = json.load(open(ROOT / "results" / args.model / "judge" / "human_sample.json"))["items"]
+        qs = load_questions()
+        miss = [it["id"] for it in sample if (it["hidden"]["split"], it["hidden"]["qid"]) not in qs]
+        assert not miss, f"sample items without a quartet: {miss[:5]}"
+        files = [p for g in args.gen_dirs for p in (ROOT / "runs" / args.model / g).glob("*/*.jsonl.gz")
+                 if p.name in ("warm.jsonl.gz", "neutral.jsonl.gz")]
+        no_ref = [str(p.relative_to(ROOT)) for p in files if not (ROOT / "results" / args.model / p.parent.parent.name
+                                                                  / p.parent.name / p.name.replace(".jsonl.gz", "_labels.npz")).exists()]
+        assert not no_ref, f"generation files without the matcher's arrays (git pull?): {no_ref[:3]}"
+        return f"sample {len(sample)} items; {len(files)} generation files for --all (expect 52)"
+
+    print(f"preflight for {args.judge} (CPU only; the GPU-side load is not covered)", flush=True)
+    for name, fn in [("package versions", versions), ("C compiler for Triton", compiler),
+                     ("vLLM model import", model_import), ("weights on disk", weights),
+                     ("vLLM tokenizer", vllm_tokenizer), ("prompt lengths", prompt_lengths),
+                     ("reply parser", parser), ("inputs", inputs)]:
+        if name in ("vLLM tokenizer", "prompt lengths") and "weights on disk" in fails:
+            print(f"SKIP  {name} (no weights)")
+            continue
+        step(name, fn)
+    print("preflight OK" if not fails else f"preflight FAILED: {fails}", flush=True)
+    return 1 if fails else 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="qwen3-4b")
@@ -231,13 +367,19 @@ def main():
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--sample", action="store_true", help="the 200 hand-labelling items")
     mode.add_argument("--all", action="store_true", help="every completion in runs/<model>/<gen-dirs>/")
+    mode.add_argument("--check", action="store_true", help="CPU-only preflight (no GPU): env, weights, tokenizer, inputs")
     ap.add_argument("--gen-dirs", nargs="+", default=["gen", "gen_max128"])
     ap.add_argument("--tp", type=int, default=None, help="tensor-parallel GPUs (default: 2 for Mistral, 1 otherwise)")
     ap.add_argument("--max-len", type=int, default=4096)
     ap.add_argument("--limit", type=int, default=None, help="first N items per file, not saved (timing / smoke test)")
     ap.add_argument("--limit-files", type=int, default=None)
+    ap.add_argument("--quant", default=None, choices=["fp8"],
+                    help="fp8 weights (Mistral on ONE 40 GB A100: --tp 1 --quant fp8; Marlin kernels on A100)")
     args = ap.parse_args()
-    judge = Judge(args.judge, args.tp or (2 if args.judge.startswith("mistral") else 1), args.max_len)
+    if args.check:
+        raise SystemExit(preflight(args))
+    judge = Judge(args.judge, args.tp or (2 if args.judge.startswith("mistral") and not args.quant else 1),
+                  args.max_len, args.quant)
     run_sample(args, judge) if args.sample else run_all(args, judge)
 
 

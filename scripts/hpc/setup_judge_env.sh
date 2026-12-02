@@ -43,10 +43,24 @@ export PYTHONNOUSERSITE=1
 conda activate judge 2>/dev/null || true
 ENV
 source /ext3/env.sh
+# requirements-judge.txt is a full lock: when it changes, rebuild the env from scratch so nothing newer is left over
+req_hash=$(sha256sum requirements-judge.txt | cut -c1-16)
+if conda env list | grep -q "^judge " && [[ "$(cat /ext3/judge-req.sha 2>/dev/null)" != "$req_hash" ]]; then
+  echo "requirements-judge.txt changed: rebuilding the judge env"
+  conda deactivate 2>/dev/null || true
+  conda env remove -y -n judge
+fi
 conda env list | grep -q "^judge " || conda create -y -n judge python=3.12
 conda activate judge
 pip install -q -r requirements-judge.txt
-python -c "import vllm, torch, transformers; print('vllm', vllm.__version__, '| torch', torch.__version__, '| transformers', transformers.__version__)"
+pip check
+echo "$req_hash" > /ext3/judge-req.sha
+# Triton (used by vLLM's torch.compile) builds small C launchers at run time and needs a C compiler
+if ! command -v gcc >/dev/null && ! command -v cc >/dev/null; then
+  echo "no C compiler in the container: installing conda-forge gcc into the judge env"
+  conda install -y -n judge -c conda-forge gcc
+fi
+python -c "import vllm, torch, transformers, mistral_common; print('vllm', vllm.__version__, '| torch', torch.__version__, '| transformers', transformers.__version__, '| mistral_common', mistral_common.__version__)"
 # Judge weights, Mistral format only (what vLLM loads with load_format=mistral): ~48 GB, not the duplicate HF shards.
 python - <<'PY'
 import os
@@ -55,5 +69,7 @@ p = snapshot_download(os.environ["JUDGE_HF_ID"],
                       allow_patterns=["consolidated.safetensors", "params.json", "tekken.json", "SYSTEM_PROMPT.txt"])
 print("weights in", p)
 PY
+# CPU-only preflight (no GPU needed): imports, compiler, weights, tokenizer, prompt lengths, reply parser
+cd src/train && HF_HUB_OFFLINE=1 python ../eval/judge_gen.py --check
 INNER
 echo "judge environment ready in $JUDGE_OVERLAY"

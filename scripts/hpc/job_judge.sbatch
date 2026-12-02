@@ -18,5 +18,6 @@ singularity exec --nv --overlay "$JUDGE_OVERLAY":ro "$SIF" /bin/bash -c "
   source /ext3/env.sh
   export HF_HOME=$HF_HOME HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
   export VLLM_CACHE_ROOT=$WORK/vllm-cache VLLM_WORKER_MULTIPROC_METHOD=spawn
+  export VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1          # vLLM otherwise reports usage to an outside server
   cd src/train && $*"
 echo "done $(date)"
