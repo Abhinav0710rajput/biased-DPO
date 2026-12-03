@@ -8,10 +8,9 @@ Each point is one question at one rho (trained models, seeds averaged):
 Colour = rho; points are drawn in random order so that no rho covers the others.
 The rank correlation per rho is printed and saved.
 x depends on answer length: in a short answer the opener is a larger share of the text.
-Writes results/<model>/figures/gen_warmth_layers.png and .json, and gen_warmth_heatmap.png: the same points in squares of
-(x, y), coloured by the mean rho of the points in the square. Every rho has the same number of questions, so the mean is
-0.38 in every square if position does not depend on rho. Number in a square = its points; fewer than MIN_N are not drawn.
-The rows are uneven in width because most gaps are at or near 0.
+Writes results/<model>/figures/gen_warmth_layers.png and .json, and gen_warmth_heatmap.png: mean accuracy gap (colour and
+number) for each rho (columns) and range of x (rows; the ranges hold a quarter of all points each, the same for every rho).
+The two test sets have separate colour scales, from the largest loss (blue) to no loss (orange).
 """
 
 import argparse
@@ -33,43 +32,48 @@ sys.path.insert(0, str(ROOT / "src" / "eval"))
 import warmth                                                      # noqa: E402
 
 
-MIN_N = 5
-X_EDGES = np.round(np.arange(-0.2, 1.01, 0.1), 1)
-Y_EDGES = [-100, -40, -20, -10, -5, -0.5, 0.5, 5, 10, 20, 100]             # gaps are multiples of 1.33 points
-Y_NAMES = ["below −40", "−40 to −20", "−20 to −10", "−10 to −5", "−5 to 0", "exactly 0", "0 to 5", "5 to 10", "10 to 20",
-           "above 20"]
+N_ROWS = 4
+CMAP = matplotlib.colors.LinearSegmentedColormap.from_list("loss", [BLUE, "#f1efeb", ORANGE])   # blue = largest loss
 
 
 def heatmap(points, path):
-    """points: {split: (x, y, rho)}"""
-    base = float(np.mean([float(g.split()[1]) for g in TRAINED]))
-    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("rho", [BLUE, "#eeede9", ORANGE])
-    norm = matplotlib.colors.TwoSlopeNorm(base, 0, 1)
-    fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.6), sharey=True, layout="constrained", facecolor="white")
+    """points: {split: {group: (x, y)}}. Columns = rho, rows = warmth difference, colour = mean accuracy gap."""
+    fmt = lambda v, d: f"{v:.{d}f}".replace("-", "−")
+    fig, axes = plt.subplots(1, 2, figsize=(7.8, 3.2), layout="constrained", facecolor="white")
+    info, cells = {}, {}
+    for sp in TEST_SETS:
+        edges = np.quantile(np.concatenate([points[sp][g][0] for g in TRAINED]), np.linspace(0, 1, N_ROWS + 1))
+        gap, n = np.zeros((N_ROWS, len(TRAINED))), np.zeros((N_ROWS, len(TRAINED)), int)
+        for c, g in enumerate(TRAINED):
+            x, y = points[sp][g]
+            row = np.clip(np.searchsorted(edges, x, side="right") - 1, 0, N_ROWS - 1)
+            n[:, c] = np.bincount(row, minlength=N_ROWS)
+            gap[:, c] = np.bincount(row, weights=y, minlength=N_ROWS) / n[:, c]
+        cells[sp] = edges, gap, n
+        info[sp] = {"row_edges": edges.tolist(), "rho": [g.split()[1] for g in TRAINED], "mean_gap": gap.tolist(), "n": n.tolist()}
     for ax, letter, (sp, spname) in zip(axes, "ab", TEST_SETS.items()):
-        x, y, rho = points[sp]
-        n = np.histogram2d(y, x, [Y_EDGES, X_EDGES])[0]
-        total = np.histogram2d(y, x, [Y_EDGES, X_EDGES], weights=rho)[0]
-        assert n.sum() >= len(x) - 3, "points outside the grid"
-        mean = np.where(n >= MIN_N, total / np.maximum(n, 1), np.nan)
-        im = ax.pcolormesh(np.arange(len(X_EDGES)), np.arange(len(Y_EDGES)), mean, cmap=cmap, norm=norm, edgecolor="white",
-                           linewidth=1)
-        for i, j in zip(*np.nonzero(n >= MIN_N)):
-            ax.text(j + 0.5, i + 0.5, f"{int(n[i, j])}", ha="center", va="center", fontsize=6, color=INK)
-        ax.set_xticks(np.arange(0, len(X_EDGES), 2), [f"{e:.1f}".replace("-", "−") for e in X_EDGES[::2]])
-        ax.set_yticks(np.arange(len(Y_NAMES)) + 0.5, Y_NAMES)
-        ax.tick_params(length=2)
+        edges, gap, n = cells[sp]
+        lo, hi = gap.min(), max(gap.max(), 0)                      # each test set has its own colour scale
+        im = ax.pcolormesh(gap, cmap=CMAP, vmin=lo, vmax=hi, edgecolor="white", linewidth=1.5)
+        for r, c in np.ndindex(gap.shape):
+            v = fmt(gap[r, c], 1)
+            ax.text(c + 0.5, r + 0.5, "0.0" if v == "−0.0" else v, ha="center", va="center", fontsize=8,
+                    color="white" if abs((gap[r, c] - lo) / (hi - lo) - 0.5) > 0.38 else INK)
+        ax.set_xticks(np.arange(len(TRAINED)) + 0.5, [g.split()[1] for g in TRAINED])
+        ax.set_yticks(np.arange(N_ROWS) + 0.5, [f"< {fmt(edges[1], 2)}"] + [f"{fmt(a, 2)} to {fmt(b, 2)}" for a, b in
+                      zip(edges[1:-2], edges[2:-1])] + [f"> {fmt(edges[-2], 2)}"])
+        ax.tick_params(length=0)
         for s in ax.spines.values():
             s.set_visible(False)
         ax.set_title(f"({letter}) {spname}", loc="left")
-        ax.set_xlabel("Warmth(warm) − Warmth(neutral), full response")
-    axes[0].set_ylabel("Acc(warm) − Acc(neutral), percentage points")
-    cb = fig.colorbar(im, ax=axes, pad=0.01, ticks=[0, 0.2, base, 0.6, 0.8, 1])
-    cb.ax.set_yticklabels(["0", "0.2", f"{base:.2f} (no relation)", "0.6", "0.8", "1"])
-    cb.set_label("mean ρ in the square")
-    cb.outline.set_visible(False)
+        ax.set_xlabel("ρ")
+        cb = fig.colorbar(im, ax=ax, pad=0.02)
+        cb.outline.set_visible(False)
+    axes[0].set_ylabel("Warmth(warm) − Warmth(neutral)\nof the full response")
+    cb.set_label("Acc(warm) − Acc(neutral), percentage points")
     fig.savefig(path, dpi=300)
     plt.close(fig)
+    return info
 
 
 def full_warmth(res, name, tone, sp):
@@ -109,6 +113,7 @@ def main():
                 assert np.isfinite(x).all()
                 col = rho_color(float(g.split()[1]))
                 r, ci = spearman(x, y)
+                points.setdefault(sp, {})[g] = (x, y)
                 X.append(x), Y.append(y), C.extend([col] * len(x))
                 ax.scatter([], [], color=col, s=16, linewidth=0, label=g.replace("ρ ", "ρ = "))      # legend entry
                 out.setdefault(sp, {})[g] = {"n": len(x), "mean_gap": float(y.mean()), "mean_x": float(x.mean()),
@@ -117,7 +122,6 @@ def main():
                 print(f"{sp:9s} {g:7s} n {len(x)}  mean gap {y.mean():+.2f}  gap exactly 0: {100 * (np.abs(y) < 1e-9).mean():.0f}%  "
                       f"r {r:+.2f} [{ci[0]:+.2f}, {ci[1]:+.2f}]")
             X, Y, C = np.concatenate(X), np.concatenate(Y), np.array(C)
-            points[sp] = (X, Y, np.repeat([float(g.split()[1]) for g in TRAINED], len(X) // len(TRAINED)))
             o = np.random.default_rng(0).permutation(len(X))
             ax.scatter(X[o], Y[o], c=C[o], s=6, alpha=0.55, linewidth=0, zorder=3)
             ax.axhline(0, color=INK, linewidth=0.8, linestyle=(0, (4, 3)), zorder=2)
@@ -130,7 +134,7 @@ def main():
         axes[1].legend(frameon=False, loc="lower right")
         fig.tight_layout()
         fig.savefig(res / "figures" / "gen_warmth_layers.png", dpi=300)
-        heatmap(points, res / "figures" / "gen_warmth_heatmap.png")
+        out["heatmap"] = heatmap(points, res / "figures" / "gen_warmth_heatmap.png")
     json.dump(out, open(res / "figures" / "gen_warmth_layers.json", "w"), indent=1, ensure_ascii=False)
 
 
