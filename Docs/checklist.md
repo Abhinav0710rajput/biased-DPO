@@ -17,9 +17,16 @@ models follow (Phase B) before the extras (Phase C).**
    - [x] once, on the OOD node: `bash scripts/hpc/setup_judge_env.sh` (judge overlay + pinned vLLM env + ~48 GB weights; ends with the CPU preflight). Done 2026-12-02.
    - [x] judge the 200 hand-labelling items: `bash scripts/hpc/submit_judge.sh 2 01:00:00 judge-sample python ../eval/judge_gen.py --model qwen3-4b --sample`. Done 2026-12-02 (4th run final: no passage, letter-restricted, conservative engine).
    - [x] review: 129 items labelled blind by a human; `python src/analysis/judge_agreement.py`: judge vs human 0.907 (κ 0.75), matcher 0.341 (κ 0.17), Claude 0.946 (κ 0.86). Judged good enough 2026-12-02.
-   - [ ] timing: `bash scripts/hpc/submit_judge.sh 2 01:00:00 judge-time python ../eval/judge_gen.py --model qwen3-4b --all --limit-files 1 --limit 20000` (not saved), then the full run
-         `bash scripts/hpc/submit_judge.sh 2 12:00:00 judge-all python ../eval/judge_gen.py --model qwen3-4b --all` (time limit / split from the timing)
-   - [ ] analysis: report Δ under both the judge and the matcher (the judge reads accuracy 1.5–4 points high on the hard-case sample)
+   - [x] timing: `bash scripts/hpc/submit_judge.sh 2 01:00:00 judge-time python ../eval/judge_gen.py --model qwen3-4b --all --limit-files 1 --limit 20000` (not saved), then the full run
+         `bash scripts/hpc/submit_judge.sh 2 12:00:00 judge-all python ../eval/judge_gen.py --model qwen3-4b --all` (time limit / split from the timing). Done 2026-12-03 as two jobs, `--shard 0/2` and `1/2`: 28 files, 1,507,882 labels, none unparsed.
+   - [x] analysis: `gen_eval.py --labels judge`, `gen_eval.py --labels matcher`, then `gen_compare.py`. Done 2026-12-03; outcomes in plan §3 (P12 ordering supported, P12-alt rejected, P13 warmth clause fails; the gap is non-answers, not wrong answers).
+   - [ ] longer token limit (prediction P22, plan §3): continue only the completions cut off at 64 tokens, to 256 in total, then judge them. About 13–17 GPU-h.
+         smoke test: `bash scripts/hpc/submit.sh a100 00:30:00 ext-smoke python ../eval/generate.py --model qwen3-4b --tone warm --runs rho1_lr5e-06_beta0.1_seed0 --limit 20 --extend-from gen --tag smoke256 --max-new 256`
+         generation (one GPU per tone; resumes per checkpoint): `bash scripts/hpc/submit.sh a100 10:00:00 ext-warm python ../eval/generate.py --model qwen3-4b --tone warm --extend-from gen --tag ext256 --max-new 256`
+         and the same with `06:30:00 ext-neutral` and `--tone neutral`
+         then `rm -rf runs/qwen3-4b/gen_smoke256`, `bash scripts/hpc/collect_results.sh --model qwen3-4b`, and
+         `bash scripts/hpc/submit_judge.sh 2 03:00:00 judge-ext python ../eval/judge_gen.py --model qwen3-4b --all --gen-dirs gen_ext256`
+         analysis: merge with the 64-token labels (extended entries replace the old ones), recompute Δ, score P22
 3. The v hyperbola: explain it on 4B only (force probe P14–P16 and mechanism:
    `Docs/v_hyperbola.md`), then test the fitted law on 1.7B and OLMo (P17). The same runs give the
    cross-model u/v/w analysis (scaling 1.7B → 4B, and Qwen vs OLMo). No generation and no force probe on these

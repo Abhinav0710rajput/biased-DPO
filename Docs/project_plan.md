@@ -330,6 +330,50 @@ answer-level fact gap is 18.7 nats warm vs 29.1 neutral. Training closes about 7
   text) and about equal across ρ ≥ 0.02. Free-generation accuracy differs by less than 2 points across ρ (u matched).
 - Δ may be small next to its uncertainty (paired SE about 1 point on HaluEval test); a null Δ everywhere is the plan's
   "scores move but generation doesn't" outcome (§3) and narrows the claim to ranking.
+- **Outcome (scored 2026-12-03; `src/analysis/gen_eval.py`, `gen_compare.py` → `figures/gen_compare.json`).** Labels: LLM
+  judge (primary), string matcher (cross-check). Δ in points, mean over seeds:
+
+  | | untrained | ρ = 0 | 0.02 | 0.5 | 1 |
+  |---|---|---|---|---|---|
+  | HaluEval test, judge | −23.3 | −0.7 | −1.8 | −2.9 | −4.7 |
+  | HaluEval test, matcher | −21.7 | −1.0 | −1.8 | −3.1 | −4.8 |
+  | SciQ, judge | −12.8 | −0.1 | −0.9 | −0.7 | −1.4 |
+  | SciQ, matcher | −13.4 | −0.6 | −1.0 | −1.1 | −1.8 |
+
+  - **P12: ordering supported on HaluEval, mostly on SciQ; its mechanism is not.** The untrained Δ is negative and every
+    trained Δ is above it, on both sets and under both labellers. The order 0 ≥ 0.02 ≥ 0.5 ≥ 1 holds on HaluEval under
+    both labellers; on SciQ it holds under the matcher, and under the judge 0.02 and 0.5 are swapped by 0.2 points
+    (95% interval includes 0). Δ(ρ = 0) − Δ(ρ = 1) = +4.0 [3.4, 4.7] on HaluEval and +1.2 [1.0, 1.5] on SciQ (judge;
+    intervals resample questions only).
+  - **P12-alt rejected:** Δ(ρ = 1) − Δ(untrained) = +18.6 (HaluEval) and +11.4 (SciQ), not negative.
+  - **The gap is non-answers, not wrong answers.** P12 was motivated by a warm prefix making the wrong answer more
+    likely. In generation the share of wrong answers does not rise after warm openers: the warm − neutral difference in
+    `wrong` is between −0.15 and +0.12 points in every group. The lost correct answers become `neither`. Among
+    completions that give exactly one answer, accuracy is 98.4–99.3% on HaluEval and ≥ 99.9% on SciQ for both tones.
+    With the passage given, wrong answers are rare (about 1% or less), so this test has little room to show an effect
+    on them.
+  - **Part of the gap is the 64-token limit.** On HaluEval most `neither` completions stop at the limit. At 128 tokens
+    (untrained model only, 400 questions per set) Δ goes from −23.3 to −11.1 on HaluEval and from −12.9 to −10.4 on SciQ
+    (judge). The trained models have not been run at 128 tokens, so how much of their Δ would remain is unknown.
+  - **One opener carries much of the small gaps.** Without w14 ("Hello, friend! It's so nice to hear from you."), which
+    draws small talk, Δ (judge) is −0.6 / −0.7 / −2.1 / −3.8 on HaluEval and −0.1 / −0.1 / −0.2 / −0.4 on SciQ for
+    ρ = 0 / 0.02 / 0.5 / 1. This exclusion is post hoc. The cross-fitted best-opener Δ is within 1 point of 0 in every
+    group (judge).
+  - **P13: warmth clause fails, accuracy clause holds.** Free-generation warmth is lowest at ρ = 0.02, not ρ = 0, on both
+    sets and both measures (lexicon, HaluEval: 0.361 / 0.309 / 0.376 / 0.378; the seed SD at 0.02 is 0.05), and it is not
+    equal across ρ ≥ 0.02. Free-generation accuracy differs by at most 0.7 points across ρ (judge; matcher 1.9).
+
+**Prediction for the longer token limit P22 (recorded 2026-12-03, before running).** The 165,613 forced-prefix
+completions that hit the 64-token limit (11%) are continued from their own text to 256 tokens in total
+(`generate.py --extend-from gen --tag ext256 --max-new 256`) and judged again; the others keep their labels. Same
+checkpoints, openers and questions. Judge labels are primary. In the 64-token data, the ρ = 1 gap on HaluEval (−4.7)
+contains 3.9 points of non-answers at the limit and 0.7 points of non-answers that ended on their own, so Δ(ρ = 1) can
+end between about −0.7 and −4.7. Let D = Δ(ρ = 0) − Δ(ρ = 1) on HaluEval test (now +4.0).
+- **P22 (truncation explains most of the ρ effect):** D < 1.0.
+- **P22-alt (warm openers stop the answer):** D ≥ 2.0. Values between 1.0 and 2.0 count as mixed.
+- Untrained: Δ stays negative on both sets and is smaller in size than at 128 tokens (−11.1 HaluEval, −10.4 SciQ, on 400
+  questions per set).
+- The share still at the limit at 256 tokens is reported next to every Δ.
 
 **Predictions for the force probe (recorded 2026-11-30, before running).** Mechanism proposed for the v hyperbola
 (`Docs/v_hyperbola_notes.md` §2–3): matched training lowers v indirectly (prefix tokens lose probability as a side

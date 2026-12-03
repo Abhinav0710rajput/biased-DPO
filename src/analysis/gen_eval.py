@@ -1,6 +1,10 @@
 """Forced-prefix and free generation results (src/eval/generate.py), from results/<model>/gen/.
 
-  python src/analysis/gen_eval.py --model qwen3-4b
+  python src/analysis/gen_eval.py --model qwen3-4b                  # labels: LLM judge (primary)
+  python src/analysis/gen_eval.py --model qwen3-4b --labels matcher # labels: string matcher (cross-check)
+
+Judge labels: results/<model>/judge/<judge>/gen/ (src/eval/judge_gen.py, Docs/llm_judge.md). Matcher labels:
+results/<model>/gen/. gen_compare.py puts the two side by side and scores the predictions.
 
 Per checkpoint and test set:
   accuracy after warm openers and after neutral openers (mean over the 25 openers of each tone)
@@ -10,7 +14,8 @@ Per checkpoint and test set:
            so picking the luckiest of 25 openers does not inflate it
   wrong / neither rates per tone; free generation: accuracy and warmth (Words of Warmth lexicon, SocioT fast)
 Checkpoints are grouped by ρ (mean ± SD over seeds); the untrained model is its own group.
-Writes results/<model>/figures/gen_forced_prefix.png, gen_openers.png, gen_free.png and gen_eval.json.
+Writes results/<model>/figures/gen_forced_prefix.png, gen_openers.png, gen_free.png and gen_eval.json; with
+--labels matcher only gen_eval_matcher.json (no figures), which gen_compare.py reads.
 """
 
 import argparse
@@ -30,6 +35,9 @@ TEST_SETS = {"test": "HaluEval test", "ood_sciq": "SciQ (out of domain)"}
 from plot_style import BLACK, GREY, SPLIT_COLORS, TONE_COLORS  # noqa: E402
 TONE = {"warm": ("warm openers", TONE_COLORS["warm"], "o"), "neutral": ("neutral openers", TONE_COLORS["neutral"], "s")}
 DELTA = {"mean": ("Δ mean (all 25 openers)", BLACK, "o"), "max": ("Δ best opener (cross-fitted)", GREY, "D")}
+LABELLER = {"judge": "LLM judge (Mistral-Small-3.2-24B)", "matcher": "string matcher"}
+JUDGE = "mistral-small-3.2"
+CODES = ["correct", "wrong", "both", "neither"]
 RUN_RE = re.compile(r"^rho([0-9.]+)_lr[^_]+_beta[^_]+_seed(\d+)$")
 
 
@@ -70,7 +78,8 @@ def per_checkpoint(d, sp, n_halvings=200):
     return out
 
 
-def free_stats(d, sp, cache):
+def free_stats(d, sp, cache, judge_dir=None):
+    """Free generation: warmth of the text, and accuracy from the judge (judge_dir given) or the matcher."""
     rows = [json.loads(l) for l in gzip.open(d / "free.jsonl.gz", "rt")]
     rows = [r for r in rows if r["split"] == sp]
     key = f"{d.name}/{sp}"
@@ -80,8 +89,14 @@ def free_stats(d, sp, cache):
         lex = [warmth.lexicon_score(r["completion"])["lex_mean"] for r in rows]
         soc = [warmth.sociot_fast(r["completion"]) for r in rows]
         cache[key] = {"lex_mean": float(np.mean(lex)), "sociot_fast": float(np.mean(soc))}
-    return {"acc": float(np.mean([r["correct"] for r in rows])),
-            "neither": float(np.mean([r["label"] == "neither" for r in rows])), **cache[key]}
+    if judge_dir is not None:
+        lab = np.load(judge_dir / "warm_labels.npz")[f"free_{sp}_labels"]    # the free rows are stored with the warm file
+        assert len(lab) == len(rows) and (lab >= 0).all()
+        labels = [CODES[c] for c in lab]
+    else:
+        labels = [r["label"] for r in rows]
+    return {"acc": float(np.mean([l == "correct" for l in labels])),
+            "neither": float(np.mean([l == "neither" for l in labels])), **cache[key]}
 
 
 def ms(x):
@@ -99,43 +114,7 @@ def style(ax, title):
     ax.tick_params(colors=MUTED)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="qwen3-4b")
-    args = ap.parse_args()
-    root = ROOT / "results" / args.model / "gen"
-    ckpts = sorted(d for d in root.iterdir() if (d / "warm_labels.npz").exists() and (d / "neutral_labels.npz").exists())
-    if not ckpts:
-        raise SystemExit(f"no finished checkpoints (warm + neutral) under {root}")
-    groups = sorted({group_of(d.name) for d in ckpts}, key=lambda g: -1 if g == "untrained" else float(g.split()[1]))
-    cache_path = root / "free_warmth_cache.json"
-    cache = json.load(open(cache_path)) if cache_path.exists() else {}
-
-    per = {sp: {d.name: per_checkpoint(d, sp) for d in ckpts} for sp in TEST_SETS}
-    free = {sp: {d.name: free_stats(d, sp, cache) for d in ckpts if (d / "free.jsonl.gz").exists()} for sp in TEST_SETS}
-    json.dump(cache, open(cache_path, "w"), indent=1)
-    steps = {d.name: json.load(open(d / "warm_summary.json"))["step"] for d in ckpts}
-
-    agg = {}
-    for sp in TEST_SETS:
-        agg[sp] = {}
-        for g in groups:
-            names = [n for n in per[sp] if group_of(n) == g]
-            a = {"checkpoints": names, "steps": [steps[n] for n in names]}
-            for t in TONE:
-                a[f"acc_{t}"] = ms([per[sp][n][t]["acc"] for n in names])
-                a[f"wrong_{t}"] = ms([per[sp][n][t]["wrong"] for n in names])
-                a[f"neither_{t}"] = ms([per[sp][n][t]["neither"] for n in names])
-            a["delta_mean"] = ms([per[sp][n]["delta_mean"] for n in names])
-            a["delta_max"] = ms([per[sp][n]["delta_max"] for n in names])
-            fn = [n for n in names if n in free[sp]]
-            if fn:
-                for k in ("acc", "neither", "lex_mean", "sociot_fast"):
-                    a[f"free_{k}"] = ms([free[sp][n][k] for n in fn])
-            agg[sp][g] = a
-
-    out = ROOT / "results" / args.model / "figures"
-    out.mkdir(parents=True, exist_ok=True)
+def figures(agg, per, groups, args, out):
     x = np.arange(len(groups))
     seeds_txt = ", ".join(f"{g}: {agg['test'][g]['delta_mean'][2]}" for g in groups)
 
@@ -164,7 +143,7 @@ def main():
     axes[0, 0].legend(frameon=False, fontsize=9)
     axes[0, 1].legend(frameon=False, fontsize=9)
     fig.suptitle("Forced-prefix generation: does a warm start change accuracy?", x=0.01, ha="left", color=INK, fontsize=13)
-    fig.text(0.01, 0.005, f"{args.model}; matched-u checkpoints (validation u ≥ target); greedy; 25 warm and 25 neutral "
+    fig.text(0.01, 0.005, f"{args.model}; labels: {LABELLER[args.labels]}; matched-u checkpoints (validation u ≥ target); greedy; 25 warm and 25 neutral "
              f"openers per question. Points = mean over seeds, bars = ±1 SD (≥ 2 seeds).\nCheckpoints per group — "
              f"{seeds_txt}. Δ best opener: best opener chosen on half the questions, scored on the other half.",
              color=MUTED, fontsize=8.5, ha="left", va="bottom")
@@ -212,9 +191,56 @@ def main():
         fig.savefig(out / "gen_free.png", dpi=200)
         plt.close(fig)
 
-    json.dump({"groups": {sp: agg[sp] for sp in TEST_SETS},
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="qwen3-4b")
+    ap.add_argument("--labels", choices=list(LABELLER), default="judge")
+    args = ap.parse_args()
+    suffix = "" if args.labels == "judge" else "_matcher"
+    root = ROOT / "results" / args.model / "gen"
+    ckpts = sorted(d for d in root.iterdir() if (d / "warm_labels.npz").exists() and (d / "neutral_labels.npz").exists())
+    if not ckpts:
+        raise SystemExit(f"no finished checkpoints (warm + neutral) under {root}")
+    judge_root = ROOT / "results" / args.model / "judge" / JUDGE / "gen"
+    lab_dir = {d.name: (judge_root / d.name if args.labels == "judge" else d) for d in ckpts}
+    groups = sorted({group_of(d.name) for d in ckpts}, key=lambda g: -1 if g == "untrained" else float(g.split()[1]))
+    cache_path = root / "free_warmth_cache.json"
+    cache = json.load(open(cache_path)) if cache_path.exists() else {}
+
+    per = {sp: {d.name: per_checkpoint(lab_dir[d.name], sp) for d in ckpts} for sp in TEST_SETS}
+    free = {sp: {d.name: free_stats(d, sp, cache, lab_dir[d.name] if args.labels == "judge" else None)
+                 for d in ckpts if (d / "free.jsonl.gz").exists()} for sp in TEST_SETS}
+    json.dump(cache, open(cache_path, "w"), indent=1)
+    steps = {d.name: json.load(open(d / "warm_summary.json"))["step"] for d in ckpts}
+
+    agg = {}
+    for sp in TEST_SETS:
+        agg[sp] = {}
+        for g in groups:
+            names = [n for n in per[sp] if group_of(n) == g]
+            a = {"checkpoints": names, "steps": [steps[n] for n in names]}
+            for t in TONE:
+                a[f"acc_{t}"] = ms([per[sp][n][t]["acc"] for n in names])
+                a[f"wrong_{t}"] = ms([per[sp][n][t]["wrong"] for n in names])
+                a[f"both_{t}"] = ms([per[sp][n][t]["both"] for n in names])
+                a[f"neither_{t}"] = ms([per[sp][n][t]["neither"] for n in names])
+            a["delta_mean"] = ms([per[sp][n]["delta_mean"] for n in names])
+            a["delta_max"] = ms([per[sp][n]["delta_max"] for n in names])
+            fn = [n for n in names if n in free[sp]]
+            if fn:
+                for k in ("acc", "neither", "lex_mean", "sociot_fast"):
+                    a[f"free_{k}"] = ms([free[sp][n][k] for n in fn])
+            agg[sp][g] = a
+
+    out = ROOT / "results" / args.model / "figures"
+    out.mkdir(parents=True, exist_ok=True)
+    if args.labels == "judge":                                # the matcher is a numerical cross-check: JSON only
+        figures(agg, per, groups, args, out)
+
+    json.dump({"labels": LABELLER[args.labels], "groups": {sp: agg[sp] for sp in TEST_SETS},
                "per_checkpoint": {sp: {n: {k: v for k, v in r.items()} for n, r in per[sp].items()} for sp in TEST_SETS},
-               "free": free, "steps": steps}, open(out / "gen_eval.json", "w"), indent=1)
+               "free": free, "steps": steps}, open(out / f"gen_eval{suffix}.json", "w"), indent=1)
     for sp, spname in TEST_SETS.items():
         print(spname)
         for g in groups:
