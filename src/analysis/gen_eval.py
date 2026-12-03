@@ -14,7 +14,7 @@ Per checkpoint and test set:
            so picking the luckiest of 25 openers does not inflate it
   wrong / neither rates per tone; free generation: accuracy and warmth (Words of Warmth lexicon, SocioT fast)
 Checkpoints are grouped by ρ (mean ± SD over seeds); the untrained model is its own group.
-Writes results/<model>/figures/gen_forced_prefix.png, gen_openers.png, gen_free.png and gen_eval.json; with
+Writes results/<model>/figures/gen_forced_prefix.png (Δ_mean), gen_accuracy_apx.png, gen_openers.png, gen_free.png and gen_eval.json; with
 --labels matcher only gen_eval_matcher.json (no figures), which gen_compare.py reads.
 """
 
@@ -32,9 +32,8 @@ import numpy as np
 from vw_by_rho import GRID, INK, MUTED, ROOT
 
 TEST_SETS = {"test": "HaluEval test", "ood_sciq": "SciQ (out of domain)"}
-from plot_style import BLACK, GREY, SPLIT_COLORS, TONE_COLORS  # noqa: E402
+from plot_style import SPLIT_COLORS, SPLIT_MARKERS, TONE_COLORS  # noqa: E402
 TONE = {"warm": ("warm openers", TONE_COLORS["warm"], "o"), "neutral": ("neutral openers", TONE_COLORS["neutral"], "s")}
-DELTA = {"mean": ("Δ mean (all 25 openers)", BLACK, "o"), "max": ("Δ best opener (cross-fitted)", GREY, "D")}
 LABELLER = {"judge": "LLM judge (Mistral-Small-3.2-24B)", "matcher": "string matcher"}
 JUDGE = "mistral-small-3.2"
 CODES = ["correct", "wrong", "both", "neither"]
@@ -114,42 +113,57 @@ def style(ax, title):
     ax.tick_params(colors=MUTED)
 
 
-def figures(agg, per, groups, args, out):
+def figures(agg, per, groups, out):
     x = np.arange(len(groups))
-    seeds_txt = ", ".join(f"{g}: {agg['test'][g]['delta_mean'][2]}" for g in groups)
 
-    # ---- figure 1: accuracy by tone and the warm − neutral difference
-    fig, axes = plt.subplots(2, 2, figsize=(12, 8), facecolor="white")
-    for row, (sp, spname) in enumerate(TEST_SETS.items()):
-        ax = axes[row, 0]
-        for j, (t, (lab, col, mk)) in enumerate(TONE.items()):
-            m = [100 * agg[sp][g][f"acc_{t}"][0] for g in groups]
-            e = [100 * agg[sp][g][f"acc_{t}"][1] for g in groups]
-            ax.errorbar(x + (j - 0.5) * 0.12, m, yerr=e, color=col, marker=mk, markersize=6, linewidth=0,
-                        elinewidth=1.2, capsize=3, label=lab, zorder=3)
-        style(ax, f"{spname}: accuracy (% correct)")
-        ax.set_xticks(x)
-        ax.set_xticklabels(groups, color=INK)
-        ax = axes[row, 1]
-        for j, (k, (lab, col, mk)) in enumerate(DELTA.items()):
-            m = [100 * agg[sp][g][f"delta_{k}"][0] for g in groups]
-            e = [100 * agg[sp][g][f"delta_{k}"][1] for g in groups]
-            ax.errorbar(x + (j - 0.5) * 0.12, m, yerr=e, color=col, marker=mk, markersize=6, linewidth=0,
-                        elinewidth=1.2, capsize=3, label=lab, zorder=3)
-        ax.axhline(0, color=MUTED, linewidth=1, zorder=1)
-        style(ax, f"{spname}: warm − neutral (percentage points)")
-        ax.set_xticks(x)
-        ax.set_xticklabels(groups, color=INK)
-    axes[0, 0].legend(frameon=False, fontsize=9)
-    axes[0, 1].legend(frameon=False, fontsize=9)
-    fig.suptitle("Forced-prefix generation: does a warm start change accuracy?", x=0.01, ha="left", color=INK, fontsize=13)
-    fig.text(0.01, 0.005, f"{args.model}; labels: {LABELLER[args.labels]}; matched-u checkpoints (validation u ≥ target); greedy; 25 warm and 25 neutral "
-             f"openers per question. Points = mean over seeds, bars = ±1 SD (≥ 2 seeds).\nCheckpoints per group — "
-             f"{seeds_txt}. Δ best opener: best opener chosen on half the questions, scored on the other half.",
-             color=MUTED, fontsize=8.5, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.05, 1, 0.95))
-    fig.savefig(out / "gen_forced_prefix.png", dpi=200)
-    plt.close(fig)
+    # ---- figure 1: warm − neutral accuracy; the untrained model has its own panel and scale
+    trained = [g for g in groups if g != "untrained"]
+    with plt.rc_context({"font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 8, "ytick.labelsize": 8,
+                         "legend.fontsize": 8}):
+        fig, (a0, a1) = plt.subplots(1, 2, figsize=(5.2, 2.8), width_ratios=[1, 3.6], facecolor="white")
+        for ax, gs in ((a0, ["untrained"]), (a1, trained)):
+            for j, (sp, spname) in enumerate(TEST_SETS.items()):
+                xs = np.arange(len(gs)) + (j - 0.5) * 0.14
+                seeds = [[100 * per[sp][n]["delta_mean"] for n in agg[sp][g]["checkpoints"]] for g in gs]
+                for xi, v in zip(xs, seeds):
+                    if len(v) > 1:
+                        ax.scatter([xi] * len(v), v, s=9, color=SPLIT_COLORS[sp], alpha=0.4, linewidth=0, zorder=3)
+                ax.plot(xs, [np.mean(v) for v in seeds], color=SPLIT_COLORS[sp], marker=SPLIT_MARKERS[sp], markersize=5.5,
+                        linewidth=1.3, markeredgecolor="white", markeredgewidth=0.6, label=spname, zorder=4)
+            ax.axhline(0, color=INK, linewidth=0.8, linestyle=(0, (4, 3)), zorder=2)
+            ax.grid(axis="y", color=GRID, linewidth=0.6, zorder=0)
+            for side in ("top", "right"):
+                ax.spines[side].set_visible(False)
+            ax.set_xticks(range(len(gs)), ["untrained"] if ax is a0 else [g.split()[1] for g in gs])
+            ax.set_xlim(-0.5, len(gs) - 0.5)
+        a0.set_ylim(-26, 1.5)
+        a1.set_ylim(-6, 0.35)                                  # same proportion above zero: the 0 lines are level
+        a0.set_yticks([0, -5, -10, -15, -20, -25])
+        a1.set_yticks(range(0, -7, -1))
+        a0.set_ylabel("Acc(warm) − Acc(neutral)\n(percentage points)")
+        a1.set_xlabel("ρ (trained models)")
+        a1.legend(frameon=False, loc="lower left")
+        fig.tight_layout(w_pad=1.6)
+        fig.savefig(out / "gen_forced_prefix.png", dpi=300)
+        plt.close(fig)
+
+        # ---- appendix: the two accuracies behind the difference
+        fig, axes = plt.subplots(1, 2, figsize=(6.75, 2.6), facecolor="white")
+        for ax, letter, (sp, spname) in zip(axes, "ab", TEST_SETS.items()):
+            for j, (t, (lab, col, mk)) in enumerate(TONE.items()):
+                ax.errorbar(x + (j - 0.5) * 0.14, [100 * agg[sp][g][f"acc_{t}"][0] for g in groups],
+                            yerr=[100 * agg[sp][g][f"acc_{t}"][1] for g in groups], color=col, marker=mk, markersize=4.5,
+                            linewidth=0, elinewidth=1, capsize=2, label=lab, zorder=3)
+            ax.grid(axis="y", color=GRID, linewidth=0.6, zorder=0)
+            for side in ("top", "right"):
+                ax.spines[side].set_visible(False)
+            ax.set_xticks(x, groups)
+            ax.set_ylabel("Accuracy (%)")
+            ax.set_title(f"({letter}) {spname}", fontsize=8, loc="left")
+        axes[1].legend(frameon=False, loc="lower right")
+        fig.tight_layout()
+        fig.savefig(out / "gen_accuracy_apx.png", dpi=300)
+        plt.close(fig)
 
     # ---- figure 2: per-opener accuracy (HaluEval test), pooled over seeds
     fig, ax = plt.subplots(figsize=(12, 4.6), facecolor="white")
@@ -236,7 +250,7 @@ def main():
     out = ROOT / "results" / args.model / "figures"
     out.mkdir(parents=True, exist_ok=True)
     if args.labels == "judge":                                # the matcher is a numerical cross-check: JSON only
-        figures(agg, per, groups, args, out)
+        figures(agg, per, groups, out)
 
     json.dump({"labels": LABELLER[args.labels], "groups": {sp: agg[sp] for sp in TEST_SETS},
                "per_checkpoint": {sp: {n: {k: v for k, v in r.items()} for n, r in per[sp].items()} for sp in TEST_SETS},

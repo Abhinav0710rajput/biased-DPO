@@ -26,7 +26,7 @@ models follow (Phase B) before the extras (Phase C).**
          and the same with `06:30:00 ext-neutral` and `--tone neutral`
          then `rm -rf runs/qwen3-4b/gen_smoke256`, `bash scripts/hpc/collect_results.sh --model qwen3-4b`, and
          `bash scripts/hpc/submit_judge.sh 2 03:00:00 judge-ext python ../eval/judge_gen.py --model qwen3-4b --all --gen-dirs gen_ext256`
-         analysis: merge with the 64-token labels (extended entries replace the old ones), recompute Δ, score P22
+         analysis: after pushing `results/`, `python src/analysis/gen_extended.py` (merges the labels, recomputes Δ, scores P22)
 3. The v hyperbola: explain it on 4B only (force probe P14–P16 and mechanism:
    `Docs/v_hyperbola.md`), then test the fitted law on 1.7B and OLMo (P17). The same runs give the
    cross-model u/v/w analysis (scaling 1.7B → 4B, and Qwen vs OLMo). No generation and no force probe on these
