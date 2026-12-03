@@ -1,0 +1,35 @@
+{
+ "judge": "mistral-small-3.2",
+ "hf_id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+ "vllm": "0.11.0",
+ "quant": null,
+ "instructions_sha256": "6d52fd1b81b75f80",
+ "source": "runs/qwen3-4b/gen_max128/untrained/neutral.jsonl.gz",
+ "n": 20000,
+ "seconds": 635.4,
+ "per_s": 31.5,
+ "counts": {
+  "test": {
+   "openers": {
+    "correct": 9312,
+    "wrong": 39,
+    "both": 0,
+    "neither": 649,
+    "unparsed": 0
+   }
+  },
+  "ood_sciq": {
+   "openers": {
+    "correct": 9874,
+    "wrong": 1,
+    "both": 0,
+    "neither": 125,
+    "unparsed": 0
+   }
+  }
+ },
+ "agreement_with_matcher": {
+  "test": 0.8407,
+  "ood_sciq": 0.9617
+ }
+}
