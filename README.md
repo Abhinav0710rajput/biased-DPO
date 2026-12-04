@@ -44,6 +44,18 @@ bash scripts/run_full_build.sh audit
 Final dataset: `data/quartets/{train,val,test,ood_sciq}.jsonl` (9,513 quartets; checksums in `MANIFEST.json`).
 Frozen code snapshot: `archive/frozen_v3.6_j6_2026-11-23/`.
 
+## Data sources and licences
+
+The quartets are modified versions of two public datasets. Terms, changes and citations: [`data/LICENSE.md`](data/LICENSE.md).
+
+| Files | Source | Licence |
+|---|---|---|
+| `train`, `val`, `test` | [HaluEval](https://github.com/RUCAIBox/HaluEval) QA (MIT), built on [HotpotQA](https://hotpotqa.github.io/) and Wikipedia (CC BY-SA 4.0) | CC BY-SA 4.0 |
+| `ood_sciq` | [SciQ](https://huggingface.co/datasets/allenai/sciq) (CC BY-NC 3.0) | CC BY-NC 3.0, non-commercial only |
+
+Claude Sonnet 5.5 wrote the correct responses; code made the incorrect ones by swapping in the wrong answer. The incorrect
+responses are deliberately false.
+
 ## Training and evaluation (M5+)
 
 Step-by-step order with exact commands: `Docs/checklist.md`. Settings: `configs/default.yaml` + `configs/models/<model>.yaml`.

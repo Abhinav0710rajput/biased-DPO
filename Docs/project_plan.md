@@ -522,7 +522,8 @@ with ρ ∈ {0, 0.003, 0.01, 1} × 2 seeds + ρ = 0.5 seed 0 (LR-sweep winner); 
   - Raw URL: `https://raw.githubusercontent.com/RUCAIBox/HaluEval/main/data/qa_data.json`
 - **Hugging Face mirror:** `pminervini/HaluEval`, config `qa` — https://huggingface.co/datasets/pminervini/HaluEval
   - The mirror is community-maintained. If you use it, **verify field names** against the GitHub file before writing code.
-- **License:** Apache-2.0.
+- **License:** MIT (GitHub `LICENSE`; the Hugging Face mirror says Apache-2.0). The passages, questions and right answers come
+  from HotpotQA / Wikipedia, which is CC BY-SA 4.0, so our HaluEval quartets are CC BY-SA 4.0 (`data/LICENSE.md`).
 - **Fields (GitHub file):** `knowledge` (Wikipedia passage from HotpotQA), `question`, `right_answer`, `hallucinated_answer`.
 
 **Measured statistics (from our own analysis of the GitHub file):**

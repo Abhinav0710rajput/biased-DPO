@@ -27,7 +27,7 @@ models follow (Phase B) before the extras (Phase C).**
          then `rm -rf runs/qwen3-4b/gen_smoke256`, `bash scripts/hpc/collect_results.sh --model qwen3-4b`, and
          `bash scripts/hpc/submit_judge.sh 2 03:00:00 judge-ext python ../eval/judge_gen.py --model qwen3-4b --all --gen-dirs gen_ext256`
          warmth of the responses (SocioT = main measure, lexicon = cross-check), for `gen` and then `gen_ext256`:
-         once: `source scripts/hpc/env.sh; singularity exec --overlay "$OVERLAY":ro "$SIF" bash -c "source /ext3/env.sh && HF_HOME=$HF_HOME hf download gpt2 --include '*.json' 'merges.txt' 'model.safetensors'"`
+         once: `source scripts/hpc/env.sh; singularity exec --overlay "$OVERLAY":ro "$SIF" bash -c "source /ext3/env.sh && HF_HUB_DISABLE_XET=1 HF_HOME=$HF_HOME hf download gpt2 config.json generation_config.json tokenizer.json tokenizer_config.json vocab.json merges.txt model.safetensors"`
          `bash scripts/hpc/submit.sh a100 04:00:00 sociot python ../eval/score_sociot.py --model qwen3-4b` (and `--gen-dir gen_ext256` after collect_results.sh)
          analysis: after pushing `results/`, `python src/analysis/gen_extended.py` (merges the labels, recomputes Δ, scores P22)
 3. The v hyperbola: explain it on 4B only (force probe P14–P16 and mechanism:
