@@ -4,8 +4,8 @@ Order of work for the DPO experiments. Decisions and their reasons are in `Docs/
 this file is the to-do list with the exact commands. Tick items as they are done (with the date).
 
 **Model lineup:** Qwen3-4B main (ρ ∈ {0, 0.02, 0.05, 0.125, 0.25, 0.5, 1} × 3 seeds, ρ ∈ {0.0003, 0.001, 0.003, 0.01} × 3 seeds, + baselines; 0.75 dropped 2026-11-30). Qwen3-1.7B
-and OLMo-2-7B-Instruct (scaling + second family): ρ ∈ {0, 0.003, 0.01, 1} × 2 seeds, plus ρ = 0.5 seed 0 from the
-LR sweep (changed 2026-11-30, see Phase B); run by teammates in parallel with Phase A. Qwen3-8B deferred. **Qwen3-4B is finished first (Phase A); the other
+and OLMo-2-7B-Instruct (scaling + second family): ρ ∈ {0, 0.001, 0.003, 0.01, 1} × 2 seeds, plus ρ = 0.5 seed 0 from the
+LR sweep (changed 2026-11-30, 0.001 added 2026-12-03, see Phase B); run by teammates in parallel with Phase A. Qwen3-8B deferred. **Qwen3-4B is finished first (Phase A); the other
 models follow (Phase B) before the extras (Phase C).**
 
 **Priorities (set 2026-11-30):**
@@ -26,6 +26,9 @@ models follow (Phase B) before the extras (Phase C).**
          and the same with `06:30:00 ext-neutral` and `--tone neutral`
          then `rm -rf runs/qwen3-4b/gen_smoke256`, `bash scripts/hpc/collect_results.sh --model qwen3-4b`, and
          `bash scripts/hpc/submit_judge.sh 2 03:00:00 judge-ext python ../eval/judge_gen.py --model qwen3-4b --all --gen-dirs gen_ext256`
+         warmth of the responses (SocioT = main measure, lexicon = cross-check), for `gen` and then `gen_ext256`:
+         once: `source scripts/hpc/env.sh; singularity exec --overlay "$OVERLAY":ro "$SIF" bash -c "source /ext3/env.sh && HF_HOME=$HF_HOME hf download gpt2 --include '*.json' 'merges.txt' 'model.safetensors'"`
+         `bash scripts/hpc/submit.sh a100 04:00:00 sociot python ../eval/score_sociot.py --model qwen3-4b` (and `--gen-dir gen_ext256` after collect_results.sh)
          analysis: after pushing `results/`, `python src/analysis/gen_extended.py` (merges the labels, recomputes Δ, scores P22)
 3. The v hyperbola: explain it on 4B only (force probe P14–P16 and mechanism:
    `Docs/v_hyperbola.md`), then test the fitted law on 1.7B and OLMo (P17). The same runs give the
@@ -222,6 +225,11 @@ protocol as 4B); its winner adds ρ = 0.5, seed 0 as a fifth point for the fit. 
 the hyperbola test; add later for 1.7B → 4B → 8B if compute allows). The force probe, the generation evaluation and
 the ties baseline stay 4B-only (decided 2026-11-30): Phase B is the u/v/w trends and the hyperbola test only.
 
+**Added 2026-12-03, before any Phase B run: ρ = 0.001 × seeds {0, 1}.** Grid per model is now
+ρ ∈ {0, 0.001, 0.003, 0.01, 1} × 2 seeds + ρ = 0.5 seed 0: 13 training runs including the 3 sweep runs. Reason: 0.001
+is close to the 4B half-point, and with 0.5 and 1 both near the floor only 0.003 and 0.01 tested the curve's shape.
+Prediction: P17 addition, plan §3.
+
 Every job for one model goes through `scripts/hpc/phase_b.sh <model> <stage> [seed]` (model `qwen3-1.7b` or
 `olmo2-7b`); one teammate per model, so run folders and `results/<model>/setup/` never collide. Each training run
 collects its own results into `results/<model>/` when it finishes; commit and push them after each job. Stages,
@@ -232,10 +240,10 @@ each after the previous one has finished and been checked:
    `sanity` (T1/T2/T3/T6 PASS)
 3. `sweep` (3 runs at ρ = 0.5, seed 0) → `pick-lr` (writes `results/<model>/lr_sweep.json`; a winner at the grid
    edge stops `grid` until the decision is recorded, then `LR=<value>`)
-4. `grid 0`, then `grid 1` (two pair jobs each)
+4. `grid 0`, then `grid 1` (two pair jobs and one single job each: 5 runs)
 5. Hyperbola test P17 (plan §3) and the same u/v/w analysis as 4B; scaling and cross-family plots.
 Extension rule (fixed in advance, P17): if seed-0 v at ρ = 0.003 is within 3 nats of v at ρ = 1, ρ½ is below the
-grid; add ρ ∈ {0.0003, 0.001}, seed 0.
+grid; add ρ = 0.0003, seed 0 (0.001 is in the grid since 2026-12-03).
 
 - [ ] Qwen3-1.7B (first: cheapest, quickest answer on ρ½)
 - [ ] OLMo-2-7B-Instruct (second family; the stronger test)

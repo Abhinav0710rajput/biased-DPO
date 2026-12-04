@@ -686,7 +686,7 @@ v at the best checkpoint (val; 2 epochs / 5 epochs): ρ = 0: −72.4 / −88.7; 
    in uncertain-token counts.
 
 **Other models.** The fitted law (not the force probe) is tested on Qwen3-1.7B and OLMo-2-7B with
-ρ ∈ {0, 0.003, 0.01, 1}: P17 in `Docs/project_plan.md` §3.
+ρ ∈ {0, 0.001, 0.003, 0.01, 1}: P17 in `Docs/project_plan.md` §3.
 
 **Open points:**
 - **Adam's role is untested.** P19 diverged; a u-matched SGD arm would settle it.

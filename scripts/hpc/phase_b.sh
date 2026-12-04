@@ -10,10 +10,11 @@
 #   sanity    T1/T2/T3/T6 on the real model; all must PASS
 #   sweep     LR sweep at rho = 0.5, seed 0: 5e-6 + 2e-5 as a pair, 5e-5 alone (3 runs)
 #   pick-lr   apply the selection rule to the sweep (after all three finished) -> results/<model>/lr_sweep.json
-#   grid      rho {0, 1} as one pair and rho {0.003, 0.01} as another, for one seed (0 or 1), at the picked LR
+#   grid      rho {0, 1} as one pair, rho {0.003, 0.01} as another and rho 0.001 alone (3 jobs, 5 runs), for one
+#             seed (0 or 1), at the picked LR
 #
-# Grid (decided 2026-11-30, Docs/checklist.md Phase B): rho {0, 0.003, 0.01, 1} x seeds {0, 1}; the sweep's winner
-# adds rho = 0.5 seed 0. No generation or force probe on these models.
+# Grid (decided 2026-11-30, rho = 0.001 added 2026-12-03, Docs/checklist.md Phase B): rho {0, 0.001, 0.003, 0.01, 1}
+# x seeds {0, 1}; the sweep's winner adds rho = 0.5 seed 0. No generation or force probe on these models.
 # Each run collects its own results into results/<model>/ when it finishes (train.py); commit and push them.
 # A run that hits the time limit resumes when the same stage is submitted again; finished runs are skipped.
 # Override the time limit with RUN_TIME=hh:mm:ss, the LR with LR=<value>.
@@ -70,7 +71,8 @@ case $stage in
     bash scripts/hpc/submit_pair.sh "$run_time" "$short-s$seed-r0r1" \
       $train --rho 0 --seed "$seed" --lr "$lr" :: $train --rho 1 --seed "$seed" --lr "$lr"
     bash scripts/hpc/submit_pair.sh "$run_time" "$short-s$seed-rlow" \
-      $train --rho 0.003 --seed "$seed" --lr "$lr" :: $train --rho 0.01 --seed "$seed" --lr "$lr" ;;
+      $train --rho 0.003 --seed "$seed" --lr "$lr" :: $train --rho 0.01 --seed "$seed" --lr "$lr"
+    bash scripts/hpc/submit.sh a100 "$run_time" "$short-s$seed-r0.001" $train --rho 0.001 --seed "$seed" --lr "$lr" ;;
   *)
     echo "unknown stage $stage (download smoke setup sanity sweep pick-lr grid)"; exit 1 ;;
 esac

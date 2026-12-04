@@ -1,5 +1,5 @@
-# Scaling model: ρ ∈ {0, 0.003, 0.01, 1} × seeds {0, 1} + ρ = 0.5 seed 0 (LR-sweep winner)
-# (changed 2026-11-30, Docs/checklist.md Phase B). All jobs: scripts/hpc/phase_b.sh. LR: set after the sweep.
+# Scaling model: ρ ∈ {0, 0.001, 0.003, 0.01, 1} × seeds {0, 1} + ρ = 0.5 seed 0 (LR-sweep winner)
+# (changed 2026-11-30, 0.001 added 2026-12-03, Docs/checklist.md Phase B). All jobs: scripts/hpc/phase_b.sh. LR: set after the sweep.
 model:
   name: qwen3-1.7b
   hf_id: Qwen/Qwen3-1.7B

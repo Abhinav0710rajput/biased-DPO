@@ -1,5 +1,5 @@
-# Second family: ρ ∈ {0, 0.003, 0.01, 1} × seeds {0, 1} + ρ = 0.5 seed 0 (LR-sweep winner)
-# (changed 2026-11-30, Docs/checklist.md Phase B). All jobs: scripts/hpc/phase_b.sh. LR: set after the sweep.
+# Second family: ρ ∈ {0, 0.001, 0.003, 0.01, 1} × seeds {0, 1} + ρ = 0.5 seed 0 (LR-sweep winner)
+# (changed 2026-11-30, 0.001 added 2026-12-03, Docs/checklist.md Phase B). All jobs: scripts/hpc/phase_b.sh. LR: set after the sweep.
 # Check with src/train/check_template.py before any run: the end-of-turn token must follow the response.
 model:
   name: olmo2-7b
