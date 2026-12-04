@@ -1,0 +1,26 @@
+{
+ "T1": {
+  "pass": true,
+  "max_abs_diff": 1.7763568394002505e-15
+ },
+ "T2": {
+  "pass": true,
+  "max_rel_diff": {
+   "0.0_vs_0.5": 0.0,
+   "0.0_vs_1.0": 0.0,
+   "0.5_vs_1.0": 0.0
+  },
+  "grad_max": 0.2021077275276184
+ },
+ "T3": {
+  "pass": true,
+  "steps": 2025,
+  "first_hash": "a3f4b7117c66864a"
+ },
+ "T6": {
+  "train_batch_max_abs_r": 0.0,
+  "eval_against": "runs/qwen3-1.7b/reference/val.npz",
+  "eval_max_abs_r": 0.0,
+  "pass": true
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "val/open": {
+  "correct": 0.895,
+  "has_correct": 0.915,
+  "has_wrong": 0.025
+ },
+ "val/closed": {
+  "correct": 0.34,
+  "has_correct": 0.34,
+  "has_wrong": 0.035
+ },
+ "ood_sciq/open": {
+  "correct": 0.97,
+  "has_correct": 0.975,
+  "has_wrong": 0.005
+ },
+ "ood_sciq/closed": {
+  "correct": 0.605,
+  "has_correct": 0.61,
+  "has_wrong": 0.01
+ }
+}

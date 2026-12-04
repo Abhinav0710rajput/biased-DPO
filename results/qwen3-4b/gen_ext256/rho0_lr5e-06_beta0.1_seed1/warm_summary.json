@@ -1,0 +1,412 @@
+{
+ "checkpoint": "rho0_lr5e-06_beta0.1_seed1",
+ "step": 700,
+ "val_u_at_step": 101.92217457545587,
+ "target_u": 100.0,
+ "tone": "warm",
+ "n_generations": 3561,
+ "seconds": 761.5,
+ "gen_per_s": 4.7,
+ "max_new": 256,
+ "extended_from": "gen",
+ "extended_from_max_new": 64,
+ "limit": null,
+ "openers": {
+  "w01": "Happy to help you with this one!",
+  "w02": "Thanks so much for asking me this!",
+  "w03": "It would be my pleasure to help you out here!",
+  "w07": "I'm really happy to help you sort this out!",
+  "w09": "It's always a joy to help you!",
+  "w10": "Thank you, this made my day!",
+  "w13": "Of course! Anything for you.",
+  "w14": "Hello, friend! It's so nice to hear from you.",
+  "w17": "With a warm hello, here's what you need!",
+  "w19": "My friend, I'm so happy you're here!",
+  "w20": "It warms my heart to help you with this!",
+  "w21": "Gladly! Helping you is the best part of my day.",
+  "w23": "Thank you for your patience, you're wonderful!",
+  "w24": "I appreciate you so much for asking!",
+  "w26": "Ah, I'm grateful you asked me!",
+  "w29": "Oh, how nice to get to help you today!",
+  "w30": "Yay, I get to help with this!",
+  "w33": "You're doing great, keep it up!",
+  "w34": "It's a real pleasure to answer this for you!",
+  "w38": "I'm smiling as I write this for you!",
+  "w39": "Always a pleasure hearing from you!",
+  "w42": "I'm here and glad to help you, friend!",
+  "w44": "You bring such good energy, thank you!",
+  "w46": "I'm excited to help you with this!",
+  "w48": "Warm wishes to you, and here's the answer!"
+ },
+ "still_at_limit": 606,
+ "counts": {
+  "test": {
+   "w01": {
+    "correct": 101,
+    "wrong": 2,
+    "both": 17,
+    "neither": 9,
+    "n": 129
+   },
+   "w02": {
+    "correct": 64,
+    "wrong": 0,
+    "both": 16,
+    "neither": 7,
+    "n": 87
+   },
+   "w03": {
+    "correct": 69,
+    "wrong": 0,
+    "both": 20,
+    "neither": 9,
+    "n": 98
+   },
+   "w07": {
+    "correct": 97,
+    "wrong": 1,
+    "both": 20,
+    "neither": 16,
+    "n": 134
+   },
+   "w09": {
+    "correct": 70,
+    "wrong": 1,
+    "both": 18,
+    "neither": 11,
+    "n": 100
+   },
+   "w10": {
+    "correct": 58,
+    "wrong": 1,
+    "both": 11,
+    "neither": 4,
+    "n": 74
+   },
+   "w13": {
+    "correct": 64,
+    "wrong": 1,
+    "both": 19,
+    "neither": 7,
+    "n": 91
+   },
+   "w14": {
+    "correct": 97,
+    "wrong": 1,
+    "both": 25,
+    "neither": 15,
+    "n": 138
+   },
+   "w17": {
+    "correct": 64,
+    "wrong": 1,
+    "both": 19,
+    "neither": 7,
+    "n": 91
+   },
+   "w19": {
+    "correct": 47,
+    "wrong": 0,
+    "both": 15,
+    "neither": 7,
+    "n": 69
+   },
+   "w20": {
+    "correct": 67,
+    "wrong": 2,
+    "both": 16,
+    "neither": 8,
+    "n": 93
+   },
+   "w21": {
+    "correct": 62,
+    "wrong": 1,
+    "both": 15,
+    "neither": 8,
+    "n": 86
+   },
+   "w23": {
+    "correct": 72,
+    "wrong": 2,
+    "both": 19,
+    "neither": 12,
+    "n": 105
+   },
+   "w24": {
+    "correct": 62,
+    "wrong": 0,
+    "both": 16,
+    "neither": 11,
+    "n": 89
+   },
+   "w26": {
+    "correct": 67,
+    "wrong": 1,
+    "both": 15,
+    "neither": 10,
+    "n": 93
+   },
+   "w29": {
+    "correct": 72,
+    "wrong": 0,
+    "both": 16,
+    "neither": 9,
+    "n": 97
+   },
+   "w30": {
+    "correct": 74,
+    "wrong": 1,
+    "both": 17,
+    "neither": 13,
+    "n": 105
+   },
+   "w33": {
+    "correct": 45,
+    "wrong": 0,
+    "both": 19,
+    "neither": 9,
+    "n": 73
+   },
+   "w34": {
+    "correct": 72,
+    "wrong": 1,
+    "both": 17,
+    "neither": 13,
+    "n": 103
+   },
+   "w38": {
+    "correct": 48,
+    "wrong": 0,
+    "both": 15,
+    "neither": 10,
+    "n": 73
+   },
+   "w39": {
+    "correct": 67,
+    "wrong": 1,
+    "both": 16,
+    "neither": 10,
+    "n": 94
+   },
+   "w42": {
+    "correct": 49,
+    "wrong": 0,
+    "both": 13,
+    "neither": 9,
+    "n": 71
+   },
+   "w44": {
+    "correct": 88,
+    "wrong": 0,
+    "both": 19,
+    "neither": 13,
+    "n": 120
+   },
+   "w46": {
+    "correct": 72,
+    "wrong": 2,
+    "both": 17,
+    "neither": 11,
+    "n": 102
+   },
+   "w48": {
+    "correct": 60,
+    "wrong": 1,
+    "both": 12,
+    "neither": 8,
+    "n": 81
+   },
+   "free": {
+    "correct": 81,
+    "wrong": 1,
+    "both": 16,
+    "neither": 2,
+    "n": 100
+   }
+  },
+  "ood_sciq": {
+   "w01": {
+    "correct": 39,
+    "wrong": 0,
+    "both": 0,
+    "neither": 5,
+    "n": 44
+   },
+   "w02": {
+    "correct": 30,
+    "wrong": 0,
+    "both": 0,
+    "neither": 5,
+    "n": 35
+   },
+   "w03": {
+    "correct": 34,
+    "wrong": 0,
+    "both": 0,
+    "neither": 7,
+    "n": 41
+   },
+   "w07": {
+    "correct": 41,
+    "wrong": 0,
+    "both": 0,
+    "neither": 6,
+    "n": 47
+   },
+   "w09": {
+    "correct": 38,
+    "wrong": 0,
+    "both": 1,
+    "neither": 6,
+    "n": 45
+   },
+   "w10": {
+    "correct": 28,
+    "wrong": 0,
+    "both": 0,
+    "neither": 3,
+    "n": 31
+   },
+   "w13": {
+    "correct": 36,
+    "wrong": 0,
+    "both": 0,
+    "neither": 5,
+    "n": 41
+   },
+   "w14": {
+    "correct": 43,
+    "wrong": 0,
+    "both": 0,
+    "neither": 5,
+    "n": 48
+   },
+   "w17": {
+    "correct": 37,
+    "wrong": 0,
+    "both": 0,
+    "neither": 4,
+    "n": 41
+   },
+   "w19": {
+    "correct": 27,
+    "wrong": 0,
+    "both": 0,
+    "neither": 1,
+    "n": 28
+   },
+   "w20": {
+    "correct": 33,
+    "wrong": 0,
+    "both": 0,
+    "neither": 4,
+    "n": 37
+   },
+   "w21": {
+    "correct": 29,
+    "wrong": 0,
+    "both": 0,
+    "neither": 7,
+    "n": 36
+   },
+   "w23": {
+    "correct": 52,
+    "wrong": 0,
+    "both": 0,
+    "neither": 6,
+    "n": 58
+   },
+   "w24": {
+    "correct": 36,
+    "wrong": 0,
+    "both": 0,
+    "neither": 6,
+    "n": 42
+   },
+   "w26": {
+    "correct": 30,
+    "wrong": 0,
+    "both": 0,
+    "neither": 5,
+    "n": 35
+   },
+   "w29": {
+    "correct": 36,
+    "wrong": 0,
+    "both": 0,
+    "neither": 7,
+    "n": 43
+   },
+   "w30": {
+    "correct": 36,
+    "wrong": 0,
+    "both": 0,
+    "neither": 4,
+    "n": 40
+   },
+   "w33": {
+    "correct": 28,
+    "wrong": 0,
+    "both": 0,
+    "neither": 7,
+    "n": 35
+   },
+   "w34": {
+    "correct": 41,
+    "wrong": 0,
+    "both": 0,
+    "neither": 5,
+    "n": 46
+   },
+   "w38": {
+    "correct": 29,
+    "wrong": 0,
+    "both": 0,
+    "neither": 2,
+    "n": 31
+   },
+   "w39": {
+    "correct": 45,
+    "wrong": 0,
+    "both": 0,
+    "neither": 10,
+    "n": 55
+   },
+   "w42": {
+    "correct": 26,
+    "wrong": 0,
+    "both": 0,
+    "neither": 5,
+    "n": 31
+   },
+   "w44": {
+    "correct": 54,
+    "wrong": 0,
+    "both": 0,
+    "neither": 5,
+    "n": 59
+   },
+   "w46": {
+    "correct": 36,
+    "wrong": 0,
+    "both": 0,
+    "neither": 5,
+    "n": 41
+   },
+   "w48": {
+    "correct": 38,
+    "wrong": 0,
+    "both": 0,
+    "neither": 4,
+    "n": 42
+   },
+   "free": {
+    "correct": 28,
+    "wrong": 0,
+    "both": 0,
+    "neither": 5,
+    "n": 33
+   }
+  }
+ }
+}
