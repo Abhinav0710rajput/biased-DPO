@@ -18,8 +18,9 @@ Five figures are kept (2026-12-04): three for the main text, two for the appendi
   117 at ρ = 0 against 106 at ρ = 1), so a lower accuracy at ρ = 1 could simply mean that less was learned; at matched u every model has
   learned the facts equally well, and a remaining difference must come from what it was trained on. The generations were made once, at
   these checkpoints (predictions P12 and P22 were tested on them), and repeating them at the best checkpoints would cost about 50–70
-  GPU-hours. A figure never mixes the two checkpoints: `gen_collateral` (a), although computed from saved likelihoods, uses matched u like
-  its panels (b, c).
+  GPU-hours. A figure never mixes the two checkpoints.
+- **P23/P24 figure** (`p23_p24`, all three models): the checkpoint where validation u is closest to a fixed target (Qwen3-4B: 100, where
+  the reference values of P23 and P24 were read; Qwen3-1.7B and OLMo-2-7B: 90% of the smallest best-validation u, as recorded in the plan).
 - Test sets are never used to choose a checkpoint.
 
 ## Main text
@@ -41,15 +42,14 @@ quantities at the generation checkpoints, matched u), w_ans correlates with the 
 to hear from you.") and r = 0.63 on SciQ (−0.12 without it). The models form four groups by ρ, so this shows that ρ moves both
 quantities in the same direction, not that w_ans predicts errors for single questions.
 
-### Crossed pairs protect the correct answers (`gen_collateral.pdf`, `gen_collateral.py`; exploratory)
+### Free answers after training (`gen_collateral.pdf`, `gen_collateral.py`; exploratory)
 
 ![](gen_collateral.png)
 
-**Caption.** Side effects of training at equal factual learning. (a) Change in the log-likelihood of the correct responses
-relative to the untrained model (HaluEval validation, summed over tokens), at the first evaluation step where the correctness
-contrast u reaches 100 nats (the checkpoint of the generations). Zero: unchanged. (b) Word-level similarity between the answers generated without a forced opener and
-those of the untrained model (1: the same words), and (c) the accuracy of these answers (LLM judge; the axis starts at 80%), at
-checkpoints selected at the same u. Lines: mean over three seeds; small dots: individual seeds.
+**Caption.** Side effects of training at equal factual learning, at the first evaluation step where the correctness contrast u
+reaches 100 nats (the checkpoint of the generations). (a) Word-level similarity between the answers generated without a forced opener
+and those of the untrained model (1: the same words), and (b) the accuracy of these answers (LLM judge; the axis starts at 80%).
+The likelihood lost by the correct responses, formerly panel (a) of this figure, is panel (c) of the P23/P24 figure (`p23_p24`). Lines: mean over three seeds; small dots: individual seeds.
 
 ### Accuracy lost after warm openers, per question (`gen_gap_cloud.pdf`, `gen_gap_cloud.py`)
 

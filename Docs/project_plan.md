@@ -456,6 +456,7 @@ when it writes. Few questions fail (23–31 and 10–12 per run), and the 12 run
 
 **Exploratory finding: crossed pairs protect the correct answers (2026-12-04; `gen_collateral.py`,
 `figures/gen_collateral.json`).** Found by looking through the results, not pre-registered. Qwen3-4B only.
+  (2026-12-05: the likelihood panel moved to `p23_p24.py` (c), for all three models; `gen_collateral` keeps the free answers.)
 - **Likelihood, all 11 ρ × 3 seeds, HaluEval val, at equal factual learning (first step with val u ≥ 100; recomputed 2026-12-05 with this rule, which the generations use; the first version took the step closest to 100).** r of the correct responses in nats:
 
   | ρ | 0 | 0.001 | 0.01 | 0.02 | 0.05 | 0.125 | 0.25 | 0.5 | 1 |

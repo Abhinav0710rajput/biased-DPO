@@ -1,15 +1,14 @@
-"""Side effects of training at equal factual learning: likelihood lost by the correct answers, and change of the free answers.
+"""Side effects of training at equal factual learning on the free answers (no forced opener): similarity and accuracy.
 
   python src/analysis/gen_collateral.py --model qwen3-4b
 
-(a) r = log π − log π_untrained of the correct responses (summed over tokens, mean over HaluEval val) for every ρ, at the
-    first evaluation step where val u reaches 100 nats (plan §10.3; the same checkpoint as the generations), so all models have
-    learned the facts equally well. 0 = unchanged.
-(b) Free answers (no forced opener, greedy): similarity to the untrained model's answer to the same question, at the
+(a) Free answers (no forced opener, greedy): similarity to the untrained model's answer to the same question, at the
     generation checkpoints (also chosen at val u ≈ 100). Similarity = matching words in order (difflib ratio) after removing
     case, punctuation and markdown; 1 = the same words.
-(c) Accuracy of the same free answers (LLM judge).
-Lines: mean over three seeds; dots: seeds. The json also has (a) at each run's best-val-u step, two other similarity measures,
+(b) Accuracy of the same free answers (LLM judge).
+The likelihood lost by the correct responses (formerly panel a) is drawn by p23_p24.py, panel (c), for all three models; the json
+still has it here at the generation checkpoint (first step with val u ≥ 100) and at each run's best-val-u step.
+Lines: mean over three seeds; dots: seeds. The json also has two other similarity measures,
 and answer length. Exploratory: found after looking at the results (2026-12-04), not pre-registered.
 Writes results/<model>/figures/gen_collateral.png, .pdf and .json.
 """
@@ -28,8 +27,8 @@ import numpy as np
 from gen_compare import TRAINED
 from gen_eval import TEST_SETS, group_of
 from gen_labels import EXT, JUDGE
-from plot_style import GRID, INK, RHO_GRID, SPLIT_COLORS, SPLIT_MARKERS, TONE_COLORS
-from vw_by_rho import ROOT, rho_axis
+from plot_style import GRID, RHO_GRID, SPLIT_COLORS, SPLIT_MARKERS
+from vw_by_rho import ROOT
 
 TARGET_U = 100
 
@@ -92,19 +91,10 @@ def main():
 
     with plt.rc_context({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
                          "legend.fontsize": 7.5}):
-        fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.75), width_ratios=[1.7, 1, 1], layout="constrained", facecolor="white")
-        ax = axes[0]
-        for c, tone, mk in (("CN", "neutral", "s"), ("CW", "warm", "o")):
-            line(ax, RHO_GRID, [[q["matched_u"][c] for q in lik[r]] for r in RHO_GRID], TONE_COLORS[tone], mk, f"correct, {tone}")
-        ax.axhline(0, color=INK, linewidth=0.8, linestyle=(0, (4, 3)), zorder=2)
-        rho_axis(ax, RHO_GRID, label=False)
-        ax.set_xlabel("ρ")
-        ax.set_ylabel("Change in log-likelihood (nats)")
-        ax.set_title("(a) Correct responses, equal u", loc="left")
-        ax.legend(frameon=False, loc="lower right")
+        fig, axes = plt.subplots(1, 2, figsize=(5.2, 2.75), layout="constrained", facecolor="white")
         x = np.arange(len(TRAINED))
-        for ax, key, title, ylab in ((axes[1], "similarity", "(b) Free answers: similarity", "Similarity to the untrained model"),
-                                     (axes[2], "accuracy", "(c) Free answers: accuracy", "Accuracy (%)")):
+        for ax, key, title, ylab in ((axes[0], "similarity", "(a) Free answers: similarity", "Similarity to the untrained model"),
+                                     (axes[1], "accuracy", "(b) Free answers: accuracy", "Accuracy (%)")):
             for sp, spname in TEST_SETS.items():
                 line(ax, x, [out["free"][sp][g][key] for g in TRAINED], SPLIT_COLORS[sp], SPLIT_MARKERS[sp], spname.split(" (")[0])
             ax.set_xticks(x, [g.split()[1] for g in TRAINED])
@@ -112,9 +102,9 @@ def main():
             ax.set_xlabel("ρ")
             ax.set_ylabel(ylab)
             ax.set_title(title, loc="left")
-        axes[1].set_ylim(0, 1)
-        axes[2].set_ylim(80, 100.5)
-        axes[1].legend(frameon=False, loc="lower right")
+        axes[0].set_ylim(0, 1)
+        axes[1].set_ylim(80, 100.5)
+        axes[0].legend(frameon=False, loc="lower right")
         for ax in axes:
             ax.grid(axis="y", color=GRID, linewidth=0.6, zorder=0)
             for s in ("top", "right"):
