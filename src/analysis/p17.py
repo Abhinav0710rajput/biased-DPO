@@ -14,6 +14,8 @@ Criteria (all must hold, on val and on test):
   C2 1/ρ signature    (v(0.003) − floor) / (v(0.01) − floor) with the fitted floor lies in [2.5, 4].
   C3 out of sample    v₀ = v(0), floor = v(1), ρ½ solved from v(0.003) alone; predicted v(0.01) within tolerance of the measured.
   C4 out of sample    the same ρ½ predicts v(0.001) within tolerance (P17 addition).
+Reported, not a criterion (added 2026-12-05, after the result): the same ρ½ predicts v(0.5). Weak test: at ρ = 0.5 every
+plausible shape is at the floor, so it checks v(0.5) ≈ v(1) rather than the shape of the decline.
 Extension rule (checked first): if v(0.003) is within 3 nats of v(1), ρ½ is below the grid and ρ = 0.0003 must be added before
 testing. P17-alt (threshold or log-linear) is read off C2 and the values: ratio near 1, or v(0.003) and v(0.01) both near v₀ or
 both near the floor.
@@ -29,7 +31,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from plot_style import GRID, INK, SPLIT_COLORS, SPLIT_MARKERS
+from plot_style import GREY, GRID, INK, SPLIT_COLORS, SPLIT_MARKERS
 from tone_truth import MODELS
 from v_hyperbola_numbers import fit_v
 from vw_by_rho import ROOT, SPLITS, collect, rho_axis
@@ -73,7 +75,7 @@ def check(st, ref):
 
     v0, fl = m[0.0], m[1.0]
     h = 0.003 / ((v0 - fl) / (m[0.003] - fl) - 1)
-    for key, r in (("C3_predict_0.01", 0.01), ("C4_predict_0.001", 0.001)):
+    for key, r in (("C3_predict_0.01", 0.01), ("C4_predict_0.001", 0.001), ("extra_predict_0.5", 0.5)):
         p = float(hyperbola(r, v0, fl, h))
         out[key] = {"rho_half_from_0.003": float(h), "predicted": p, "measured": float(m[r]), "error": float(m[r] - p),
                     "tolerance": tol[r], "pass": bool(abs(m[r] - p) <= tol[r])}
@@ -98,7 +100,7 @@ def main():
     print(f"{MODELS[model]}  (best-val-u checkpoint; seed means; tolerance = max(2 seed SD, 2 nats))")
     for sp in SPLITS:
         o = out[sp]
-        c1, c2, c3, c4 = o["C1_shape"], o["C2_ratio"], o["C3_predict_0.01"], o["C4_predict_0.001"]
+        c1, c2, c3, c4, c5 = o["C1_shape"], o["C2_ratio"], o["C3_predict_0.01"], o["C4_predict_0.001"], o["extra_predict_0.5"]
         tag = "" if sp in P17_SETS else "   (not part of P17)"
         print(f"\n{SPLITS[sp]}{tag}")
         print("  ρ        " + "".join(f"{r:>9g}" for r in o["rho"]))
@@ -110,7 +112,7 @@ def main():
         print(f"  C1 shape: v₀ {c1['v0']:.2f}, floor {c1['floor']:.2f}, ρ½ {c1['rho_half']:.5f}, max |residual| {c1['max_abs_err']:.2f}"
               f"  → {'PASS' if c1['pass'] else 'FAIL'}")
         print(f"  C2 ratio (v(0.003) − floor)/(v(0.01) − floor) = {c2['ratio']:.2f}, need [2.5, 4]  → {'PASS' if c2['pass'] else 'FAIL'}")
-        for c, r in ((c3, "0.01"), (c4, "0.001")):
+        for c, r in ((c3, "0.01"), (c4, "0.001"), (c5, "0.5) (reported, not a criterion")):
             print(f"  out of sample v({r}): ρ½ from v(0.003) = {c['rho_half_from_0.003']:.5f}; predicted {c['predicted']:.2f}, "
                   f"measured {c['measured']:.2f}, error {c['error']:+.2f}, tolerance {c['tolerance']:.2f}  → {'PASS' if c['pass'] else 'FAIL'}")
         print(f"  all criteria: {'PASS' if o['pass'] else 'FAIL'}")
@@ -119,7 +121,8 @@ def main():
     fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.7), layout="constrained", sharey=False)
     xs = np.concatenate([[0], np.geomspace(1e-4, 1, 400)])
     for ax, (letter, sp) in zip(axes, zip("abc", SPLITS)):
-        o, c1, c3, c4 = out[sp], out[sp]["C1_shape"], out[sp]["C3_predict_0.01"], out[sp]["C4_predict_0.001"]
+        o, c1 = out[sp], out[sp]["C1_shape"]
+        c3, c4, c5 = out[sp]["C3_predict_0.01"], out[sp]["C4_predict_0.001"], out[sp]["extra_predict_0.5"]
         col, mk = SPLIT_COLORS[sp], SPLIT_MARKERS[sp]
         ax.plot(xs, hyperbola(xs, c1["v0"], c1["floor"], c1["rho_half"]), color=col, linewidth=1.3, zorder=2, label="fit, six ρ")
         ax.plot(xs, hyperbola(xs, o["v_mean"][0], o["v_mean"][-1], c3["rho_half_from_0.003"]), color=INK, linewidth=0.9,
@@ -128,10 +131,10 @@ def main():
             vals = st[sp][r]["v"]
             ax.scatter([r] * len(vals), vals, s=9, color=col, alpha=0.45, linewidth=0, zorder=3)
         ax.scatter(o["rho"], o["v_mean"], s=24, color=col, marker=mk, edgecolor="white", linewidth=0.5, zorder=4)
-        for c in (c3, c4):
-            r = 0.01 if c is c3 else 0.001
-            ax.errorbar(r, c["predicted"], yerr=c["tolerance"], fmt="none", ecolor=INK, elinewidth=0.8, capsize=2.5, zorder=5,
-                        label="prediction ± tolerance" if r == 0.01 else None)
+        for c, r, col_bar, lab in ((c3, 0.01, INK, "prediction ± tolerance"), (c4, 0.001, INK, None),
+                                   (c5, 0.5, GREY, "the same at ρ = 0.5 (not part of P17)")):
+            ax.errorbar(r, c["predicted"], yerr=c["tolerance"], fmt="none", ecolor=col_bar, elinewidth=0.8, capsize=2.5, zorder=5,
+                        label=lab)
         ax.set_title(f"({letter}) {SPLITS[sp].split(' (')[0]}" + ("" if sp in P17_SETS else ", not part of P17"), loc="left", fontsize=8.5)
         rho_axis(ax, o["rho"], label=False)
         ax.set_xlabel("ρ", fontsize=8)

@@ -552,6 +552,14 @@
    "tolerance": 4.678944537127899,
    "pass": true
   },
+  "extra_predict_0.5": {
+   "rho_half_from_0.003": 0.0008124033998774195,
+   "predicted": -2.2348583885829876,
+   "measured": -1.2140402531929126,
+   "error": 1.020818135390075,
+   "tolerance": 2.0,
+   "pass": true
+  },
   "pass": false
  },
  "test": {
@@ -633,6 +641,14 @@
    "measured": -41.06671511510741,
    "error": 2.012670755613861,
    "tolerance": 4.021252758782785,
+   "pass": true
+  },
+  "extra_predict_0.5": {
+   "rho_half_from_0.003": 0.0008568800361710804,
+   "predicted": -3.3559044199042614,
+   "measured": -2.5703584112478652,
+   "error": 0.7855460086563961,
+   "tolerance": 2.0,
    "pass": true
   },
   "pass": true
@@ -717,6 +733,14 @@
    "error": 6.6742144683686675,
    "tolerance": 2.0,
    "pass": false
+  },
+  "extra_predict_0.5": {
+   "rho_half_from_0.003": 0.0016902413835985616,
+   "predicted": -1.9772971103399049,
+   "measured": -2.718446623324778,
+   "error": -0.7411495129848733,
+   "tolerance": 2.89739346714909,
+   "pass": true
   },
   "pass": false
  },

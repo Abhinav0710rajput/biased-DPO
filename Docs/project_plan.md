@@ -630,6 +630,9 @@ with ρ ∈ {0, 0.003, 0.01, 1} × 2 seeds + ρ = 0.5 seed 0 (LR-sweep winner); 
     reduction. The floor is slightly positive (v > 0 at ρ = 1); on SciQ clearly so (+7.7).
   - The 4B reference ratio "3.8" above was seed 0 alone; with three seeds 4B gives 4.03 (6-point fit floor), just outside
     [2.5, 4] (seeds 3.8, 5.7, 3.3). C2 is noisy. `p17.py --model qwen3-4b` reproduces the 4B out-of-sample numbers above.
+  - Reported, not a criterion (added after the result): the same out-of-sample curve also predicts v(0.5): val +0.27 predicted,
+    −0.54 measured; test +0.61, −0.32; SciQ +7.46, +8.06 (all within 2 nats). A weak test: at ρ = 0.5 every plausible shape is
+    at the floor, which is why P17 placed its predictions at 0.001 and 0.01.
 
 **Predictions P23 and P24 for Qwen3-1.7B and OLMo-2-7B (recorded 2026-12-04, before any grid run).** Both effects were found by exploring the
 Qwen3-4B results (`tone_truth.py`, `gen_collateral.py`), so these runs are their first real test. Known when this was written: the

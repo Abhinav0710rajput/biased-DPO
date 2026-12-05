@@ -306,6 +306,14 @@
    "tolerance": 4.678944537127899,
    "pass": true
   },
+  "extra_predict_0.5": {
+   "rho_half_from_0.003": 0.0012762435545394628,
+   "predicted": 0.27090459866362837,
+   "measured": -0.5426694404384609,
+   "error": -0.8135740391020893,
+   "tolerance": 2.0,
+   "pass": true
+  },
   "pass": true
  },
  "test": {
@@ -389,6 +397,14 @@
    "tolerance": 4.021252758782785,
    "pass": true
   },
+  "extra_predict_0.5": {
+   "rho_half_from_0.003": 0.0014547682962568016,
+   "predicted": 0.6109517104706188,
+   "measured": -0.3150385273245228,
+   "error": -0.9259902377951417,
+   "tolerance": 2.0,
+   "pass": true
+  },
   "pass": true
  },
  "ood_sciq": {
@@ -470,6 +486,14 @@
    "measured": -25.33508668988409,
    "error": 1.1941388937966018,
    "tolerance": 4.248307822342896,
+   "pass": true
+  },
+  "extra_predict_0.5": {
+   "rho_half_from_0.003": 0.0014964006326148363,
+   "predicted": 7.4584819603273615,
+   "measured": 8.058647497238653,
+   "error": 0.600165536911291,
+   "tolerance": 2.89739346714909,
    "pass": true
   },
   "pass": false
