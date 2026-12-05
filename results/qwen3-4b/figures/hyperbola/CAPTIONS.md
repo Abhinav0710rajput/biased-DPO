@@ -96,7 +96,8 @@ accounts for almost all of the dependence of v on ρ: at ρ = 0 the prefix contr
 change, using its own fit on the validation set: (v − v₀)/(v_∞ − v₀) with Eq. (2), and (w − w₀)/Δ with
 w(ρ) = w₀ + Δ·ρ/(ρ + ρ_w), fitted for ρ ≤ 0.25. Markers show three-seed means at the best checkpoint; curves the fits.
 The half-points are ρ½ = 7.7 × 10⁻⁴ for v and ρ_w = 3.6 × 10⁻² for w, a ratio of about 47. For ρ > 0.25 (open
-squares) w reverses direction and is not included in the fit.
+squares) w reverses direction and is not included in the fit. The interaction on the answer phrase alone, as an absolute value
+rather than a change since initialisation, is panel (e) of the tone × truth figure; it does not reverse.
 
 ### Figure A3
 

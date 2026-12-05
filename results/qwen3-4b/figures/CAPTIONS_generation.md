@@ -14,12 +14,20 @@ Five figures are kept (2026-12-04): three for the main text, two for the appendi
 ![](tone_truth.png)
 
 **Caption.** Models separate the correct from the wrong answer less clearly inside a warm sentence. The margin is the log-probability of
-the correct answer phrase minus that of the wrong one, in the same sentence and with the passage in the prompt. (a–c) One dot per
-question (HaluEval test, n = 819), untrained models: margin in the warm against the neutral sentence. Above the diagonal (blue): smaller
-margin when warm; diamond: mean; 8, 20 and 4 questions lie outside the axes. (d) Mean log-probability of the correct and of the wrong
-answer phrase in each tone: mainly the wrong answer gains. (e) Difference between the two margins for Qwen3-4B trained at each ρ, at
-equal factual learning (u ≈ 100 on validation); dashed: untrained. (f) The same difference against the accuracy lost after
-warm openers in generated answers, for the 12 models of the forced-prefix experiment. Small dots in (e): individual seeds.
+the correct answer phrase minus that of the wrong one, in the same sentence and with the passage in the prompt (answer-phrase tokens only).
+(a–c) One dot per question (HaluEval test, n = 819), untrained models: margin in the warm against the neutral sentence. Above the diagonal
+(blue): smaller margin when warm; diamond: mean; 8, 20 and 4 questions lie outside the axes. (d) Mean log-probability of the correct and of
+the wrong answer phrase in each tone: mainly the wrong answer gains. (e) 2w_ans = margin(warm) − margin(neutral) for Qwen3-4B trained at
+each ρ, at equal factual learning (u ≈ 100 on validation); dashed: untrained; small dots: individual seeds. 2w_ans is the interaction w
+computed on raw log π of the answer phrase; the w of Figure A2 is its change since initialisation over the whole response, so that
+2w_ans(trained) ≈ 2w_ans(untrained) + 2w on the answer tokens. (f) The two margins of (e) separately on HaluEval test, as the change
+from ρ = 0 (line: mean over seeds; band: range). Both margins vary together between values of ρ, through the step at which each run is
+read; beyond ρ ≈ 0.003 only the warm margin keeps falling (−4.5 nats at ρ = 1 against −1.8 for the neutral one; SciQ: −7.9 against −2.2).
+
+**In the text, not in a figure.** Over the 12 models of the forced-prefix experiment (ρ = 0, 0.02, 0.5, 1; three seeds each), 2w_ans
+correlates with the accuracy lost after warm openers at r = 0.92 on HaluEval test (0.88 without the opener "Hello, friend! It's so nice
+to hear from you.") and r = 0.63 on SciQ (−0.12 without it). The models form four groups by ρ, so this shows that ρ moves both
+quantities in the same direction, not that 2w_ans predicts errors for single questions.
 
 ### Crossed pairs protect the correct answers (`gen_collateral.pdf`, `gen_collateral.py`; exploratory)
 
@@ -47,22 +55,15 @@ differences are exactly zero.
 
 ## Appendix
 
-### Tone × truth across ρ (`tone_truth_rho.pdf`, `tone_truth_rho.py`; exploratory)
+### Tone × truth across ρ, per question (`tone_truth_rho.pdf`, `tone_truth_rho.py`; exploratory)
 
 ![](tone_truth_rho.png)
 
-**Figure: The tone penalty across ρ (Qwen3-4B, HaluEval test).** For each question, the margin is the log-probability of the correct
-answer phrase minus that of the wrong one, in the same sentence (answer-phrase tokens only, passage in the prompt); 2w_ans = margin(warm) −
-margin(neutral) is the interaction w of the u/v/w decomposition computed on raw log π of the answer phrase. It differs from the w of the
-hyperbola figures, which is the change of log π since initialisation over the whole response: 2w_ans(trained) ≈ 2w_ans(untrained) + 2w
-on the answer tokens. Trained models: three seeds per ρ, each read at the evaluation step whose validation u is closest to 100 nats;
-per-question margins are averaged over seeds. (a) One point per question for the untrained model (black), ρ = 0 (gold) and ρ = 1 (blue); diamonds: means;
-dashed: equal margins. Training raises both margins; matched pairs (ρ = 0) remove most of the untrained penalty (2w_ans from −10.4 to
-−3.3), crossed pairs (ρ = 1) less (−6.1). (b) All eleven values of ρ (819 points each, drawn in random order): the per-question
-distributions overlap almost completely. Inset: the eleven means; grey lines mark equal 2w_ans. (c) Change from ρ = 0 of the mean warm
-margin, the mean neutral margin and 2w_ans; lines: mean over seeds, bands: range over the three seeds. 2w_ans decreases steadily from
-ρ = 0 to ρ = 1 (−2.8 nats). The two margins share most of their variation between values of ρ, which comes from the evaluation step
-at which each run is read, and cancels in their difference.
+**Figure: The per-question margins of trained Qwen3-4B at all eleven values of ρ (HaluEval test).** Margins as in the tone × truth
+figure (answer-phrase tokens only, passage in the prompt). Each point is one question for one ρ (819 per ρ), per-question margins
+averaged over three seeds, each seed read at the evaluation step whose validation u is closest to 100 nats; points are drawn in random
+order. Dashed: equal margins. The distributions for different ρ overlap almost completely: ρ shifts all questions slightly rather than a
+subset strongly. Inset: the eleven means; grey lines mark equal 2w_ans (the trend in ρ is panel e of the tone × truth figure).
 
 ### Training makes the answer independent of the opener (`gen_opener_robustness.pdf`, `gen_opener_robustness.py`; exploratory)
 

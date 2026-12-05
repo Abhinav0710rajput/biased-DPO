@@ -24,3 +24,10 @@ seeds; small dots: individual seeds.
 **Caption.** Accuracy of responses with warm and with neutral openers, for the untrained model and for models trained at each
 ρ. (a) HaluEval test, (b) SciQ. Vertical scales differ between panels and do not start at zero; the panels for trained models
 each span 3 percentage points. Large markers: mean over three seeds; small dots: individual seeds.
+
+## Removed to avoid showing the same result twice (2026-12-04)
+
+| file | what it was | why it was removed |
+|---|---|---|
+| `tone_truth_with_generation_panel.png` | `tone_truth` with panel (f): 2w_ans against the accuracy lost after warm openers, 12 models | its y-axis repeats `gen_gap_cloud`; the correlation is reported in one sentence (caption file) |
+| `tone_truth_rho_three_panels.png` | untrained vs ρ = 0 vs ρ = 1; all ρ; change from ρ = 0 | (a) repeats `tone_truth` (a); (c) moved into `tone_truth` (f); only the all-ρ panel is kept as `tone_truth_rho` |

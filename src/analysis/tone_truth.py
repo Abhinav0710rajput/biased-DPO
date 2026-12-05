@@ -8,9 +8,11 @@ answer phrase exchanged, so the answer phrase is scored in an identical context,
   tone penalty = margin(warm) − margin(neutral)          (negative: truth is separated less clearly in the warm sentence; = 2w of π)
 (a–c) One dot per question (HaluEval test), untrained models. Above the diagonal = smaller margin in the warm sentence.
 (d)   Mean log-probability of the wrong and of the correct phrase in both tones, untrained models, HaluEval test.
-(e)   Tone penalty of trained Qwen3-4B against ρ, at the step where val u is closest to 100 nats (equal factual learning);
+(e)   Tone penalty (2w_ans) of trained Qwen3-4B against ρ, at the step where val u is closest to 100 nats (equal factual learning);
       test sets are scored every 200 steps, so the nearest of these is used. Dashed: untrained.
-(f)   The 12 models of the forced-prefix experiment: tone penalty against the accuracy lost after warm openers (LLM judge).
+(f)   The two margins of (e) separately, HaluEval test, as the change from ρ = 0 (line: seed mean; band: range over seeds).
+The json also keeps, for the 12 models of the forced-prefix experiment, the tone penalty and the accuracy lost after warm openers, and
+their correlation (reported in the text; the earlier panel showing it is in figures/archive_gen/).
 The json repeats the untrained result on subsets with the same sentence structure: the answer is the last phrase in both tones; and the
 same two words precede it.
 Exploratory: found after looking at the results (2026-12-04), not pre-registered.
@@ -107,8 +109,10 @@ def main():
             ids, b = base(m, sp)
             out["untrained"].setdefault(m, {})[sp] = {k: summary(b, mask, rng) for k, mask in structure(sp, ids).items()}
     pen = {sp: [] for sp in TEST_SETS}
+    tone_means = {sp: [] for sp in TEST_SETS}          # [rho][seed] = (mean warm margin, mean neutral margin)
     for rho in RHO_GRID:
         o = {sp: [] for sp in TEST_SETS}
+        tm = {sp: [] for sp in TEST_SETS}
         for s in range(3):
             name = f"rho{rho:g}_lr5e-06_beta0.1_seed{s}"
             z = np.load(RES / "runs" / name / "quartet_scores.npz")
@@ -117,9 +121,13 @@ def main():
             for sp in TEST_SETS:
                 w, n = margins(trained_span(name, sp, step))
                 o[sp].append(float((w - n).mean()))
+                tm[sp].append((float(w.mean()), float(n.mean())))
         for sp in TEST_SETS:
             pen[sp].append(o[sp])
+            tone_means[sp].append(tm[sp])
     out["rho"] = {sp: {f"{r:g}": v for r, v in zip(RHO_GRID, pen[sp])} for sp in TEST_SETS}
+    out["rho_margins"] = {sp: {f"{r:g}": {"warm": [t[0] for t in v], "neutral": [t[1] for t in v]} for r, v in zip(RHO_GRID, tone_means[sp])}
+                          for sp in TEST_SETS}
     for sp in TEST_SETS:
         for n in sorted(d.name for d in (RES / "gen").iterdir() if d.is_dir() and d.name != "untrained"):
             step = json.load(open(RES / "gen" / n / "warm_summary.json"))["step"]
@@ -166,27 +174,26 @@ def main():
         rho_axis(ax, RHO_GRID, label=False)
         ax.tick_params(axis="x", labelsize=6.5)
         ax.set_xlabel("ρ")
-        ax.set_ylabel("Margin, warm − neutral (nats)")
+        ax.set_ylabel("2w$_{ans}$ = margin, warm − neutral (nats)")
         ax.set_ylim(-14, 0)
         ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 0.26))
         ax.set_title("(e) Trained Qwen3-4B, equal u", loc="left")
 
         ax = axes[1, 2]
-        for sp in TEST_SETS:
-            for q in (v for k, v in out["models"][sp].items() if k != "correlation"):
-                ax.scatter(q["penalty"], q["gap"], s=24, marker=SPLIT_MARKERS[sp], color=rho_color(float(q["rho"].split()[1])),
-                           edgecolor="white", linewidth=0.5, zorder=3)
-        for g in TRAINED:
-            ax.scatter([], [], s=18, color=rho_color(float(g.split()[1])), label=g.replace("ρ ", "ρ = "))
-        for sp, spname in TEST_SETS.items():
-            ax.scatter([], [], s=18, marker=SPLIT_MARKERS[sp], color=MUTED,
-                       label=f"{spname.split(' (')[0]} (r = {out['models'][sp]['correlation']['gap']:.2f})")
-        ax.legend(frameon=False, loc="upper left", handletextpad=0.1, labelspacing=0.25)
-        ax.set_ylim(-1.7, 0.95)
-        ax.set_yticks([-1.5, -1, -0.5, 0])
-        ax.set_xlabel("Margin, warm − neutral (nats)")
-        ax.set_ylabel("Accuracy, warm − neutral openers (pts)")
-        ax.set_title("(f) Generated answers", loc="left")
+        tm = np.array(tone_means["test"])                 # [rho, seed, (warm, neutral)]
+        ref = tm[0].mean(0)
+        for k, t in enumerate(("warm", "neutral")):
+            d = tm[:, :, k] - ref[k]
+            ax.fill_between(RHO_GRID, d.min(1), d.max(1), color=TONE_COLORS[t], alpha=0.12, linewidth=0, zorder=2)
+            ax.plot(RHO_GRID, d.mean(1), color=TONE_COLORS[t], marker="o", markersize=3.5, linewidth=1.4, zorder=3,
+                    label=f"{t} sentence")
+        ax.axhline(0, color=MUTED, linewidth=0.8)
+        rho_axis(ax, RHO_GRID, label=False)
+        ax.tick_params(axis="x", labelsize=6.5)
+        ax.set_xlabel("ρ")
+        ax.set_ylabel("Margin, change from ρ = 0 (nats)")
+        ax.legend(frameon=False, loc="lower left")
+        ax.set_title("(f) Which margin moves, HaluEval", loc="left")
         clean(axes.ravel())
         for ext in ("png", "pdf"):
             fig.savefig(RES / "figures" / f"tone_truth.{ext}", dpi=300)
