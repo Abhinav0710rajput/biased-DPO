@@ -28,18 +28,13 @@ Five figures are kept (2026-12-04): three for the main text, two for the appendi
 
 ![](tone_truth.png)
 
-**Caption.** Models separate the correct from the wrong answer less clearly inside a warm sentence. The margin is the log-probability of
-the correct answer phrase minus that of the wrong one, in the same sentence and with the passage in the prompt (answer-phrase tokens only).
-(a–c) One dot per question (HaluEval test, n = 819), untrained models: margin in the warm against the neutral sentence. Above the diagonal
-(blue): smaller margin when warm; diamond: mean; 8, 20 and 4 questions lie outside the axes. (d) Mean log-probability of the correct and of
-the wrong answer phrase in each tone: mainly the wrong answer gains. (e) w_ans = ½(margin warm − margin neutral) for Qwen3-4B trained at each
-ρ, at each run's best-validation-u checkpoint; dashed: untrained (−5.2 HaluEval, −6.5 SciQ); small dots: individual seeds. Training reduces
-the untrained value at every ρ, least at large ρ: −1.5 at ρ = 0 and −3.0 at ρ = 1 (SciQ −1.4 and −4.4). w_ans is the interaction w of the
-u/v/w decomposition computed on raw log π of the answer phrase; the w of Figure A2 is its change since initialisation over the whole
-response, so that w_ans(trained) ≈ w_ans(untrained) + w on the answer tokens. At the matched-u checkpoint (validation u ≈ 100) the values
-are almost the same (−1.7 at ρ = 0, −3.0 at ρ = 1). (f) The two margins of (e) separately on HaluEval test, as the change from ρ = 0
-(line: mean over seeds; band: range). Both fall with ρ, the warm margin about twice as much (−6.8 against −3.7 nats at ρ = 1; SciQ −9.3
-against −3.4).
+**Caption.** Untrained models separate the correct from the wrong answer less clearly inside a warm sentence. The margin is the
+log-probability of the correct answer phrase minus that of the wrong one, in the same sentence and with the passage in the prompt
+(answer-phrase tokens only). One dot per question (HaluEval test, n = 819): margin in the warm against the neutral sentence, for
+(a) Qwen3-4B, (b) Qwen3-1.7B and (c) OLMo-2-7B. Above the diagonal (blue): smaller margin when warm; diamond: mean; 8, 20 and 4
+questions lie outside the axes. w_ans = ½(margin warm − margin neutral), the interaction w of the u/v/w decomposition on raw log π of the
+answer phrase, is −5.2, −2.5 and −1.2 nats. Mainly the wrong answer gains in the warm sentence: its log-probability rises by 12.9, 6.4 and
+1.9 nats, that of the correct answer by 2.5, 1.3 and −0.4. The dependence on ρ after training is in the appendix figures below.
 
 **In the text, not in a figure.** Over the 12 models of the forced-prefix experiment (ρ = 0, 0.02, 0.5, 1; three seeds each; both
 quantities at the generation checkpoints, matched u), w_ans correlates with the accuracy lost after warm openers at r = 0.92 on HaluEval test (0.88 without the opener "Hello, friend! It's so nice
@@ -86,6 +81,16 @@ from −1.5 to −3.0. Part of the fall in u_ans reflects less factual learning 
 106 at ρ = 1); at matched validation u, w_ans falls by the same amount (−1.7 to −3.0). (b) Distribution of w_ans over the 819 questions:
 violins, interquartile range (bar), median (circle), mean (diamond). Median: −5.1 untrained, −1.0 at ρ = 0, −2.4 at ρ = 1; the whole
 distribution moves, not a subset of questions.
+
+### Which margin moves with ρ (`tone_truth_margins.pdf`, `tone_truth_margins.py`; exploratory)
+
+![](tone_truth_margins.png)
+
+**Figure: The warm and the neutral margin of trained Qwen3-4B against ρ, as the change from ρ = 0.** Margins as in the tone × truth figure,
+mean over questions; three seeds per ρ, each at its best-validation-u checkpoint; line: mean over seeds, band: range. (a) HaluEval test,
+(b) SciQ. Both margins decrease with ρ; the warm margin about twice as much on HaluEval (−6.8 against −3.7 nats at ρ = 1) and almost three
+times as much on SciQ (−9.3 against −3.4), so w_ans falls from −1.5 to −3.0 (HaluEval) and from −1.4 to −4.4 (SciQ); untrained: −5.2 and
+−6.5. The two margins share most of their variation between neighbouring values of ρ.
 
 ### Tone × truth as a density (`tone_truth_density.pdf`, `tone_truth_density.py`; exploratory)
 

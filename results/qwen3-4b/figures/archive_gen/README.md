@@ -31,3 +31,4 @@ each span 3 percentage points. Large markers: mean over three seeds; small dots:
 |---|---|---|
 | `tone_truth_with_generation_panel.png` | `tone_truth` with panel (f): 2w_ans against the accuracy lost after warm openers, 12 models | its y-axis repeats `gen_gap_cloud`; the correlation is reported in one sentence (caption file) |
 | `tone_truth_rho_three_panels.png` | untrained vs ρ = 0 vs ρ = 1; all ρ; change from ρ = 0 | (a) repeats `tone_truth` (a); (c) moved into `tone_truth` (f); only the all-ρ panel is kept as `tone_truth_rho` |
+| `tone_truth_six_panels.png` | `tone_truth` with (d) mean log-probabilities by tone, (e) w_ans against ρ, (f) the two margins against ρ | (d) is two sentences of the caption; (e) repeats `tone_truth_rho` and `tone_truth_density`; (f) is now `tone_truth_margins`, with SciQ added (2026-12-05) |

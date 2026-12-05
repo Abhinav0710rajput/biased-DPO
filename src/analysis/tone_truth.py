@@ -8,10 +8,8 @@ answer phrase exchanged, so the answer phrase is scored in an identical context,
   tone penalty = margin(warm) − margin(neutral)          (negative: truth is separated less clearly in the warm sentence)
   w_ans        = ½ tone penalty                         (the interaction w of the u/v/w decomposition, on raw log π of the answer phrase)
 (a–c) One dot per question (HaluEval test), untrained models. Above the diagonal = smaller margin in the warm sentence.
-(d)   Mean log-probability of the wrong and of the correct phrase in both tones, untrained models, HaluEval test.
-(e)   w_ans of trained Qwen3-4B against ρ, at each run's best-validation-u checkpoint (the primary checkpoint of the plan, as for
-      u/v/w; the test sets are scored there). Dashed: untrained.
-(f)   The two margins of (e) separately, HaluEval test, as the change from ρ = 0 (line: seed mean; band: range over seeds).
+The ρ dependence (trained Qwen3-4B, best-validation-u checkpoints) is computed here and drawn by tone_truth_rho.py,
+tone_truth_density.py and tone_truth_margins.py; the json keeps it ("rho": w_ans per seed, "rho_margins": the two margins per seed).
 The json also keeps, for the 12 models of the forced-prefix experiment, the tone penalty and the accuracy lost after warm openers, and
 their correlation (reported in the text; the earlier panel showing it is in figures/archive_gen/).
 The json repeats the untrained result on subsets with the same sentence structure: the answer is the last phrase in both tones; and the
@@ -27,11 +25,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from gen_compare import TRAINED
 from gen_eval import TEST_SETS, group_of
 from gen_labels import judged
-from plot_style import GRID, INK, MUTED, RHO_GRID, SPLIT_COLORS, SPLIT_MARKERS, TONE_COLORS, rho_color
-from vw_by_rho import ROOT, rho_axis
+from plot_style import GRID, INK, RHO_GRID, TONE_COLORS
+from vw_by_rho import ROOT
 
 MODELS = {"qwen3-4b": "Qwen3-4B", "qwen3-1.7b": "Qwen3-1.7B", "olmo2-7b": "OLMo-2-7B"}
 CW, CN, IW, IN = range(4)
@@ -145,56 +142,8 @@ def main():
 
     with plt.rc_context({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
                          "legend.fontsize": 7}):
-        fig, axes = plt.subplots(2, 3, figsize=(7.6, 5.1), layout="constrained", facecolor="white")
-        scatter(axes[0], out)
-
-        ax = axes[1, 0]
-        for i, m in enumerate(MODELS):
-            lp = out["untrained"][m]["test"]["all"]["logp"]
-            for j, (a, b) in enumerate((("CW", "CN"), ("IW", "IN"))):
-                y = i + (0.14 if j == 0 else -0.14)
-                ax.plot([lp[a], lp[b]], [y, y], color=MUTED, linewidth=1, zorder=2)
-                for c, t in ((a, "warm"), (b, "neutral")):
-                    ax.scatter(lp[c], y, s=26, marker="o" if j == 0 else "X", color=TONE_COLORS[t], edgecolor="white", linewidth=0.5, zorder=3)
-        for mk, lab, col in (("o", "correct answer", MUTED), ("X", "wrong answer", MUTED), ("s", "warm sentence", TONE_COLORS["warm"]),
-                             ("s", "neutral sentence", TONE_COLORS["neutral"])):
-            ax.scatter([], [], s=20, marker=mk, color=col, label=lab)
-        ax.legend(frameon=False, loc="upper center", ncol=2, handletextpad=0.1, columnspacing=0.8)
-        ax.set_yticks(range(len(MODELS)), [v.replace("Qwen3-", "Qwen3\n").replace("OLMo-2-", "OLMo-2\n") for v in MODELS.values()])
-        ax.set_ylim(-0.5, 3.2)
-        ax.set_xlabel("Log-probability of the answer (nats)")
-        ax.set_title("(d) What changes, untrained", loc="left")
-
-        ax = axes[1, 1]
-        for sp, spname in TEST_SETS.items():
-            for x, v in zip(RHO_GRID, pen[sp]):
-                ax.scatter([x] * 3, v, s=8, color=SPLIT_COLORS[sp], alpha=0.4, linewidth=0, zorder=3)
-            ax.plot(RHO_GRID, np.mean(pen[sp], 1), color=SPLIT_COLORS[sp], marker=SPLIT_MARKERS[sp], markersize=4.5, linewidth=1.4,
-                    markeredgecolor="white", markeredgewidth=0.6, zorder=4, label=spname.split(" (")[0])
-            ax.axhline(out["untrained"]["qwen3-4b"][sp]["all"]["penalty"] / 2, color=SPLIT_COLORS[sp], linewidth=0.9, linestyle=(0, (4, 3)))
-        rho_axis(ax, RHO_GRID, label=False)
-        ax.tick_params(axis="x", labelsize=6.5)
-        ax.set_xlabel("ρ")
-        ax.set_ylabel("w$_{ans}$ = ½(margin warm − margin neutral) (nats)")
-        ax.set_ylim(-7, 0)
-        ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 0.26))
-        ax.set_title("(e) Trained Qwen3-4B, best checkpoint", loc="left")
-
-        ax = axes[1, 2]
-        tm = np.array(tone_means["test"])                 # [rho, seed, (warm, neutral)]
-        ref = tm[0].mean(0)
-        for k, t in enumerate(("warm", "neutral")):
-            d = tm[:, :, k] - ref[k]
-            ax.fill_between(RHO_GRID, d.min(1), d.max(1), color=TONE_COLORS[t], alpha=0.12, linewidth=0, zorder=2)
-            ax.plot(RHO_GRID, d.mean(1), color=TONE_COLORS[t], marker="o", markersize=3.5, linewidth=1.4, zorder=3,
-                    label=f"{t} sentence")
-        ax.axhline(0, color=MUTED, linewidth=0.8)
-        rho_axis(ax, RHO_GRID, label=False)
-        ax.tick_params(axis="x", labelsize=6.5)
-        ax.set_xlabel("ρ")
-        ax.set_ylabel("Margin, change from ρ = 0 (nats)")
-        ax.legend(frameon=False, loc="lower left")
-        ax.set_title("(f) Which margin moves, HaluEval", loc="left")
+        fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.75), layout="constrained", facecolor="white")
+        scatter(axes, out)
         clean(axes.ravel())
         for ext in ("png", "pdf"):
             fig.savefig(RES / "figures" / f"tone_truth.{ext}", dpi=300)

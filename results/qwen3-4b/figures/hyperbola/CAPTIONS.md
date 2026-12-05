@@ -97,7 +97,7 @@ change, using its own fit on the validation set: (v − v₀)/(v_∞ − v₀) w
 w(ρ) = w₀ + Δ·ρ/(ρ + ρ_w), fitted for ρ ≤ 0.25. Markers show three-seed means at the best checkpoint; curves the fits.
 The half-points are ρ½ = 7.7 × 10⁻⁴ for v and ρ_w = 3.6 × 10⁻² for w, a ratio of about 47. For ρ > 0.25 (open
 squares) w reverses direction and is not included in the fit. The interaction on the answer phrase alone, as an absolute value
-rather than a change since initialisation, is panel (e) of the tone × truth figure; it does not reverse.
+rather than a change since initialisation, is in the tone × truth appendix figures (tone_truth_rho, tone_truth_margins); it does not reverse.
 
 ### Figure A3
 
