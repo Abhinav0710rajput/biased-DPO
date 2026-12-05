@@ -23,6 +23,7 @@ Fixed meanings:
   pair type         matched VIOLET, crossed ORANGE
   training budget   5 epochs BLUE, 2 epochs ORANGE
   ties baseline     GREEN (next to the rho scale)
+  model             Qwen3-4B BLACK, Qwen3-1.7B VIOLET, OLMo-2-7B ORANGE   (markers o, D, ^)
 Exception: a figure showing only two neighbouring rho values (P19 continuation) uses BLUE / ORANGE for contrast.
 The per-token heatmap (paper_figs.py, figure 9) keeps its own red-yellow-green map.
 """
@@ -41,6 +42,8 @@ TONE_COLORS = {"warm": ORANGE, "neutral": BLUE}
 PAIR_COLORS = {"matched": VIOLET, "crossed": ORANGE}
 EPOCH_COLORS = {"ep5": BLUE, "ep2": ORANGE}
 TIES_COLOR = GREEN
+MODEL_COLORS = {"qwen3-4b": BLACK, "qwen3-1.7b": VIOLET, "olmo2-7b": ORANGE}
+MODEL_MARKERS = {"qwen3-4b": "o", "qwen3-1.7b": "D", "olmo2-7b": "^"}
 
 RHO_GRID = [0, 0.0003, 0.001, 0.003, 0.01, 0.02, 0.05, 0.125, 0.25, 0.5, 1]
 _RHO_CMAP = matplotlib.colormaps["plasma"]

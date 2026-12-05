@@ -44,6 +44,7 @@ false in the warm response than in the neutral one; **u** = how much it prefers 
 | `qwen3-4b/figures/hyperbola/fig2_time_course.png` | v over training for each ρ: all dive together, then the crossed pairs pull it back. |
 | `qwen3-4b/figures/hyperbola/fig3_mechanism.png` | Measured pull of crossed vs matched pairs on v, and how the pull grows with distance from the floor. |
 | `qwen3-4b/figures/hyperbola/fig4_budget.png` | Shorter training (2 epochs) gives a larger ρ½; ρ½ shrinks as training goes on (∝ 1/steps). |
+| `qwen3-4b/figures/hyperbola/fig5_models.png` | The hyperbola on all three models; rescaled by each model's fit, all points fall on one curve. ρ½ is 0.0008 (4B), 0.0014 (1.7B), 0.0033 (OLMo). |
 | `qwen3-4b/figures/hyperbola/figA1_position_apx.png` | v by response part against ρ: the text before the answer carries almost all of it. |
 | `qwen3-4b/figures/hyperbola/figA2_w_scale_apx.png` | v and w as a fraction of their total change: w needs about 50× more crossed pairs than v. |
 | `qwen3-4b/figures/hyperbola/figA3_adam_apx.png` | Training continued from step 500 with Adam or with plain gradient steps (the plain-gradient arm diverged). |

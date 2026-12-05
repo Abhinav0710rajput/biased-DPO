@@ -109,3 +109,11 @@ same batches and learning rates, either with the AdamW update (solid) or with th
 negative minibatch gradient (dashed). The AdamW arm reproduces the increase of v in the original runs. The projected arm
 diverged (u fell from 94 to −142 and −119), so the comparison does not isolate the effect of Adam's per-parameter
 scaling, and P19 is recorded as inconclusive.
+
+## The hyperbola on three models (`fig5_models.png`; `hyperbola_models.py`)
+
+v (warm − neutral, full response, change from untrained) at each run's best-validation-u checkpoint, HaluEval test; markers = seed
+means (Qwen3-4B: 3 seeds, 11 ρ; Qwen3-1.7B and OLMo-2-7B: 2 seeds, 6 ρ), bars = ±1 SD over seeds. Each model's line: the hyperbola
+v(ρ) = v∞ + (v₀ − v∞)/(1 + ρ/ρ½) fitted to all of its seed means. (a) v against ρ. (b) the same points as the share of v remaining,
+(v − v∞)/(v₀ − v∞), against ρ/ρ½, each with its own fit; dashed: 1/(1 + ρ/ρ½). ρ = 0 is not shown in (b). Fits for val and SciQ (OOD):
+`fig5_models.json`.
