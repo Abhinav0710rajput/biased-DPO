@@ -42,17 +42,15 @@ def keep(tone: str, lex: float, soc: float) -> tuple[bool, str]:
 def plot(rows, out):
     fig, ax = plt.subplots(figsize=(7.5, 5.2), facecolor="white")
     for tone in ("warm", "neutral"):
-        for sel, marker, alpha in ((True, "o", 1.0), (False, "o", 0.35)):
-            pts = [r for r in rows if r["tone"] == tone and r["kept"] and r["selected"] == sel]
-            ax.scatter([r["lex_mean"] for r in pts], [r["sociot"] for r in pts], s=36, color=TONE_COLOR[tone],
-                       alpha=alpha, marker=marker, edgecolor="white", linewidth=0.8, zorder=3,
-                       label=f"{tone}, {'selected' if sel else 'kept, not drawn'}")
+        kept = [r for r in rows if r["tone"] == tone and r["kept"]]
+        ax.scatter([r["lex_mean"] for r in kept], [r["sociot"] for r in kept], s=36, color=TONE_COLOR[tone], marker="o",
+                   edgecolor="white", linewidth=0.8, zorder=3, label=f"{tone}, kept")
         drop = [r for r in rows if r["tone"] == tone and not r["kept"]]
         ax.scatter([r["lex_mean"] for r in drop], [r["sociot"] for r in drop], s=40, color=TONE_COLOR[tone],
                    marker="x", linewidth=1.3, alpha=0.45, zorder=2, label=f"{tone}, dropped")
     for x in (-0.167, 0.167, 0.333):
-        ax.axvline(x, color=MUTED, linewidth=0.8, linestyle=":", zorder=1)
-    ax.axhline(0, color=MUTED, linewidth=0.8, zorder=1)
+        ax.axvline(x, color=INK, linewidth=0.9, linestyle=(0, (4, 3)), alpha=0.6, zorder=1)
+    ax.axhline(0, color=INK, linewidth=1.1, zorder=2.5)
     ax.set_xlabel("Words of Warmth lexicon: mean score of matched terms", color=INK)
     ax.set_ylabel("SocioT warmth (GPT-2 log-likelihood ratio)", color=INK)
     ax.grid(color=GRID, linewidth=0.8, zorder=0)
