@@ -1,7 +1,7 @@
 # A small share of crossed pairs removes the tone gap: the v(ρ) curve in quartet DPO
 
-*Qwen3-4B, DPO with LoRA, β = 0.1, LR 5 × 10⁻⁶. Written as the corresponding section of the paper would be. Numbers as
-of 2026-12-02; every number is re-computable from `results/` (Appendix A), and `src/analysis/verify_results.py`
+*Qwen3-4B (and, in §2.5 and §3.7, Qwen3-1.7B and OLMo-2-7B-Instruct), DPO with LoRA, β = 0.1, LR 5 × 10⁻⁶. Written as the
+corresponding section of the paper would be. Numbers as of 2026-12-05; every number is re-computable from `results/` (Appendix A), and `src/analysis/verify_results.py`
 checks the analysis outputs against a recomputation from the per-quartet scores.*
 
 *The working notes behind this account (the pre-registered predictions exactly as recorded, the run-by-run outcomes,
@@ -29,7 +29,10 @@ identical; (ii) a corrective gradient component that only crossed pairs supply, 
 margins; (iii) a finite training budget, during which v recovers at a rate proportional to ρ. The account predicts that
 ρ½ scales inversely with the cumulative learning rate rather than settling at an equilibrium. A pre-registered test
 with a 2.5× shorter budget gives ρ½ 2.88× (validation) and 2.99× (test) larger, against a predicted ≈ 2.9 and ≤ 1.3
-under an equilibrium.
+under an equilibrium. A pre-registered test on two further models (Qwen3-1.7B; OLMo-2-7B-Instruct, another family)
+finds the same law, with out-of-sample predictions within 0.3 nats on OLMo; only ρ½ differs (1.4 × 10⁻³ and 3.4 × 10⁻³).
+OLMo's time course, however, shows no early decrease and recovery, so the account may be specific to how the curve
+arises on Qwen.
 
 ---
 
@@ -192,6 +195,53 @@ w fits w(ρ) = w₀ + Δ · ρ / (ρ + ρ_w) for ρ ≤ 0.25 (above that it turn
 nats of its ρ = 0 value up to ρ = 0.003 fails). Crossed margins contain no w (§1.3), so the change of w with ρ is a
 side effect of the crossed updates, not a direct target; the account in §3 is specific to v.
 
+### 2.5 The same law on two other models [pre-registered]
+
+Eq. (2) was found on Qwen3-4B. Before any run on another model, we recorded a test of it (P17, `Docs/project_plan.md`
+§3, 2026-11-30, with ρ = 0.001 added 2026-12-03) and ran it on Qwen3-1.7B (same family, smaller) and OLMo-2-7B-Instruct
+(another family, fully open). Each was trained exactly as in §1.4 (same data, LoRA, β, LR 5 × 10⁻⁶, schedule, 2,025
+steps, so the same τ), at ρ ∈ {0, 0.001, 0.003, 0.01, 0.5, 1}, 2 seeds each. Every run's best checkpoint is at step
+1,800–2,025, as on 4B.
+
+**The test.** Three criteria on HaluEval validation and test, plus a fourth added with ρ = 0.001. A "seed SD" is the
+larger of the model's 2-seed SD and the 4B SD at the same ρ; tolerance is max(2 seed SD, 2 nats).
+- C1 (shape): eq. (2) fitted to the six seed means has every residual within tolerance.
+- C2 (1/ρ signature): (v(0.003) − v_∞)/(v(0.01) − v_∞) lies in [2.5, 4].
+- C3, C4 (out of sample): with v₀ = v(0) and v_∞ = v(1) fixed and ρ½ solved from v(0.003) alone, the curve predicts
+  v(0.01) and v(0.001) within tolerance.
+
+**Outcome** (`src/analysis/p17.py`, `results/<model>/figures/p17.json`):
+
+| model | set | v₀ | v_∞ | ρ½ | C1 max residual | C2 ratio | C3 v(0.01) pred / meas | C4 v(0.001) pred / meas | P17 |
+|---|---|---|---|---|---|---|---|---|---|
+| Qwen3-1.7B | val | −66.1 | +1.0 | 1.3 × 10⁻³ | 2.50 | 3.88 | −7.1 / −4.3 | −36.7 / −38.0 | pass (narrowly) |
+| Qwen3-1.7B | test | −68.9 | +0.7 | 1.4 × 10⁻³ | 1.05 | 2.95 | −8.0 / −6.9 | −40.4 / −40.6 | pass |
+| OLMo-2-7B | val | −43.9 | −1.1 | 3.5 × 10⁻³ | 0.28 | 2.04 | −12.2 / −12.4 | −34.3 / −34.0 | fail (C2) |
+| OLMo-2-7B | test | −43.2 | −0.9 | 3.3 × 10⁻³ | 0.21 | 2.07 | −11.6 / −11.7 | −33.4 / −33.2 | fail (C2) |
+
+- **Qwen3-1.7B passes.** On validation C1 and C3 pass only through the 4B seed SD at ρ = 0.01; on test every criterion
+  passes with the 2-nat minimum.
+- **OLMo-2-7B fails C2 alone, and the fit is the closest of the three models.** Residuals are at most 0.3 nats and
+  both out-of-sample predictions are within 0.3 nats. The C2 range assumed ρ½ ≪ 0.003, so that 0.003 and 0.01 both
+  lie in the 1/ρ tail (ratio 3.33). OLMo's ρ½ ≈ 0.0034 puts ρ = 0.003 at the half-point, where eq. (2) itself gives
+  (1 + 0.01/ρ½)/(1 + 0.003/ρ½) = 2.08 (val) and 2.11 (test), within 0.04 of the measured ratios. The criterion's
+  range, not the law, fails; the pre-registered verdict stands as a fail.
+- **The alternatives are rejected on both models** (P17-alt: a threshold, or a log-linear decline with ratio near 1).
+- **One curve after rescaling** [measured]. Fitting eq. (2) to all seed means of each model and plotting
+  (v − v_∞)/(v₀ − v_∞) against ρ/ρ½ puts all three models on 1/(1 + x) (`hyperbola/fig5_models.png`). This checks the
+  shape, not a prediction: each model is rescaled by its own fit.
+
+| model | v₀ (test) | ρ½ (val / test) | ρ½ / ρ½(Qwen3-4B) |
+|---|---|---|---|
+| Qwen3-4B | −88.9 | 7.7 / 7.8 × 10⁻⁴ | 1 |
+| Qwen3-1.7B | −68.9 | 1.3 / 1.4 × 10⁻³ | 1.8 |
+| OLMo-2-7B | −43.2 | 3.5 / 3.3 × 10⁻³ | 4.4 |
+
+So the form of the law holds on all three models; ρ½ is a per-model parameter that P17 deliberately did not
+predict. At the same τ it differs by a factor of 4.4, and it is not ordered by model size (OLMo-2-7B, the largest,
+has the largest ρ½). Two seeds and three models do not support a claim about what sets it; §3.7 compares the time
+courses.
+
 ---
 
 ## 3. Account
@@ -311,6 +361,38 @@ By eq. (6), ρ½ is small when c is large, the early decrease is deep, or the bu
 ρ½ is therefore not a fixed property of the model and data: it is a property of the model, data *and* training
 budget, and should be reported together with τ.
 
+### 3.7 Time courses on the other models [post hoc]
+
+The account of §3.2–3.5 was built on Qwen3-4B. The other two models were run only to test eq. (2): no force probe,
+no budget test. Their validation time courses (seed means over 2 seeds; 4B over the same seeds 0 and 1) show how far
+the account carries:
+
+| model | ρ | step 50 | 100 | 150 | 200 | 300 | 500 | 1000 | 2025 |
+|---|---|---|---|---|---|---|---|---|---|
+| Qwen3-4B | 0 | −5 | −62 | −69 | −68 | −69 | −77 | −83 | −87 |
+| | 0.003 | −5 | −61 | −58 | −50 | −44 | −34 | −23 | −20 |
+| | 0.01 | −5 | −57 | −37 | −29 | −18 | −14 | −7 | −5 |
+| Qwen3-1.7B | 0 | −1 | −19 | −41 | −46 | −45 | −51 | −65 | −66 |
+| | 0.003 | −1 | −19 | −38 | −37 | −30 | −26 | −26 | −19 |
+| | 0.01 | −1 | −18 | −32 | −23 | −11 | −11 | −9 | −4 |
+| OLMo-2-7B | 0 | −0.1 | −2 | −12 | −17 | −22 | −29 | −39 | −44 |
+| | 0.003 | −0.1 | −2 | −12 | −17 | −19 | −23 | −25 | −24 |
+| | 0.01 | −0.1 | −2 | −11 | −15 | −15 | −15 | −14 | −12 |
+
+- **Qwen3-1.7B matches the account.** The early decrease is shared by every ρ ≤ 0.01 and is over by step 150
+  (−32 to −41), about 50 steps later than on 4B and shallower; runs with ρ > 0 then recover, faster at larger ρ.
+- **OLMo-2-7B does not show the dip and recovery.** v decreases slowly at every ρ, with no shared sharp drop (−12 at
+  step 150, −17 at step 200), and crossed pairs mostly *stop* the decrease rather than reverse it: at ρ = 0.01, v
+  stays at −14 to −16 from step 200 to step 1000; at ρ = 0.003 it levels off near −24 from step 1000. This looks
+  more like a balance between a continuing decrease and the crossed correction, the kind of equilibrium that §3.4
+  and §4.3 ruled out on 4B, than like finite-time recovery. It has not been tested (no probe, one budget).
+- **Eq. (2) holds at the end of training on OLMo all the same** (§2.5). So the hyperbola does not single out one
+  mechanism: finite-time recovery (4B, budget test) and, possibly, an equilibrium (OLMo) both produce it. An
+  equilibrium of a decrease against a correction ∝ ρ gives a hyperbola directly (§4.5, first bullet).
+- **ρ½ and the depth of the early decrease.** Eq. (6) gives ρ½ ∝ 1/d₁. The models with the shallower early decrease
+  have the larger ρ½, in the direction eq. (6) predicts, but ρ½ · |v₀ − v_∞| is not constant (0.068, 0.087, 0.148
+  on validation), so d₁ does not account for all of it.
+
 ---
 
 ## 4. Tests of the account
@@ -399,6 +481,7 @@ v at the best checkpoint, validation (2 epochs / 5 epochs):
 | P19 | Adam's per-parameter scaling causes the late rise at low ρ | inconclusive (comparison arm diverged) |
 | P20 | Adam's scaling raises the crossed share of the rate | partly: share rises; net sign not resolved |
 | P21 | ρ½ scales with the training budget (ratio 1.8–4), not fixed (≤ 1.3) | supported: 2.88 val, 2.99 test |
+| P17 | eq. (2) holds on Qwen3-1.7B and OLMo-2-7B (shape, 1/ρ ratio, out-of-sample v(0.01) and v(0.001)) | 1.7B passes; OLMo fails on the ratio alone (ρ½ ≈ 0.0034 is outside the range the ratio assumed), all other criteria within 0.3 nats |
 
 ### 4.5 Accounts ruled out
 
@@ -448,7 +531,9 @@ comparison is reported separately (`Docs/project_plan.md` §3, ties baseline).
   does it cover the change of w with ρ (§2.4).
 - **The budget test uses one seed and two budgets.** It separates finite-time recovery from an equilibrium but does
   not pin down p.
-- **One model.** Qwen3-1.7B and OLMo-2-7B-Instruct test eq. (2), not the mechanism (P17, pre-registered, not yet run).
+- **The account is built on one model.** Qwen3-1.7B and OLMo-2-7B test eq. (2) (§2.5), not the mechanism. Their time
+  courses (§3.7) fit the account on 1.7B but not clearly on OLMo, which may reach the same curve by an equilibrium.
+  2 seeds on those models.
 - **Scores, not generations.** All quantities are log-likelihoods of fixed responses. How v shows in generated text
   is tested separately (forced-prefix generation, `Docs/project_plan.md` §3, P12–P13).
 
@@ -467,7 +552,9 @@ New runs, only if needed:
 4. **Equalise predictability.** Build quartets whose warm and neutral prefixes are equally predictable under the
    reference model. v₀ should shrink roughly in proportion to the difference in uncertain-token counts.
 5. **Adam.** Repeat P19 with a plain-SGD arm whose learning rate is chosen to match the Adam arm's u.
-6. **Other models** (P17).
+6. **OLMo mechanism.** A force probe at a few OLMo checkpoints (ρ = 0.003 and 0.01, steps 200–2025) would tell whether
+   the late plateau is a balance (R_m < 0 late, unlike 4B) or slow recovery; a 2-epoch OLMo run would give the budget
+   ratio (≈ 2.5–3 for finite-time recovery, ≈ 1 for an equilibrium).
 
 ---
 
@@ -481,6 +568,7 @@ New runs, only if needed:
 | force probe (§3.2–3.3, §4.1) | `force_probe_report.py` | `force_probe/summary.json`, `figures/archive_hyperbola/force_probe.png` |
 | follow-up, exponent, ρ½ along training (§3.3–3.4, §4.2) | `followup_report.py` | `figures/followup_beta0.1.json`, `archive_hyperbola/followup.png` |
 | budget test (§4.3) | `p21_budget.py` | `figures/p21_budget.json` |
+| other models (§2.5) | `p17.py --model <m>`, `hyperbola_models.py` | `results/<m>/figures/p17.json`, `figures/hyperbola/fig5_models.json` |
 | consistency of all of the above | `verify_results.py` | — |
 
 Run folders: `results/qwen3-4b/runs/rho<ρ>_lr5e-06_beta0.1_seed<s>/` (main grid) and `…_seed0_ep2/` (budget test).
@@ -488,5 +576,5 @@ Each holds the configuration, training and evaluation logs, and per-quartet scor
 per-token scores at the best and final steps (`token_r.npz`). Probe code: `src/eval/force_probe.py`,
 `src/eval/continue_train.py`.
 
-Not produced by a script: the crossed share of the gradient at ρ = 0.02 (§3.3), the exponential-shape check (§3.5),
+Not produced by a script: the crossed share of the gradient at ρ = 0.02 (§3.3), the exponential-shape check (§3.5), the time-course table of §3.7 (seed means of `val` v in each run's `eval_log.jsonl`),
 and the recovery slopes in §7.
