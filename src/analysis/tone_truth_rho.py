@@ -11,7 +11,7 @@ Rotated coordinates: u_ans = ½(margin warm + margin neutral), the preference fo
 margins), and w_ans = ½(margin warm − margin neutral), the tone bias (along y = −x). (a) one point per question for every ρ (random drawing
 order) and the untrained model (grey); diamonds: means. (b) distribution of w_ans over questions per ρ: violin, interquartile range,
 median, mean. (The untrained model and the ρ trend are in
-tone_truth.py, panels a and e–f; the earlier three-panel version is in figures/archive_gen/.)
+tone_truth.py, panels a–c; the trend of the two margins is tone_truth_margins.py; earlier versions are in figures/archive_gen/.)
 Exploratory (2026-12-04). Writes results/qwen3-4b/figures/tone_truth_rho.png, .pdf and .json.
 """
 
