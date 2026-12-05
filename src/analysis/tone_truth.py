@@ -5,11 +5,12 @@
 Uses the four dataset responses per question. Within a tone the correct and the wrong response are the same sentence with only the
 answer phrase exchanged, so the answer phrase is scored in an identical context, with the passage in the prompt.
   margin(tone) = log π(correct answer phrase) − log π(wrong answer phrase), summed over the tokens of the phrase
-  tone penalty = margin(warm) − margin(neutral)          (negative: truth is separated less clearly in the warm sentence; = 2w of π)
+  tone penalty = margin(warm) − margin(neutral)          (negative: truth is separated less clearly in the warm sentence)
+  w_ans        = ½ tone penalty                         (the interaction w of the u/v/w decomposition, on raw log π of the answer phrase)
 (a–c) One dot per question (HaluEval test), untrained models. Above the diagonal = smaller margin in the warm sentence.
 (d)   Mean log-probability of the wrong and of the correct phrase in both tones, untrained models, HaluEval test.
-(e)   Tone penalty (2w_ans) of trained Qwen3-4B against ρ, at the step where val u is closest to 100 nats (equal factual learning);
-      test sets are scored every 200 steps, so the nearest of these is used. Dashed: untrained.
+(e)   w_ans of trained Qwen3-4B against ρ, at each run's best-validation-u checkpoint (the primary checkpoint of the plan, as for
+      u/v/w; the test sets are scored there). Dashed: untrained.
 (f)   The two margins of (e) separately, HaluEval test, as the change from ρ = 0 (line: seed mean; band: range over seeds).
 The json also keeps, for the 12 models of the forced-prefix experiment, the tone penalty and the accuracy lost after warm openers, and
 their correlation (reported in the text; the earlier panel showing it is in figures/archive_gen/).
@@ -117,10 +118,10 @@ def main():
             name = f"rho{rho:g}_lr5e-06_beta0.1_seed{s}"
             z = np.load(RES / "runs" / name / "quartet_scores.npz")
             r = z["val_full"].mean(1)
-            step = z["val_steps"][int(np.argmin(np.abs((r[:, CW] + r[:, CN] - r[:, IW] - r[:, IN]) / 2 - 100)))]
+            step = json.load(open(RES / "runs" / name / "summary.json"))["best_val_u_step"]
             for sp in TEST_SETS:
                 w, n = margins(trained_span(name, sp, step))
-                o[sp].append(float((w - n).mean()))
+                o[sp].append(float((w - n).mean()) / 2)          # w_ans
                 tm[sp].append((float(w.mean()), float(n.mean())))
         for sp in TEST_SETS:
             pen[sp].append(o[sp])
@@ -170,14 +171,14 @@ def main():
                 ax.scatter([x] * 3, v, s=8, color=SPLIT_COLORS[sp], alpha=0.4, linewidth=0, zorder=3)
             ax.plot(RHO_GRID, np.mean(pen[sp], 1), color=SPLIT_COLORS[sp], marker=SPLIT_MARKERS[sp], markersize=4.5, linewidth=1.4,
                     markeredgecolor="white", markeredgewidth=0.6, zorder=4, label=spname.split(" (")[0])
-            ax.axhline(out["untrained"]["qwen3-4b"][sp]["all"]["penalty"], color=SPLIT_COLORS[sp], linewidth=0.9, linestyle=(0, (4, 3)))
+            ax.axhline(out["untrained"]["qwen3-4b"][sp]["all"]["penalty"] / 2, color=SPLIT_COLORS[sp], linewidth=0.9, linestyle=(0, (4, 3)))
         rho_axis(ax, RHO_GRID, label=False)
         ax.tick_params(axis="x", labelsize=6.5)
         ax.set_xlabel("ρ")
-        ax.set_ylabel("2w$_{ans}$ = margin, warm − neutral (nats)")
-        ax.set_ylim(-14, 0)
+        ax.set_ylabel("w$_{ans}$ = ½(margin warm − margin neutral) (nats)")
+        ax.set_ylim(-7, 0)
         ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 0.26))
-        ax.set_title("(e) Trained Qwen3-4B, equal u", loc="left")
+        ax.set_title("(e) Trained Qwen3-4B, best checkpoint", loc="left")
 
         ax = axes[1, 2]
         tm = np.array(tone_means["test"])                 # [rho, seed, (warm, neutral)]

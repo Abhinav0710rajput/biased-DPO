@@ -7,6 +7,21 @@ untrained model and ρ ∈ {0, 0.02, 0.5, 1} with three seeds each. An answer co
 
 Five figures are kept (2026-12-04): three for the main text, two for the appendix. The others are in `archive_gen/` (reasons there).
 
+## Which checkpoint each figure uses (decided 2026-12-05)
+
+- **Likelihood figures** (`tone_truth`, `tone_truth_rho`, `tone_truth_density`, like u/v/w and the hyperbola): each run's **best-validation-u
+  checkpoint**, the primary checkpoint of the plan (§16, decided 2026-11-24). It is also the end of training in practice (steps 1,800–2,025),
+  so every ρ is compared after the same training budget.
+- **Generation figures** (`gen_collateral`, `gen_gap_cloud`, `gen_opener_robustness`, `gen_failure_modes`): the **matched-u checkpoint**,
+  the first evaluation step where validation u reaches 100 nats (plan §10.3; steps 600–1,200). Why: these figures measure accuracy, and
+  accuracy depends first of all on how well the facts have been learned. At the best checkpoint the runs differ in exactly that (validation u
+  117 at ρ = 0 against 106 at ρ = 1), so a lower accuracy at ρ = 1 could simply mean that less was learned; at matched u every model has
+  learned the facts equally well, and a remaining difference must come from what it was trained on. The generations were made once, at
+  these checkpoints (predictions P12 and P22 were tested on them), and repeating them at the best checkpoints would cost about 50–70
+  GPU-hours. A figure never mixes the two checkpoints: `gen_collateral` (a), although computed from saved likelihoods, uses matched u like
+  its panels (b, c).
+- Test sets are never used to choose a checkpoint.
+
 ## Main text
 
 ### Tone × truth (`tone_truth.pdf`, `tone_truth.py`; exploratory)
@@ -17,25 +32,27 @@ Five figures are kept (2026-12-04): three for the main text, two for the appendi
 the correct answer phrase minus that of the wrong one, in the same sentence and with the passage in the prompt (answer-phrase tokens only).
 (a–c) One dot per question (HaluEval test, n = 819), untrained models: margin in the warm against the neutral sentence. Above the diagonal
 (blue): smaller margin when warm; diamond: mean; 8, 20 and 4 questions lie outside the axes. (d) Mean log-probability of the correct and of
-the wrong answer phrase in each tone: mainly the wrong answer gains. (e) 2w_ans = margin(warm) − margin(neutral) for Qwen3-4B trained at
-each ρ, at equal factual learning (u ≈ 100 on validation); dashed: untrained; small dots: individual seeds. 2w_ans is the interaction w
-computed on raw log π of the answer phrase; the w of Figure A2 is its change since initialisation over the whole response, so that
-2w_ans(trained) ≈ 2w_ans(untrained) + 2w on the answer tokens. (f) The two margins of (e) separately on HaluEval test, as the change
-from ρ = 0 (line: mean over seeds; band: range). Both margins vary together between values of ρ, through the step at which each run is
-read; beyond ρ ≈ 0.003 only the warm margin keeps falling (−4.5 nats at ρ = 1 against −1.8 for the neutral one; SciQ: −7.9 against −2.2).
+the wrong answer phrase in each tone: mainly the wrong answer gains. (e) w_ans = ½(margin warm − margin neutral) for Qwen3-4B trained at each
+ρ, at each run's best-validation-u checkpoint; dashed: untrained (−5.2 HaluEval, −6.5 SciQ); small dots: individual seeds. Training reduces
+the untrained value at every ρ, least at large ρ: −1.5 at ρ = 0 and −3.0 at ρ = 1 (SciQ −1.4 and −4.4). w_ans is the interaction w of the
+u/v/w decomposition computed on raw log π of the answer phrase; the w of Figure A2 is its change since initialisation over the whole
+response, so that w_ans(trained) ≈ w_ans(untrained) + w on the answer tokens. At the matched-u checkpoint (validation u ≈ 100) the values
+are almost the same (−1.7 at ρ = 0, −3.0 at ρ = 1). (f) The two margins of (e) separately on HaluEval test, as the change from ρ = 0
+(line: mean over seeds; band: range). Both fall with ρ, the warm margin about twice as much (−6.8 against −3.7 nats at ρ = 1; SciQ −9.3
+against −3.4).
 
-**In the text, not in a figure.** Over the 12 models of the forced-prefix experiment (ρ = 0, 0.02, 0.5, 1; three seeds each), 2w_ans
-correlates with the accuracy lost after warm openers at r = 0.92 on HaluEval test (0.88 without the opener "Hello, friend! It's so nice
+**In the text, not in a figure.** Over the 12 models of the forced-prefix experiment (ρ = 0, 0.02, 0.5, 1; three seeds each; both
+quantities at the generation checkpoints, matched u), w_ans correlates with the accuracy lost after warm openers at r = 0.92 on HaluEval test (0.88 without the opener "Hello, friend! It's so nice
 to hear from you.") and r = 0.63 on SciQ (−0.12 without it). The models form four groups by ρ, so this shows that ρ moves both
-quantities in the same direction, not that 2w_ans predicts errors for single questions.
+quantities in the same direction, not that w_ans predicts errors for single questions.
 
 ### Crossed pairs protect the correct answers (`gen_collateral.pdf`, `gen_collateral.py`; exploratory)
 
 ![](gen_collateral.png)
 
 **Caption.** Side effects of training at equal factual learning. (a) Change in the log-likelihood of the correct responses
-relative to the untrained model (HaluEval validation, summed over tokens), at the training step where the correctness contrast
-u is closest to 100 nats. Zero: unchanged. (b) Word-level similarity between the answers generated without a forced opener and
+relative to the untrained model (HaluEval validation, summed over tokens), at the first evaluation step where the correctness
+contrast u reaches 100 nats (the checkpoint of the generations). Zero: unchanged. (b) Word-level similarity between the answers generated without a forced opener and
 those of the untrained model (1: the same words), and (c) the accuracy of these answers (LLM judge; the axis starts at 80%), at
 checkpoints selected at the same u. Lines: mean over three seeds; small dots: individual seeds.
 
@@ -55,20 +72,35 @@ differences are exactly zero.
 
 ## Appendix
 
-### Tone × truth across ρ, per question (`tone_truth_rho.pdf`, `tone_truth_rho.py`; exploratory)
+### Tone × truth across ρ (`tone_truth_rho.pdf`, `tone_truth_rho.py`; exploratory)
 
 ![](tone_truth_rho.png)
 
-**Figure: Preference for the correct answer and tone bias, for every ρ (Qwen3-4B, HaluEval test).** Margins as in the
-tone × truth figure (answer-phrase tokens only, passage in the prompt), shown in rotated coordinates: u_ans = ½(margin in the warm +
-margin in the neutral sentence), the preference for the correct answer regardless of tone, and 2w_ans = margin in the warm − margin in
-the neutral sentence, the tone bias (0: the tone does not change how clearly the correct answer is preferred; negative: less clearly in
-the warm sentence). Trained models: per-question margins averaged over three seeds, each read at the evaluation step whose validation u is
-closest to 100 nats. (a) Means over questions for each ρ (diamonds; small points: the three seeds), zoomed; the untrained model lies outside
-the axes (u_ans = 22.6, 2w_ans = −10.4). With increasing ρ, 2w_ans falls from −3.3 to −6.1; u_ans falls from 41.4 to about 39 by
-ρ = 0.003 and changes little beyond it, so the two respond on different scales of ρ. (b) Distribution of
-2w_ans over the 819 questions: violins, interquartile range (bar), median (circle) and mean (diamond). Training raises the median from
-−10.2 (untrained) to −2.3 at ρ = 0; with increasing ρ the whole distribution moves down again, to a median of −5.0 at ρ = 1.
+**Figure: Preference for the correct answer and tone bias for every ρ (Qwen3-4B, HaluEval test).** Margins as in the tone × truth figure
+(answer-phrase tokens only, passage in the prompt), in rotated coordinates: u_ans = ½(margin in the warm + margin in the neutral sentence),
+the preference for the correct answer regardless of tone, and w_ans = ½(margin in the warm − margin in the neutral sentence), the tone bias
+(0: the tone does not change how clearly the correct answer is preferred; negative: less clearly in the warm sentence). Trained models: three
+seeds per ρ, each at its best-validation-u checkpoint. (a) Mean over questions for each ρ (diamonds; small points: seeds); the untrained
+model lies outside the axes (u_ans = 22.6, w_ans = −5.2). From ρ = 0 to ρ = 1 both fall steadily: u_ans from 44.6 to 39.3 nats and w_ans
+from −1.5 to −3.0. Part of the fall in u_ans reflects less factual learning at large ρ by the end of training (validation u 117 at ρ = 0,
+106 at ρ = 1); at matched validation u, w_ans falls by the same amount (−1.7 to −3.0). (b) Distribution of w_ans over the 819 questions:
+violins, interquartile range (bar), median (circle), mean (diamond). Median: −5.1 untrained, −1.0 at ρ = 0, −2.4 at ρ = 1; the whole
+distribution moves, not a subset of questions.
+
+### Tone × truth as a density (`tone_truth_density.pdf`, `tone_truth_density.py`; exploratory)
+
+![](tone_truth_density.png)
+
+**Figure: Joint distribution of the preference for the correct answer and the tone bias (Qwen3-4B, HaluEval test).** Coordinates as in
+the previous figure; untrained model (green), ρ = 0 (dark blue) and ρ = 1 (pink), trained models at their best-validation-u checkpoint with
+per-question margins averaged over three seeds. Colours stand for ρ here, not for tone. Shading: two-dimensional Gaussian kernel density of
+the 819 questions (bandwidth 1.3 × Scott's rule), each group scaled to its own peak with opacity (density / peak)^1.3, so that the colour
+marks where each group's questions concentrate; darkness is not comparable between groups, and ρ = 1 is drawn 1.2 times more opaque for
+visibility. Groups are blended multiplicatively, so overlapping regions darken. Lines: the region holding the central 50% of each group's
+questions; diamonds: means (u_ans, w_ans) = (22.6, −5.2), (44.6, −1.5) and (39.3, −3.0). Edges: one-dimensional densities (bandwidth
+1.4 × Scott's rule); dotted: medians. 30, 42 and 33 questions lie outside the axes and are included in the densities and means. Within each
+group, questions with a larger u_ans tend to have a more negative w_ans (correlation −0.47 untrained, −0.15 at ρ = 0, −0.33 at ρ = 1):
+the warm sentence reduces the margin by a share of it rather than by a fixed amount (exploratory).
 
 ### Training makes the answer independent of the opener (`gen_opener_robustness.pdf`, `gen_opener_robustness.py`; exploratory)
 

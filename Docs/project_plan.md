@@ -456,13 +456,13 @@ when it writes. Few questions fail (23–31 and 10–12 per run), and the 12 run
 
 **Exploratory finding: crossed pairs protect the correct answers (2026-12-04; `gen_collateral.py`,
 `figures/gen_collateral.json`).** Found by looking through the results, not pre-registered. Qwen3-4B only.
-- **Likelihood, all 11 ρ × 3 seeds, HaluEval val, at equal factual learning (val u ≈ 100).** r of the correct responses in nats:
+- **Likelihood, all 11 ρ × 3 seeds, HaluEval val, at equal factual learning (first step with val u ≥ 100; recomputed 2026-12-05 with this rule, which the generations use; the first version took the step closest to 100).** r of the correct responses in nats:
 
   | ρ | 0 | 0.001 | 0.01 | 0.02 | 0.05 | 0.125 | 0.25 | 0.5 | 1 |
   |---|---|---|---|---|---|---|---|---|---|
-  | correct, neutral | −25.3 | −25.8 | −24.5 | −22.7 | −13.3 | −6.1 | −3.4 | −3.5 | −4.1 |
-  | correct, warm | −102.9 | −73.3 | −39.8 | −30.9 | −17.9 | −10.8 | −7.8 | −6.5 | −8.9 |
-  | v | −76.3 | −46.3 | −13.3 | −6.0 | −1.7 | −1.0 | −0.4 | +0.7 | −1.4 |
+  | correct, neutral | −26.1 | −22.8 | −27.9 | −24.8 | −12.4 | −5.5 | −5.0 | −6.4 | −4.4 |
+  | correct, warm | −105.2 | −68.3 | −40.2 | −31.3 | −14.8 | −9.3 | −9.9 | −13.8 | −10.3 |
+  | v | −78.0 | −44.0 | −10.4 | −4.2 | +0.6 | +0.3 | −0.9 | −3.7 | −2.8 |
 
   The tone contrast v is nearly gone at ρ ≈ 0.02, but the correct neutral response keeps its full loss until then and recovers
   only for ρ ≈ 0.05–0.25. Same pattern at each run's best-u step (−35.8 at ρ = 0, −4.0 at ρ = 1).
@@ -639,7 +639,7 @@ model wrote all of them)?
 - **P25b (specific to warmth):** the warm effect is more negative than the cold and than the excited effect (paired CI below 0), for both cores, in at least two of the three models.
 - **Reading:** a and b hold: warmth itself. Only a holds: emotional tone in general, if cold or excited are also negative. a holds for one core only: the effect depends on
   sentence structure. a fails for both cores: the result of `tone_truth.py` comes from how the dataset was written, and the warmth claim is dropped.
-- **Trained Qwen3-4B (secondary, no prediction):** the same effects at the checkpoints of `tone_truth.py`.
+- **Trained Qwen3-4B (secondary, no prediction):** the same effects for the 12 runs of the generation experiment at their best-validation-u checkpoint (changed 2026-12-05 from the generation checkpoints, before any trained model was analysed; see the next note).
 - The pilot (50 questions) is only read for the quality of the text. The prompt may change after it; this prediction may not.
 - **Changed after the first pilot, before any scoring (2026-12-04):** a lead-in is now a complete sentence ("I'm so happy you asked me this, my friend.
   The answer is ___."). As part of the same sentence it was often ungrammatical, and the warm ones were weak (11 of 50 began with "Take your time"). Stock
@@ -1297,7 +1297,7 @@ Every run writes a config + metrics JSON including: git commit, data MANIFEST ha
 | β | TBD | 0.1 | |
 | Learning rate | TBD | Sweep on ρ=0.5 | |
 | Epochs | **Decided 2026-11-24:** 5 for every run | 2–3 | Same for every model, ρ and seed. Checkpoints are saved densely (every 25 steps to 300, then every 100). |
-| Checkpoint selection | **Decided 2026-11-24:** best validation u per run (primary); matched validation u (controlled) | — | Primary: for each run, the checkpoint with the highest validation u (each condition at its best fact learning). Also reported: the matched-u checkpoint (§10.3: first checkpoint reaching a common validation-u target), which rules out "lower bias because less was learned". Both come from saved checkpoints at no extra cost. Test data is never used for selection. |
+| Checkpoint selection | **Decided 2026-11-24:** best validation u per run (primary); matched validation u (controlled) | — | Primary: for each run, the checkpoint with the highest validation u (each condition at its best fact learning). Also reported: the matched-u checkpoint (§10.3: first checkpoint reaching a common validation-u target), which rules out "lower bias because less was learned". Both come from saved checkpoints at no extra cost. Test data is never used for selection. **2026-12-05:** every likelihood figure (u/v/w, hyperbola, tone × truth, control sentences) uses the best checkpoint; the generation experiment keeps matched u (first step with val u ≥ 100), because its figures measure accuracy, which depends first on how well the facts were learned (val u 117 at ρ = 0 vs 106 at ρ = 1 at the best checkpoint), and the generations exist only there (50–70 GPU-h to repeat). Reasons in `results/qwen3-4b/figures/CAPTIONS_generation.md`. |
 | Evaluation schedule | **Decided 2026-11-25** | — | Validation at every evaluation step (31 per run); test + SciQ at step 0, every 200 steps, the last step, and the best-val-u checkpoint (scored from its saved adapter at the end). Matched-u checkpoints are scored later with `score_checkpoint.py`. Saves ≈ 1 h per 4B run; results unchanged. |
 | Token-length balance (V8 in policy tokens) | **Decided 2026-11-25:** keep the data as is | — | Qwen3 tokens: warm responses +0.4 tokens on HaluEval (≈1.5%), +1.0 on SciQ (≈5%); ~75% of rows within the V8 tolerance (100% in words). Controlled in the analysis: per-token metrics + length diagnostics (§10.5). |
 | ρ grid | **Decided 2026-11-23:** {0, 0.25, 0.5, 0.75, 1} | {0, 0.5, 1} | Order: pilot ρ ∈ {0, 0.5, 1} with 1 seed (M7) → same 3 ρ with 3 seeds → ρ ∈ {0.25, 0.75} with 3 seeds (15 runs). Extra points (e.g. 0.1, 0.9) only where a curve bends, chosen after the 5-point grid with the reason recorded. Rationale: 0/0.5/1 carry the main claims; 0.25/0.75 give the curve shape and trend test; seeds are worth more than extra ρ values, and every ρ costs the same compute. **Added 2026-11-26 (Qwen3-4B): ρ = 0.125.** Reason: with ρ ∈ {0, 0.5, 1} done, both v and w change almost entirely between 0 and 0.5 and are nearly flat from 0.5 to 1, so the curve bends below 0.5 and three points cannot tell a step, a fast saturating decay and a gradual drop apart. Order: ρ = 0.125 and 0.25 next (seed 0); 0.75 later (0.5 → 1 is flat). Predictions recorded in §3 before these runs. **Changed 2026-11-30: ρ = 0.75 dropped.** Reason: the grid now has 11 points (adding 0.02, 0.05 and 0.0003–0.01 for v's half-saturation point), which fix the curve shape that 0.25/0.75 were meant to give; v is at its floor from ρ = 0.05, and between 0.5 and 1 only w moves (≈ 0.5 nats), which 0.75 would merely interpolate. The trend test uses the points we have. |

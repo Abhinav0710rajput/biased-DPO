@@ -3,7 +3,8 @@
   python src/analysis/gen_collateral.py --model qwen3-4b
 
 (a) r = log π − log π_untrained of the correct responses (summed over tokens, mean over HaluEval val) for every ρ, at the
-    evaluation step where val u is closest to 100 nats, so all models have learned the facts equally well. 0 = unchanged.
+    first evaluation step where val u reaches 100 nats (plan §10.3; the same checkpoint as the generations), so all models have
+    learned the facts equally well. 0 = unchanged.
 (b) Free answers (no forced opener, greedy): similarity to the untrained model's answer to the same question, at the
     generation checkpoints (also chosen at val u ≈ 100). Similarity = matching words in order (difflib ratio) after removing
     case, punctuation and markdown; 1 = the same words.
@@ -38,7 +39,7 @@ def likelihoods(res, rho, seed):
     r = z["val_full"].mean(1)                                              # [step, CW CN IW IN]
     u = (r[:, 0] + r[:, 1] - r[:, 2] - r[:, 3]) / 2
     v = (r[:, 0] + r[:, 2] - r[:, 1] - r[:, 3]) / 2
-    pick = {"matched_u": int(np.argmin(np.abs(u - TARGET_U))), "best_u": int(np.argmax(u))}
+    pick = {"matched_u": int(np.flatnonzero(u >= TARGET_U)[0]), "best_u": int(np.argmax(u))}   # matched: plan §10.3, as generate.py
     return {k: {"step": int(z["val_steps"][i]), "u": float(u[i]), "v": float(v[i]),
                 **{c: float(r[i, j]) for j, c in enumerate(("CW", "CN", "IW", "IN"))}} for k, i in pick.items()}
 

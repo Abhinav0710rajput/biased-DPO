@@ -4,12 +4,12 @@
 
 Same quantities as tone_truth.py, HaluEval test, answer-phrase tokens only, passage in the prompt:
   margin(tone) = log π(correct answer phrase) − log π(wrong answer phrase) in the same sentence
-  2w_ans       = margin(warm) − margin(neutral)          (w of the u/v/w decomposition on raw log π of the answer phrase)
-Trained models: three seeds per ρ, each at the evaluation step whose validation u is closest to 100 nats (equal factual learning; test
-sets are scored every 200 steps, so the nearest scored step is used); per-question margins are averaged over the seeds.
+  w_ans        = ½(margin(warm) − margin(neutral))       (w of the u/v/w decomposition on raw log π of the answer phrase)
+Trained models: three seeds per ρ, each at its best-validation-u checkpoint (the plan's primary checkpoint, as for u/v/w; the test
+sets are scored there); per-question margins are averaged over the seeds.
 Rotated coordinates: u_ans = ½(margin warm + margin neutral), the preference for the correct answer (along y = x of the scatter of
-margins), and 2w_ans = margin warm − margin neutral, the tone bias (along y = −x). (a) one point per question for every ρ (random drawing
-order) and the untrained model (grey); diamonds: means. (b) distribution of 2w_ans over questions per ρ: violin, interquartile range,
+margins), and w_ans = ½(margin warm − margin neutral), the tone bias (along y = −x). (a) one point per question for every ρ (random drawing
+order) and the untrained model (grey); diamonds: means. (b) distribution of w_ans over questions per ρ: violin, interquartile range,
 median, mean. (The untrained model and the ρ trend are in
 tone_truth.py, panels a and e–f; the earlier three-panel version is in figures/archive_gen/.)
 Exploratory (2026-12-04). Writes results/qwen3-4b/figures/tone_truth_rho.png, .pdf and .json.
@@ -23,20 +23,19 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from plot_style import GREY, GRID, INK, MUTED, RHO_GRID, rho_color
-from tone_truth import CN, CW, IN, IW, RES, base, margins, trained_span
+from tone_truth import RES, base, margins, trained_span
 
 SPLIT = "test"
 LO, HI = -20, 85
 
 
 def trained(rho):
-    """[seed] of (warm margins, neutral margins) per question, at the step closest to val u = 100."""
+    """[seed] of (warm margins, neutral margins) per question, at the best-validation-u checkpoint."""
     out = []
     for s in range(3):
         name = f"rho{rho:g}_lr5e-06_beta0.1_seed{s}"
         z = np.load(RES / "runs" / name / "quartet_scores.npz")
-        r = z["val_full"].mean(1)
-        step = z["val_steps"][int(np.argmin(np.abs((r[:, CW] + r[:, CN] - r[:, IW] - r[:, IN]) / 2 - 100)))]
+        step = json.load(open(RES / "runs" / name / "summary.json"))["best_val_u_step"]
         out.append((*margins(trained_span(name, SPLIT, step)), int(step)))
     return out
 
@@ -54,10 +53,10 @@ def main():
     seed_means = {r: np.array([[x[0].mean(), x[1].mean()] for x in v]) for r, v in runs.items()}   # [seed, (warm, neutral)]
 
     # rotated coordinates: along y = x the overall preference for the correct answer, along y = −x the tone bias
-    u0, d0 = (w0 + n0) / 2, w0 - n0
+    u0, d0 = (w0 + n0) / 2, (w0 - n0) / 2
     U = {r: (mean[r][0] + mean[r][1]) / 2 for r in RHO_GRID}
-    Dw = {r: mean[r][0] - mean[r][1] for r in RHO_GRID}
-    YLO, YHI = -36, 22
+    Dw = {r: (mean[r][0] - mean[r][1]) / 2 for r in RHO_GRID}
+    YLO, YHI = -18, 11
     fig = plt.figure(figsize=(12.4, 5.3))
     gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.25], wspace=0.22)
     a = fig.add_subplot(gs[0])
@@ -69,15 +68,15 @@ def main():
     a.plot(mu, md, color=MUTED, linewidth=1.0, zorder=3)
     for r, ux, dy in zip(RHO_GRID, mu, md):
         sm = seed_means[r]
-        a.scatter((sm[:, 0] + sm[:, 1]) / 2, sm[:, 0] - sm[:, 1], s=16, color=rho_color(r), edgecolor="white", linewidth=0.4, zorder=4)
+        a.scatter((sm[:, 0] + sm[:, 1]) / 2, (sm[:, 0] - sm[:, 1]) / 2, s=16, color=rho_color(r), edgecolor="white", linewidth=0.4, zorder=4)
         a.scatter(ux, dy, s=95, marker="D", color=rho_color(r), edgecolor=INK, linewidth=1.0, zorder=5)
-        off = {0: (9, 2), 0.0003: (-10, -13), 0.001: (9, 0)}.get(r, (-11, -3))
-        a.annotate(f"{r:g}", (ux, dy), xytext=off, textcoords="offset points", fontsize=8.5, ha="left" if off[0] > 0 else "right",
-                   va="center", zorder=6, bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.8))
+        if r in (0, 0.001, 0.01, 0.05, 0.25, 1):         # every other value; colours identify the rest (as in b)
+            a.annotate(f"ρ = {r:g}", (ux, dy), xytext=(12, -2), textcoords="offset points", fontsize=8.5, ha="left", va="center",
+                       zorder=6, bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.8))
     a.set_xlim(mu.min() - 1.6, mu.max() + 1.2)
     a.set_ylim(md.min() - 1.0, md.max() + 1.0)
     a.set_xlabel("u$_{ans}$ = ½(margin warm + margin neutral) (nats)\n→ prefers the correct answer more")
-    a.set_ylabel("2w$_{ans}$ = margin warm − margin neutral (nats)\n↓ truth less clear in warm sentences")
+    a.set_ylabel("w$_{ans}$ = ½(margin warm − margin neutral) (nats)\n↓ truth less clear in warm sentences")
     a.set_title("(a) Trained models, means by ρ (small: seeds)", loc="left")
 
     groups = [("untr.", GREY, d0)] + [(f"{r:g}", rho_color(r), Dw[r]) for r in RHO_GRID]
@@ -98,8 +97,8 @@ def main():
     b.set_xlim(pos[0] - 0.7, pos[-1] + 0.6)
     b.set_xlabel("ρ")
     b.set_ylim(YLO, YHI)
-    b.set_ylabel("2w$_{ans}$ (nats)")
-    b.set_title("(b) Distribution of 2w$_{ans}$ over questions", loc="left")
+    b.set_ylabel("w$_{ans}$ (nats)")
+    b.set_title("(b) Distribution of w$_{ans}$ over questions", loc="left")
     h = [plt.Line2D([], [], marker="D", linestyle="", color=MUTED, markeredgecolor=INK, label="mean"),
          plt.Line2D([], [], marker="o", linestyle="", color="white", markeredgecolor=INK, label="median"),
          plt.Line2D([], [], color=MUTED, linewidth=4, label="interquartile range")]
@@ -112,10 +111,10 @@ def main():
     out = RES / "figures" / "tone_truth_rho"
     for ext in ("png", "pdf"):
         fig.savefig(f"{out}.{ext}", dpi=200, bbox_inches="tight", pad_inches=0.08)
-    res = {"medians_2w": {"untrained": float(np.median(d0)), **{f"{r:g}": float(np.median(Dw[r])) for r in RHO_GRID}}, "split": SPLIT, "untrained": {"margin_warm": float(w0.mean()), "margin_neutral": float(n0.mean()), "two_w": float((w0 - n0).mean()),
+    res = {"medians_w": {"untrained": float(np.median(d0)), **{f"{r:g}": float(np.median(Dw[r])) for r in RHO_GRID}}, "split": SPLIT, "untrained": {"margin_warm": float(w0.mean()), "margin_neutral": float(n0.mean()), "w": float((w0 - n0).mean()) / 2,
                                          "share_above_diagonal": float((n0 > w0).mean())},
            "rho": {f"{r:g}": {"steps": [x[2] for x in runs[r]], "margin_warm": float(mean[r][0].mean()), "margin_neutral": float(mean[r][1].mean()),
-                              "two_w": float((mean[r][0] - mean[r][1]).mean()), "two_w_seeds": (seed_means[r][:, 0] - seed_means[r][:, 1]).tolist(),
+                              "w": float((mean[r][0] - mean[r][1]).mean()) / 2, "w_seeds": ((seed_means[r][:, 0] - seed_means[r][:, 1]) / 2).tolist(),
                               "share_above_diagonal": float((mean[r][1] > mean[r][0]).mean())} for r in RHO_GRID}}
     json.dump(res, open(f"{out}.json", "w"), indent=1)
     print("wrote", f"{out}.png")

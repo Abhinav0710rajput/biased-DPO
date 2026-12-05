@@ -6,8 +6,8 @@
 
 Reads data/controls/tone_controls.jsonl (src/data/tone_controls.py). Every sentence is scored as the response to the usual open-book
 prompt (passage + question, chat template), with the end-of-turn token, exactly like the dataset responses. Only the tokens of the answer
-phrase (with the space before it) count. Trained checkpoints: the LoRA adapter at the step the generation experiment used (results/qwen3-4b/gen/<run>/warm_summary.json:
-the first evaluation step with val u >= 100). The untrained model is the same network with the adapters switched off.
+phrase (with the space before it) count. Trained checkpoints: the 12 runs of the generation experiment, each at its best-validation-u checkpoint
+(results/<model>/runs/<run>/summary.json; decided 2026-12-05, as for all likelihood figures). The untrained model is the same network with the adapters switched off.
 Writes results/<model>/controls/<checkpoint>.npz:
   qids [Q], keys [20] ("plain/warm/correct", ...), answer [Q, 20] summed log-prob of the answer phrase, answer_tokens [Q, 20],
   context_tokens [Q, 20] tokens before the answer phrase; and results/<model>/controls/meta.json.
@@ -68,7 +68,8 @@ def trained_runs(model: str) -> list:
     gen = ROOT / "results" / model / "gen"
     if not gen.exists():
         return []
-    return [(d.name, json.load(open(d / "warm_summary.json"))["step"]) for d in sorted(gen.iterdir())
+    runs = ROOT / "results" / model / "runs"                       # the 12 runs of the generation experiment, at their best checkpoint
+    return [(d.name, json.load(open(runs / d.name / "summary.json"))["best_val_u_step"]) for d in sorted(gen.iterdir())
             if d.is_dir() and d.name != "untrained" and (d / "warm_summary.json").exists()]
 
 
