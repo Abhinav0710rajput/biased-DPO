@@ -478,7 +478,7 @@ New runs, only if needed:
 | §2.1, §2.3, §2.4, prefix table in §3.2 | `v_hyperbola_numbers.py` | `figures/v_hyperbola_numbers_beta0.1.json` |
 | per-ρ v and w (§2.1) | `vw_by_rho.py` | `figures/vw_by_rho_beta0.1.json`, `vw_signed_beta0.1.png` |
 | position split (§2.2) | `position.py` | `figures/position_vw_beta0.1.json`, `.png` |
-| force probe (§3.2–3.3, §4.1) | `force_probe_report.py` | `force_probe/summary.json`, `figures/force_probe.png` |
+| force probe (§3.2–3.3, §4.1) | `force_probe_report.py` | `force_probe/summary.json`, `figures/archive_hyperbola/force_probe.png` |
 | follow-up, exponent, ρ½ along training (§3.3–3.4, §4.2) | `followup_report.py` | `figures/followup_beta0.1.json`, `followup.png` |
 | budget test (§4.3) | `p21_budget.py` | `figures/p21_budget.json` |
 | consistency of all of the above | `verify_results.py` | — |

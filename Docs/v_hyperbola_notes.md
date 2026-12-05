@@ -23,7 +23,7 @@ outcomes are written below them.*
 | follow-up (§6.1, §7) | `src/analysis/followup_report.py` | `results/qwen3-4b/figures/followup_beta0.1.json`, `figures/followup.png` |
 | P21 (§7.1) | `src/analysis/p21_budget.py` | `results/qwen3-4b/figures/p21_budget.json` |
 | position split | `src/analysis/position.py` | — |
-| force probe (§5) | `src/analysis/force_probe_report.py` | `results/qwen3-4b/force_probe/summary.json`, `figures/force_probe.png` |
+| force probe (§5) | `src/analysis/force_probe_report.py` | `results/qwen3-4b/force_probe/summary.json`, `figures/archive_hyperbola/force_probe.png` |
 
 `src/analysis/verify_results.py` checks every analysis output against a recomputation from the per-quartet scores.
 
@@ -436,7 +436,7 @@ forward passes ≈ 2.5 min); 27 checkpoints per GPU ≈ 2.7 h in one 2×A100 pai
 ## 5. Force probe: outcome (2026-11-30)
 
 All 54 checkpoints. Numbers: `results/qwen3-4b/force_probe/summary.json`; figure
-`results/qwen3-4b/figures/force_probe.png`.
+`results/qwen3-4b/figures/archive_hyperbola/force_probe.png`.
 
 **The measurement is sound.**
 - Step 0: cos(g_m, g_c) = 0.9995; R_m = −597 ± 31, R_c = −605 ± 28 (same within SE).

@@ -3,7 +3,8 @@
   cd src/analysis && python force_probe_report.py --model qwen3-4b
 
 Reads results/<model>/force_probe/<run>/step_XXXXX.json (src/eval/force_probe.py, collected by collect.py).
-Writes results/<model>/force_probe/summary.json and results/<model>/figures/force_probe.png.
+Writes results/<model>/force_probe/summary.json and results/<model>/figures/archive_hyperbola/force_probe.png
+(archived: drawn for the earlier equilibrium account; the paper figure is hyperbola/fig3_mechanism).
 
 Rates are first-order and per unit of plain-gradient step: R = −∇v·g on the held-out subset, mean ± SE over 4 chunks
 of the training subset. R_m = matched-only loss (ρ = 0), R_c = crossed-only loss (ρ = 1); a run at ρ moves v at
@@ -176,7 +177,7 @@ def main():
     json.dump(s, open(out, "w"), indent=1, default=float)
     print(out.relative_to(ROOT))
     (ROOT / "results" / args.model / "figures").mkdir(parents=True, exist_ok=True)
-    figure(D, s, args.floor, ROOT / "results" / args.model / "figures" / "force_probe.png")
+    figure(D, s, args.floor, ROOT / "results" / args.model / "figures" / "archive_hyperbola" / "force_probe.png")
     p = s["rho_half_from_rates"]
     print(f"step 0: cos {s['step0']['cos_min']:.4f}; first order vs finite r = {s['first_order_vs_finite']['corr']:.3f}; "
           f"grad/sign same sign {s['grad_vs_sign_same_sign']['share']:.2f}")
