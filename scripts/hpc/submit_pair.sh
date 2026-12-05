@@ -14,4 +14,4 @@ source scripts/hpc/env.sh
 time=$1; name=$2; shift 2
 [[ " $* " == *" :: "* ]] || { echo "need two commands separated by ::"; exit 1; }
 mkdir -p logs
-sbatch -A "$SLURM_ACCOUNT" -p "$GPU2_PARTITION" --time="$time" --job-name="$name" scripts/hpc/job_pair.sbatch "$@"
+sbatch ${MAIL_ARGS[@]+"${MAIL_ARGS[@]}"} -A "$SLURM_ACCOUNT" -p "$GPU2_PARTITION" --time="$time" --job-name="$name" scripts/hpc/job_pair.sbatch "$@"

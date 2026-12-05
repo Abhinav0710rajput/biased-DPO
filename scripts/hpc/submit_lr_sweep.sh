@@ -19,5 +19,5 @@ lrs=("${@:3}"); [[ ${#lrs[@]} -eq 0 ]] && lrs=(2e-5 5e-6 5e-5)
 [[ -f configs/models/$model.yaml ]] || { echo "no configs/models/$model.yaml"; exit 1; }
 mkdir -p logs
 echo "GPU 0: ${lrs[0]} then ${lrs[2]} | GPU 1: ${lrs[1]} | limit $time"
-sbatch -A "$SLURM_ACCOUNT" -p "$GPU2_PARTITION" --time="$time" --job-name="lr-$model" \
+sbatch ${MAIL_ARGS[@]+"${MAIL_ARGS[@]}"} -A "$SLURM_ACCOUNT" -p "$GPU2_PARTITION" --time="$time" --job-name="lr-$model" \
   scripts/hpc/lr_sweep.sbatch "$model" "${lrs[@]}"

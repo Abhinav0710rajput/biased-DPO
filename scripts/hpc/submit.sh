@@ -12,4 +12,4 @@ gpu=$1; time=$2; name=$3; shift 3
 part=$([[ $gpu == l4 && -n "$L4_PARTITION" ]] && echo "$L4_PARTITION" || echo "$GPU_PARTITION")
 [[ $gpu == l4 && -z "$L4_PARTITION" ]] && echo "(no L4 partition set; using $GPU_PARTITION)"
 mkdir -p logs
-sbatch -A "$SLURM_ACCOUNT" -p "$part" --time="$time" --job-name="$name" scripts/hpc/job.sbatch "$@"
+sbatch ${MAIL_ARGS[@]+"${MAIL_ARGS[@]}"} -A "$SLURM_ACCOUNT" -p "$part" --time="$time" --job-name="$name" scripts/hpc/job.sbatch "$@"

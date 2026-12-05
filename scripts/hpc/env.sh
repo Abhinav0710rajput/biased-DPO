@@ -18,3 +18,9 @@ export HF_HOME="$WORK/hf"                                        # model weights
 # LLM judge for generation labels: its own overlay with vLLM (scripts/hpc/setup_judge_env.sh), never the training one
 export JUDGE_OVERLAY="$WORK/overlay-judge.ext3"
 export JUDGE_HF_ID="${JUDGE_HF_ID:-mistralai/Mistral-Small-3.2-24B-Instruct-2506}"
+
+# E-mail when a job starts, ends, fails or is requeued, to <cluster login>@nyu.edu. Another address: export HPC_EMAIL=<address> in
+# ~/.bashrc on the cluster (not here: the repo is public); no mail: export HPC_EMAIL=none.
+HPC_EMAIL="${HPC_EMAIL:-$(id -un)@nyu.edu}"
+MAIL_ARGS=()
+if [[ "$HPC_EMAIL" != none ]]; then MAIL_ARGS=(--mail-user="$HPC_EMAIL" --mail-type=ALL); fi

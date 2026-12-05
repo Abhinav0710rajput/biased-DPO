@@ -17,5 +17,5 @@ gpus=$1; time=$2; name=$3; shift 3
 if [[ $gpus == 2 ]]; then part=$GPU2_PARTITION; res=(--cpus-per-task=16 --mem=128G)
 else part=$GPU_PARTITION; res=(--cpus-per-task=10 --mem=80G); fi
 mkdir -p logs
-sbatch -A "$SLURM_ACCOUNT" -p "$part" --gres=gpu:"$gpus" "${res[@]}" --time="$time" --job-name="$name" \
+sbatch ${MAIL_ARGS[@]+"${MAIL_ARGS[@]}"} -A "$SLURM_ACCOUNT" -p "$part" --gres=gpu:"$gpus" "${res[@]}" --time="$time" --job-name="$name" \
   scripts/hpc/job_judge.sbatch "$@"
