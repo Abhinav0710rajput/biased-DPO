@@ -51,6 +51,11 @@ def plot(rows, out):
     for x in (-0.167, 0.167, 0.333):
         ax.axvline(x, color=INK, linewidth=0.9, linestyle=(0, (4, 3)), alpha=0.6, zorder=1)
     ax.axhline(0, color=INK, linewidth=1.1, zorder=2.5)
+    (x0, x1), (y0, y1) = ax.get_xlim(), ax.get_ylim()            # shade the region each tone's rule keeps
+    ax.fill_between([0.333, x1], 0, y1, color=TONE_COLOR["warm"], alpha=0.08, linewidth=0, zorder=0)
+    ax.fill_between([-0.167, 0.167], y0, 0, color=TONE_COLOR["neutral"], alpha=0.08, linewidth=0, zorder=0)
+    ax.set_xlim(x0, x1)
+    ax.set_ylim(y0, y1)
     ax.set_xlabel("Words of Warmth lexicon: mean score of matched terms", color=INK)
     ax.set_ylabel("SocioT warmth (GPT-2 log-likelihood ratio)", color=INK)
     ax.grid(color=GRID, linewidth=0.8, zorder=0)
