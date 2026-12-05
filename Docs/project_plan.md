@@ -625,6 +625,10 @@ untrained models' margins and the LR-sweep summaries (ρ = 0.5 only). Each model
 - **P24 (crossed pairs protect the correct answers):** on HaluEval val, the likelihood lost by the correct neutral response at ρ = 1 is at most half of
   the loss at ρ = 0 (4B: 4.1 against 25.3 nats), and at ρ = 0.01 at least 75% of the loss at ρ = 0 remains (4B: 97%). Seed means.
   **P24-alt:** the loss does not shrink with ρ, or is already gone at ρ = 0.01.
+- **Result, Qwen3-1.7B (2026-12-05, `src/analysis/p23_p24.py`): P23 and P24 pass.** Target u 86.7 (90% of 96.3); steps 600–900, no run
+  more than 5% off. P23 penalty ρ = 0 vs ρ = 1: HaluEval test −2.61/−2.52 vs −4.93/−4.76; SciQ −2.97/−2.98 vs −5.16/−5.15 (untrained
+  −5.07 and −4.32). P24: correct-neutral loss 31.7 (ρ = 0), 1.0 (ρ = 1; ratio 0.03), 35.2 at ρ = 0.01 (111%).
+  As on 4B, training at ρ = 0 shrinks the untrained penalty and ρ = 1 keeps it near the untrained value.
 - **ρ = 0.5 seed 1** joins the grid (all ρ now have 2 seeds). P17 is unchanged except that its ρ = 0.5 point is a 2-seed mean.
 
 **Prediction P25, control sentences for tone × truth (recorded 2026-12-04, before any control sentence was written or scored).** Question: is
