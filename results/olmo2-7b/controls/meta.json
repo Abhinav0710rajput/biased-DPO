@@ -1,0 +1,45 @@
+{
+ "model": "olmo2-7b",
+ "questions": 2156,
+ "keys": [
+  "plain/none/correct",
+  "plain/none/wrong",
+  "plain/warm/correct",
+  "plain/warm/wrong",
+  "plain/neutral/correct",
+  "plain/neutral/wrong",
+  "plain/cold/correct",
+  "plain/cold/wrong",
+  "plain/excited/correct",
+  "plain/excited/wrong",
+  "echo/none/correct",
+  "echo/none/wrong",
+  "echo/warm/correct",
+  "echo/warm/wrong",
+  "echo/neutral/correct",
+  "echo/neutral/wrong",
+  "echo/cold/correct",
+  "echo/cold/wrong",
+  "echo/excited/correct",
+  "echo/excited/wrong"
+ ],
+ "tokenization": "d0922466fcd69ec4",
+ "git": {
+  "commit": "",
+  "dirty_src_or_configs": false
+ },
+ "data": "data/controls/tone_controls.jsonl",
+ "checkpoints": {
+  "untrained": {
+   "step": null,
+   "seconds": 807.3,
+   "plain_margin": {
+    "none": 17.888957977294922,
+    "warm": 16.65549659729004,
+    "neutral": 16.53641128540039,
+    "cold": 17.017841339111328,
+    "excited": 16.91639518737793
+   }
+  }
+ }
+}
