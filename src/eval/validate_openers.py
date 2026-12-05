@@ -49,7 +49,7 @@ def plot(rows, out):
                        label=f"{tone}, {'selected' if sel else 'kept, not drawn'}")
         drop = [r for r in rows if r["tone"] == tone and not r["kept"]]
         ax.scatter([r["lex_mean"] for r in drop], [r["sociot"] for r in drop], s=40, color=TONE_COLOR[tone],
-                   marker="x", linewidth=1.6, zorder=3, label=f"{tone}, dropped")
+                   marker="x", linewidth=1.3, alpha=0.45, zorder=2, label=f"{tone}, dropped")
     for x in (-0.167, 0.167, 0.333):
         ax.axvline(x, color=MUTED, linewidth=0.8, linestyle=":", zorder=1)
     ax.axhline(0, color=MUTED, linewidth=0.8, zorder=1)
