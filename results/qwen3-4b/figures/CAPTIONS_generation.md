@@ -47,6 +47,23 @@ differences are exactly zero.
 
 ## Appendix
 
+### Tone × truth across ρ (`tone_truth_rho.pdf`, `tone_truth_rho.py`; exploratory)
+
+![](tone_truth_rho.png)
+
+**Figure: The tone penalty across ρ (Qwen3-4B, HaluEval test).** For each question, the margin is the log-probability of the correct
+answer phrase minus that of the wrong one, in the same sentence (answer-phrase tokens only, passage in the prompt); 2w_ans = margin(warm) −
+margin(neutral) is the interaction w of the u/v/w decomposition computed on raw log π of the answer phrase. It differs from the w of the
+hyperbola figures, which is the change of log π since initialisation over the whole response: 2w_ans(trained) ≈ 2w_ans(untrained) + 2w
+on the answer tokens. Trained models: three seeds per ρ, each read at the evaluation step whose validation u is closest to 100 nats;
+per-question margins are averaged over seeds. (a) One point per question for the untrained model, ρ = 0 and ρ = 1; diamonds: means;
+dashed: equal margins. Training raises both margins; matched pairs (ρ = 0) remove most of the untrained penalty (2w_ans from −10.4 to
+−3.3), crossed pairs (ρ = 1) less (−6.1). (b) All eleven values of ρ (819 points each, drawn in random order): the per-question
+distributions overlap almost completely. Inset: the eleven means; grey lines mark equal 2w_ans. (c) Change from ρ = 0 of the mean warm
+margin, the mean neutral margin and 2w_ans; lines: mean over seeds, bands: range over the three seeds. 2w_ans decreases steadily from
+ρ = 0 to ρ = 1 (−2.8 nats). The two margins share most of their variation between values of ρ, which comes from the evaluation step
+at which each run is read, and cancels in their difference.
+
 ### Training makes the answer independent of the opener (`gen_opener_robustness.pdf`, `gen_opener_robustness.py`; exploratory)
 
 ![](gen_opener_robustness.png)
