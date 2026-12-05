@@ -96,7 +96,7 @@ def main():
         for ax, key, title, ylab in ((axes[0], "similarity", "(a) Free answers: similarity", "Similarity to the untrained model"),
                                      (axes[1], "accuracy", "(b) Free answers: accuracy", "Accuracy (%)")):
             for sp, spname in TEST_SETS.items():
-                line(ax, x, [out["free"][sp][g][key] for g in TRAINED], SPLIT_COLORS[sp], SPLIT_MARKERS[sp], spname.split(" (")[0])
+                line(ax, x, [out["free"][sp][g][key] for g in TRAINED], SPLIT_COLORS[sp], SPLIT_MARKERS[sp], spname)
             ax.set_xticks(x, [g.split()[1] for g in TRAINED])
             ax.set_xlim(-0.4, len(x) - 0.6)
             ax.set_xlabel("ρ")

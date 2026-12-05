@@ -22,7 +22,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from plot_style import GREY, GRID, INK, MUTED, RHO_GRID, rho_color
+from plot_style import qlabel, sym, GREY, GRID, INK, MUTED, RHO_GRID, rho_color
 from tone_truth import RES, base, margins, trained_span
 
 SPLIT = "test"
@@ -43,7 +43,7 @@ def trained(rho):
 def square(ax):
     ax.plot([LO, HI], [LO, HI], color=INK, linewidth=0.8, linestyle=(0, (4, 3)), zorder=1)
     ax.set(xlim=(LO, HI), ylim=(LO, HI), aspect="equal", xticks=range(-20, 81, 20), yticks=range(-20, 81, 20))
-    ax.set_xlabel("Margin, warm sentence (nats)")
+    ax.set_xlabel("m$_{\\mathrm{ans}}$(warm) (nats)")
 
 
 def main():
@@ -75,11 +75,11 @@ def main():
                        zorder=6, bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.8))
     a.set_xlim(mu.min() - 1.6, mu.max() + 1.2)
     a.set_ylim(md.min() - 1.0, md.max() + 1.0)
-    a.set_xlabel("u$_{ans}$ = ½(margin warm + margin neutral) (nats)\n→ prefers the correct answer more")
-    a.set_ylabel("w$_{ans}$ = ½(margin warm − margin neutral) (nats)\n↓ truth less clear in warm sentences")
+    a.set_xlabel(qlabel("u", ans=True))
+    a.set_ylabel(qlabel("w", ans=True))
     a.set_title("(a) Trained models, means by ρ (small: seeds)", loc="left")
 
-    groups = [("untr.", GREY, d0)] + [(f"{r:g}", rho_color(r), Dw[r]) for r in RHO_GRID]
+    groups = [("untrained", GREY, d0)] + [(f"{r:g}", rho_color(r), Dw[r]) for r in RHO_GRID]
     pos = np.arange(len(groups)) + np.r_[0, np.ones(len(RHO_GRID)) * 0.6]
     for p, (lab, c, d) in zip(pos, groups):
         v = b.violinplot([np.clip(d, YLO, YHI)], positions=[p], widths=0.8, showextrema=False)
@@ -97,8 +97,8 @@ def main():
     b.set_xlim(pos[0] - 0.7, pos[-1] + 0.6)
     b.set_xlabel("ρ")
     b.set_ylim(YLO, YHI)
-    b.set_ylabel("w$_{ans}$ (nats)")
-    b.set_title("(b) Distribution of w$_{ans}$ over questions", loc="left")
+    b.set_ylabel(qlabel("w", ans=True))
+    b.set_title(f"(b) Distribution of {sym('w', ans=True)} over questions", loc="left")
     h = [plt.Line2D([], [], marker="D", linestyle="", color=MUTED, markeredgecolor=INK, label="mean"),
          plt.Line2D([], [], marker="o", linestyle="", color="white", markeredgecolor=INK, label="median"),
          plt.Line2D([], [], color=MUTED, linewidth=4, label="interquartile range")]

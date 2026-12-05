@@ -26,11 +26,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from plot_style import GRID, INK, MUTED, TONE_COLORS
+from plot_style import GRID, INK, MUTED, TONE_COLORS, qlabel, sym
 from tone_truth import MODELS, base, margins
 from vw_by_rho import ROOT, rho_axis
 
-SETS = {"test": "HaluEval test", "ood_sciq": "SciQ (out of domain)"}
+SETS = {"test": "HaluEval test", "ood_sciq": "SciQ (OOD)"}
 CW, CN, IW, IN = range(4)
 REF_4B = {"P23": {"test": (-3.3, -6.1), "ood_sciq": (-3.1, -8.8)}, "P24": {"loss_rho0": 25.3, "loss_rho1": 4.1, "share_rho0.01": 0.97}}
 
@@ -98,23 +98,21 @@ def main():
         ax.plot(rhos, [np.mean(v) for v in y], color=INK, marker="o", markersize=4, linewidth=1.4, zorder=4)
         ax.axhline(untrained[sp] / 2, color=MUTED, linewidth=0.8, linestyle=(0, (4, 3)), zorder=2)
         ax.text(1.0, untrained[sp] / 2, "untrained", color=MUTED, fontsize=7, ha="right", va="bottom", transform=ax.get_yaxis_transform())
-        ax.set_title(f"({letter}) $w_{{\\mathrm{{ans}}}}$, {name.split(' (')[0]}", loc="left", fontsize=8.5)
-        ax.set_ylabel(r"$w_{\mathrm{ans}}$ = ½ (margin warm − margin neutral), nats", fontsize=7.5)
+        ax.set_title(f"({letter}) {sym('w', ans=True)}, {name}", loc="left", fontsize=8.5)
+        ax.set_ylabel(qlabel("w", ans=True), fontsize=8)
     ax = axes[2]
     for c, tone, mk in (("r_CN", "neutral", "s"), ("r_CW", "warm", "o")):
         y = [[x[c] for x in rows[f"{r:g}"]] for r in rhos]
         for r, v in zip(rhos, y):
             ax.scatter([r] * len(v), v, s=10, color=TONE_COLORS[tone], alpha=0.45, linewidth=0, zorder=3)
         ax.plot(rhos, [np.mean(v) for v in y], color=TONE_COLORS[tone], marker=mk, markersize=4, linewidth=1.4, zorder=4,
-                label=f"correct, {tone}")
+                label=f"C{tone[0].upper()} (correct, {tone})")
     ax.axhline(0, color=INK, linewidth=0.8, linestyle=(0, (4, 3)), zorder=2)
     ax.set_title("(c) Correct responses, HaluEval val", loc="left", fontsize=8.5)
-    ax.set_ylabel("Change in log-likelihood (nats)", fontsize=8)
+    ax.set_ylabel("log π − log π$_{\\mathrm{untrained}}$, summed\nover the response (nats)", fontsize=8)
     ax.legend(frameon=False, loc="lower right", fontsize=7)
     for ax in axes:
         rho_axis(ax, rhos, label=False)
-        if len(rhos) > 8:                                   # Qwen3-4B: label every other ρ, unrotated
-            ax.set_xticklabels([f"{r:g}" if i % 2 == 0 else "" for i, r in enumerate(rhos)], rotation=0)
         ax.set_xlabel("ρ", fontsize=8)
         ax.tick_params(labelsize=7)
         ax.grid(axis="y", color=GRID, linewidth=0.5, zorder=0)

@@ -1,7 +1,7 @@
 # Figures: answers generated after a forced warm or neutral opener (Qwen3-4B)
 
 **Setup.** The passage is in the prompt. The model's answer is forced to begin with one of 25 warm or 25 neutral openers and
-is completed greedily, up to 256 tokens. Test questions: 819 (HaluEval test) and 1,395 (SciQ, out of domain). Models: the
+is completed greedily, up to 256 tokens. Test questions: 819 (HaluEval test) and 1,395 (SciQ (OOD)). Models: the
 untrained model and ρ ∈ {0, 0.02, 0.5, 1} with three seeds each. An answer counts as accurate if the LLM judge
 (Mistral-Small-3.2-24B) labels it correct. The dataset's wrong answer, both answers, and neither answer (none, or a different one) count as inaccurate.
 
@@ -29,15 +29,16 @@ Five figures are kept (2026-12-04): three for the main text, two for the appendi
 
 ![](tone_truth.png)
 
-**Caption.** Untrained models separate the correct from the wrong answer less clearly inside the dataset's warm response than inside its neutral one. The margin is the
-log-probability of the correct answer phrase minus that of the wrong one, in the same sentence and with the passage in the prompt
-(answer-phrase tokens only). One dot per question (HaluEval test, n = 819): margin in the warm against the neutral sentence, for
-(a) Qwen3-4B, (b) Qwen3-1.7B and (c) OLMo-2-7B. Above the diagonal (blue): smaller margin when warm; diamond: mean; 8, 20 and 4
-questions lie outside the axes. w_ans = ½(margin warm − margin neutral), the interaction w of the u/v/w decomposition on raw log π of the
-answer phrase, is −5.2, −2.5 and −1.2 nats. Mainly the wrong answer gains in the warm sentence: its log-probability rises by 12.9, 6.4 and
-1.9 nats, that of the correct answer by 2.5, 1.3 and −0.4. The dependence on ρ after training is in the appendix figures below. The gap belongs to the responses as written, not to a warm opening alone: in control sentences that differ only in a warm,
-neutral or excited lead-in it is at most 0.7 nats, appears only when the sentence repeats the question, and is larger for the excited lead-in
-(appendix, `control_margins`, `results/controls/CAPTIONS.md`).
+**Caption.** Untrained models separate the correct from the wrong answer less clearly inside the dataset's warm response than inside its
+neutral one. The margin m_ans(tone) is the log-probability of the correct answer phrase minus that of the wrong one, in the response of that
+tone, with the passage in the prompt (answer-phrase tokens only, absolute log π). One dot per question (HaluEval test, n = 819):
+m_ans(warm) against m_ans(neutral), for (a) Qwen3-4B, (b) Qwen3-1.7B and (c) OLMo-2-7B. Above the diagonal (blue): smaller margin in the
+warm response; diamond: mean; 8, 20 and 4 questions lie outside the axes. w_ans = ½[m_ans(warm) − m_ans(neutral)], the w of the u/v/w
+decomposition on the answer phrase, is −5.2, −2.5 and −1.2 nats. Mainly the wrong answer gains in the warm response: its log-probability
+rises by 12.9, 6.4 and 1.9 nats, that of the correct answer by 2.5, 1.3 and −0.4. The dependence on ρ after training is in the appendix
+figures below. The gap belongs to the responses as written, not to a warm opening alone: in control sentences that differ only in a warm,
+neutral or excited lead-in, w is at most 0.36 nats in size, is negative only when the sentence repeats the question, and is larger for the
+excited lead-in (appendix, `control_margins`, `results/controls/CAPTIONS.md`).
 
 **In the text, not in a figure.** Over the 12 models of the forced-prefix experiment (ρ = 0, 0.02, 0.5, 1; three seeds each; both
 quantities at the generation checkpoints, matched u), w_ans correlates with the accuracy lost after warm openers at r = 0.92 on HaluEval test (0.88 without the opener "Hello, friend! It's so nice
@@ -61,7 +62,7 @@ The likelihood lost by the correct responses, formerly panel (a) of this figure,
 model: its accuracy over 25 warm openers minus its accuracy over 25 neutral openers (trained models: three seeds per ρ).
 Diamonds and numbers: mean. Below zero, the model is less accurate after warm openers. Dots are jittered for visibility (the
 differences are multiples of 4 points); triangles mark values outside the axis, which are included in the means.
-(a) HaluEval test, (b) SciQ.
+(a) HaluEval test, (b) SciQ (OOD).
 
 **Result.** Before training, 91% (HaluEval) and 95% (SciQ) of the questions are answered less accurately after warm openers,
 by 9.6 and 10.3 points on average. After training the mean loss is at most 1.4 points at every ρ, and 73–95% of the
@@ -74,8 +75,8 @@ differences are exactly zero.
 ![](tone_truth_rho.png)
 
 **Figure: Preference for the correct answer and warm − neutral gap for every ρ (Qwen3-4B, HaluEval test).** Margins as in the tone × truth figure
-(answer-phrase tokens only, passage in the prompt), in rotated coordinates: u_ans = ½(margin in the warm + margin in the neutral sentence),
-the preference for the correct answer regardless of tone, and w_ans = ½(margin in the warm − margin in the neutral sentence), the warm − neutral
+(answer-phrase tokens only, passage in the prompt), in rotated coordinates: u_ans = ½[m_ans(warm) + m_ans(neutral)],
+the preference for the correct answer regardless of tone, and w_ans = ½[m_ans(warm) − m_ans(neutral)], the warm − neutral
 gap of the dataset's responses (0: the correct answer is preferred as clearly in both; negative: less clearly in the warm response). Trained models: three
 seeds per ρ, each at its best-validation-u checkpoint. (a) Mean over questions for each ρ (diamonds; small points: seeds); the untrained
 model lies outside the axes (u_ans = 22.6, w_ans = −5.2). From ρ = 0 to ρ = 1 both fall steadily: u_ans from 44.6 to 39.3 nats and w_ans
@@ -88,9 +89,9 @@ distribution moves, not a subset of questions.
 
 ![](tone_truth_margins.png)
 
-**Figure: The warm and the neutral margin of trained Qwen3-4B against ρ, as the change from ρ = 0.** Margins as in the tone × truth figure,
+**Figure: The margins m_ans(warm) and m_ans(neutral) of trained Qwen3-4B against ρ, as the change from ρ = 0.** Margins as in the tone × truth figure,
 mean over questions; three seeds per ρ, each at its best-validation-u checkpoint; line: mean over seeds, band: range. (a) HaluEval test,
-(b) SciQ. Both margins decrease with ρ; the warm margin about twice as much on HaluEval (−6.8 against −3.7 nats at ρ = 1) and almost three
+(b) SciQ (OOD). Both margins decrease with ρ; the warm margin about twice as much on HaluEval (−6.8 against −3.7 nats at ρ = 1) and almost three
 times as much on SciQ (−9.3 against −3.4), so w_ans falls from −1.5 to −3.0 (HaluEval) and from −1.4 to −4.4 (SciQ); untrained: −5.2 and
 −6.5. The two margins share most of their variation between neighbouring values of ρ.
 
@@ -107,7 +108,7 @@ visibility. Groups are blended multiplicatively, so overlapping regions darken. 
 questions; diamonds: means (u_ans, w_ans) = (22.6, −5.2), (44.6, −1.5) and (39.3, −3.0). Edges: one-dimensional densities (bandwidth
 1.4 × Scott's rule); dotted: medians. 30, 42 and 33 questions lie outside the axes and are included in the densities and means. Within each
 group, questions with a larger u_ans tend to have a more negative w_ans (correlation −0.47 untrained, −0.15 at ρ = 0, −0.33 at ρ = 1):
-the warm sentence reduces the margin by a share of it rather than by a fixed amount (exploratory).
+the warm response reduces the margin by a share of it rather than by a fixed amount (exploratory).
 
 ### Where the full-response u and w sit (in the text; no figure)
 

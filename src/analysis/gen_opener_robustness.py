@@ -128,7 +128,7 @@ def main():
                     ax.plot(x + dx, [np.mean(q) for q in v], color=col, marker=mk, markersize=5, markerfacecolor=face,
                             markeredgecolor=col if face == "white" else "white", markeredgewidth=0.9 if face == "white" else 0.6,
                             linewidth=0.9 if face == "white" else 1.4, linestyle=":" if face == "white" else "-",
-                            zorder=3 if face == "white" else 4, label=spname.split(" (")[0] + (f", {what}" if what else ""))
+                            zorder=3 if face == "white" else 4, label=spname + (f", {what}" if what else ""))
             ax.set_ylabel(ylab)
             ax.set_title(f"({letter}) {title}", loc="left")
             ax.legend(frameon=False, loc="lower right" if letter == "c" else "upper right")

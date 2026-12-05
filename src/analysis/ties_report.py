@@ -28,6 +28,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from paper_figs import PLANE_RHOS, load_runs, over_steps, rho_colors, style
+from plot_style import qlabel, rho_label, sym
 from position import PARTS, token_parts, vw
 from vw_by_rho import INK, MUTED, ROOT, SPLITS, rho_axis
 
@@ -181,23 +182,25 @@ def main():
     # ------------------------------------------------------------------ figure (validation)
     head = (f"{args.model}, β = {args.beta}, LR {args.lr}; HaluEval validation, full response. ρ grid: 3 seeds per ρ; "
             f"matched + ties (tie_weight {tw[0]:g}): {len(ties)} seeds.")
-    fig, axes = plt.subplots(2, 3, figsize=(16.5, 9.5), facecolor="white")
+    fig, axes = plt.subplots(2, 3, figsize=(7.4, 5.0))
     vb = budget["full"]["val"]
-    panels = (("abs_v", "|v|  (tone gap), nats"), ("abs_w", "|w|  (tone × fact), nats"),
-              ("matched_acc", "matched-pair accuracy  (CW > IW, CN > IN)"), ("worst", "worst-case accuracy"))
-    for ax, (k, label) in zip([axes[0, 0], axes[0, 1], axes[0, 2], axes[1, 0]], panels):
+    panels = (("abs_v", f"|{sym('v')}|", f"|{sym('v')}| (nats, change from untrained)"),
+              ("abs_w", f"|{sym('w')}|", f"|{sym('w')}| (nats, change from untrained)"),
+              ("matched_acc", "Matched-pair accuracy", "Matched-pair accuracy"),
+              ("worst", "Worst-case accuracy", "Worst-case accuracy"))
+    for ax, letter, (k, title, ylabel) in zip([axes[0, 0], axes[0, 1], axes[0, 2], axes[1, 0]], "abcd", panels):
         y = [vb[f"{r:g}"][k]["mean"] for r in rhos]
         e = [vb[f"{r:g}"][k]["sd"] or 0 for r in rhos]
-        ax.errorbar(rhos, y, yerr=e, color=RHO_LINE, marker="o", markersize=5, linewidth=2, capsize=3,
-                    label="matched + crossed (ρ)", zorder=3)
+        ax.errorbar(rhos, y, yerr=e, color=RHO_LINE, marker="o", markersize=3, linewidth=1.2, capsize=1.5,
+                    elinewidth=0.8, label="matched + crossed (ρ)", zorder=3)
         band(ax, vb["ties"][k], "matched + ties (ρ = 0)")
-        style(ax, label + "  — same budget")
+        style(ax, title, ylabel=ylabel, letter=letter)
         rho_axis(ax, rhos)
         if k in ("abs_v", "abs_w"):
             ax.set_ylim(bottom=0)
         else:                       # accuracies: a fixed range, so differences of 0.001 do not look like trends
             ax.set_ylim(0.6 if k == "worst" else 0.95, 1.0)
-    axes[0, 0].legend(frameon=False, fontsize=9, loc="best")
+    axes[0, 0].legend(frameon=False, fontsize=6.5, loc="best")
 
     ax = axes[1, 1]                                                   # (v, w) plane at the best checkpoint
     col = rho_colors(rhos)
@@ -205,41 +208,37 @@ def main():
     pw = [vb[f"{r:g}"]["w"]["mean"] for r in rhos]
     ax.plot(pv, pw, color=MUTED, linewidth=1, zorder=2)
     for r, a, b in zip(rhos, pv, pw):
-        ax.scatter(a, b, color=col[r], s=40, edgecolor="white", linewidth=0.8, zorder=3)
+        ax.scatter(a, b, color=col[r], s=14, edgecolor="white", linewidth=0.5, zorder=3)
         if r in PLANE_RHOS:
-            ax.annotate(f"ρ {r:g}", (a, b), textcoords="offset points", xytext=(5, 5), fontsize=8, color=MUTED)
+            ax.annotate(rho_label(r), (a, b), textcoords="offset points", xytext=(4, 4), fontsize=6, color=INK)
     for t in ties:
         s = at_best(t, "val", "full")
-        ax.scatter(s["v"], s["w"], color=TIES, marker="D", s=30, edgecolor="white", linewidth=0.6, zorder=4)
-    ax.scatter(vb["ties"]["v"]["mean"], vb["ties"]["w"]["mean"], color=TIES, marker="D", s=70, edgecolor=INK,
-               linewidth=0.8, zorder=5, label="matched + ties (seeds, mean outlined)")
+        ax.scatter(s["v"], s["w"], color=TIES, marker="D", s=12, edgecolor="white", linewidth=0.4, zorder=4)
+    ax.scatter(vb["ties"]["v"]["mean"], vb["ties"]["w"]["mean"], color=TIES, marker="D", s=30, edgecolor=INK,
+               linewidth=0.6, zorder=5, label="matched + ties (seeds; mean outlined)")
     ax.axhline(0, color=MUTED, linewidth=0.8, zorder=1)
     ax.axvline(0, color=MUTED, linewidth=0.8, zorder=1)
-    ax.legend(frameon=False, fontsize=8, loc="lower left")
-    style(ax, "signed (v, w) at the best checkpoint", "v, nats", "w, nats")
+    ax.legend(frameon=False, fontsize=6.5, loc="center left")
+    style(ax, f"({sym('v')}, {sym('w')}) at the best checkpoint", f"{sym('v')} (nats, change from untrained)",
+          f"{sym('w')} (nats, change from untrained)", "e")
 
     ax = axes[1, 2]                                                   # trade-off along training
     for r in [r for r in PLANE_RHOS if r in grid]:
         _, u = over_steps(grid[r], "val", "u")
         _, wc = over_steps(grid[r], "val", "worst")
-        ax.plot(u, wc, color=col[r], linewidth=1.6, zorder=3, label=f"ρ {r:g}")
+        ax.plot(u, wc, color=col[r], linewidth=1.1, zorder=3, label=rho_label(r))
     common = sorted(set.intersection(*(set(t["val_steps"].tolist()) for t in ties)))
     tu, twc = [], []
     for t in ties:
         idx = [list(t["val_steps"]).index(s) for s in common]
         s = stats(t["val_full"][idx])
         tu.append(s["u"]), twc.append(s["worst"])
-    ax.plot(np.mean(tu, 0), np.mean(twc, 0), color=TIES, linewidth=2.2, zorder=4, label="matched + ties")
+    ax.plot(np.mean(tu, 0), np.mean(twc, 0), color=TIES, linewidth=1.6, zorder=4, label="matched + ties")
     ax.axvline(target, color=TIES, linewidth=0.8, linestyle=":", zorder=1)
-    ax.legend(frameon=False, fontsize=8, loc="lower right")
-    style(ax, "along training (mean over seeds per step)", "u  (fact preference), nats", "worst-case accuracy")
-
-    fig.suptitle("Matched + ties vs matched + crossed pairs", x=0.01, ha="left", color=INK, fontsize=14)
-    fig.text(0.01, 0.005, head + "\nTop row and bottom left: best-validation-u checkpoint, mean ± SD over seeds; "
-             "dashed line and band = ties mean ± SD. Dotted line, bottom right: the ties runs' mean best u.",
-             color=MUTED, fontsize=8.5, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.05, 1, 0.96))
-    fig.savefig(figdir / f"ties_beta{args.beta}.png", dpi=200)
+    ax.legend(frameon=False, fontsize=6, loc="lower right")
+    style(ax, "Along training", f"{sym('u')} (nats, change from untrained)", "Worst-case accuracy", "f")
+    fig.tight_layout()
+    fig.savefig(figdir / f"ties_beta{args.beta}.png", dpi=300)
     plt.close(fig)
 
     # ------------------------------------------------------------------ printout

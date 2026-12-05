@@ -21,8 +21,8 @@ import matplotlib.ticker
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-SPLITS = {"val": "HaluEval val", "test": "HaluEval test", "ood_sciq": "SciQ (out of domain)"}
-from plot_style import GRID, INK, MUTED, SPLIT_COLORS as COLORS, SPLIT_MARKERS as MARKERS  # noqa: E402  (shared font + palette)
+from plot_style import (GRID, INK, MUTED, SPLIT_COLORS as COLORS, SPLIT_MARKERS as MARKERS, SPLIT_NAMES as SPLITS,  # noqa: E402
+                        clean, panel_title, qlabel, sym)
 
 
 def rho_axis(ax, rhos, label=True):
@@ -32,11 +32,11 @@ def rho_axis(ax, rhos, label=True):
     ax.set_xscale("symlog", linthresh=lin, linscale=0.35)
     ax.set_xlim(-0.2 * lin, max(rhos) * 1.15)
     ax.set_xticks(rhos)
-    ax.set_xticklabels([f"{r:g}" for r in rhos], fontsize=7.5 if len(rhos) > 8 else None,
-                       rotation=45 if len(rhos) > 8 else 0)
+    many = len(rhos) > 8                    # the full grid: label every other ρ, unrotated (all figures alike)
+    ax.set_xticklabels([f"{r:g}" if not many or i % 2 == 0 else "" for i, r in enumerate(rhos)], rotation=0)
     ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     if label:
-        ax.set_xlabel(f"ρ  (share of crossed pairs; log scale above {lin:g})", color=INK)
+        ax.set_xlabel("ρ")
 
 
 def contrasts(r):
@@ -75,39 +75,32 @@ def summarise(rows):
     return out
 
 
-def panel(ax, summ, key, label, zero_line):
+def panel(ax, summ, key, title, ylabel, zero_line):
     for sp, name in SPLITS.items():
         if sp not in summ:
             continue
         rhos = sorted(summ[sp])
         y = [summ[sp][r][key] for r in rhos]
         err = [summ[sp][r][key + "_sd"] or 0.0 for r in rhos]
-        ax.errorbar(rhos, y, yerr=err, color=COLORS[sp], marker=MARKERS[sp], markersize=6, linewidth=2,
-                    capsize=3, elinewidth=1.2, label=name, zorder=3)
+        ax.errorbar(rhos, y, yerr=err, color=COLORS[sp], marker=MARKERS[sp], markersize=4, linewidth=1.3,
+                    capsize=2, elinewidth=0.8, label=name, zorder=3)
     if zero_line:
-        ax.axhline(0, color=MUTED, linewidth=1, zorder=1)
+        ax.axhline(0, color=MUTED, linewidth=0.8, zorder=1)
     else:                                   # magnitudes: start at 0 so small wobbles don't look like trends
         ax.set_ylim(bottom=0)
-    ax.set_title(label, color=INK, fontsize=12, loc="left")
-    ax.set_ylabel("nats (change from the untrained model)", color=MUTED, fontsize=9)
+    panel_title(ax, *title)
+    ax.set_ylabel(ylabel)
     rho_axis(ax, sorted({r for sp in summ for r in summ[sp]}))
-    ax.grid(axis="y", color=GRID, linewidth=0.8, zorder=0)
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
-    for s in ("left", "bottom"):
-        ax.spines[s].set_color(MUTED)
-    ax.tick_params(colors=MUTED)
+    clean(ax)
 
 
-def figure(summ, keys, title, path, zero_line, note):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), facecolor="white")
-    for ax, (key, label) in zip(axes, keys):
-        panel(ax, summ, key, label, zero_line)
-    axes[0].legend(frameon=False, fontsize=9, loc="best")
-    fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13)
-    fig.text(0.01, 0.005, note, color=MUTED, fontsize=8.5, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.1, 1, 0.95))
-    fig.savefig(path, dpi=200)
+def figure(summ, keys, path, zero_line):
+    """No suptitle or footer (ACL style): what the figure shows is in the caption."""
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9), layout="constrained")
+    for ax, (key, title, ylabel) in zip(axes, keys):
+        panel(ax, summ, key, title, ylabel, zero_line)
+    axes[0].legend(frameon=False, loc="best")
+    fig.savefig(path, dpi=300)
     plt.close(fig)
 
 
@@ -124,20 +117,13 @@ def main():
         raise SystemExit("no finished runs found")
     out = ROOT / "results" / args.model / "figures"
     out.mkdir(parents=True, exist_ok=True)
-    seeds = {f"{r:g}": summ["val"][r]["n_seeds"] for r in sorted(summ["val"])}
-    by_n = {}
-    for r, n in seeds.items():
-        by_n.setdefault(n, []).append(r)
-    seeds_txt = "; ".join(f"{n} seed{'s' * (n > 1)} at ρ {', '.join(rs)}" for n, rs in sorted(by_n.items(), reverse=True))
-    what = "answer tokens only" if args.score == "span" else "full response"
-    note = (f"{args.model}, β = {args.beta}, LR {args.lr}; {what}; best-validation-u checkpoint of each run.\n"
-            f"{seeds_txt}.\nPoints = mean over seeds; bars = ±1 SD (only where ≥ 2 seeds).")
     tag = f"span_beta{args.beta}" if args.score == "span" else f"beta{args.beta}"
-    sfx = "  (answer tokens only)" if args.score == "span" else ""
-    figure(summ, [("v", "v  (tone: warm − neutral)"), ("w", "w  (tone × fact interaction)")],
-           "Signed v and w by ρ" + sfx, out / f"vw_signed_{tag}.png", True, note)
-    figure(summ, [("abs_v", "|v|  (mean over quartets)"), ("abs_w", "|w|  (mean over quartets)")],
-           "|v| and |w| by ρ" + sfx, out / f"vw_abs_{tag}.png", False, note)
+    ans = args.score == "span"
+    figure(summ, [("v", ("a", sym("v", ans)), qlabel("v", ans, change=True)),
+                  ("w", ("b", sym("w", ans)), qlabel("w", ans, change=True))], out / f"vw_signed_{tag}.png", True)
+    figure(summ, [("abs_v", ("a", f"|{sym('v', ans)}|, mean over quartets"), f"|{sym('v', ans)}| (nats, change from untrained)"),
+                  ("abs_w", ("b", f"|{sym('w', ans)}|, mean over quartets"), f"|{sym('w', ans)}| (nats, change from untrained)")],
+           out / f"vw_abs_{tag}.png", False)
     json.dump({sp: {f"{r:g}": d for r, d in by.items()} for sp, by in summ.items()},
               open(out / f"vw_by_rho_{tag}.json", "w"), indent=1)
     for f in (f"vw_signed_{tag}.png", f"vw_abs_{tag}.png", f"vw_by_rho_{tag}.json"):

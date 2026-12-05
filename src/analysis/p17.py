@@ -31,7 +31,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from plot_style import GRID, INK, SPLIT_COLORS, SPLIT_MARKERS
+from plot_style import GRID, INK, SPLIT_COLORS, SPLIT_MARKERS, qlabel
 from tone_truth import MODELS
 from v_hyperbola_numbers import fit_v
 from vw_by_rho import ROOT, SPLITS, collect, rho_axis
@@ -125,7 +125,7 @@ def main():
         c3, c4, c5 = out[sp]["C3_predict_0.01"], out[sp]["C4_predict_0.001"], out[sp]["extra_predict_0.5"]
         col, mk = SPLIT_COLORS[sp], SPLIT_MARKERS[sp]
         ax.plot(xs, hyperbola(xs, o["v_mean"][0], o["v_mean"][-1], c3["rho_half_from_0.003"]), color=col, linewidth=1.3, zorder=2,
-                label="hyperbola through v(0), v(0.003), v(1)")
+                label="hyperbola through $v$(0), $v$(0.003), $v$(1)")
         for r in o["rho"]:
             vals = st[sp][r]["v"]
             ax.scatter([r] * len(vals), vals, s=9, color=col, alpha=0.45, linewidth=0, zorder=3)
@@ -134,14 +134,14 @@ def main():
                                    (c5, 0.5, INK, None)):
             ax.errorbar(r, c["predicted"], yerr=c["tolerance"], fmt="none", ecolor=col_bar, elinewidth=0.8, capsize=2.5, zorder=5,
                         label=lab)
-        ax.set_title(f"({letter}) {SPLITS[sp].split(' (')[0]}" + ("" if sp in P17_SETS else ", not part of P17"), loc="left", fontsize=8.5)
+        ax.set_title(f"({letter}) {SPLITS[sp]}" + ("" if sp in P17_SETS else ", not part of P17"), loc="left", fontsize=8.5)
         rho_axis(ax, o["rho"], label=False)
         ax.set_xlabel("ρ", fontsize=8)
         ax.tick_params(labelsize=7)
         ax.grid(axis="y", color=GRID, linewidth=0.5, zorder=0)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
-    axes[0].set_ylabel("v = warm − neutral (nats)", fontsize=8)
+    axes[0].set_ylabel(qlabel("v", change=True), fontsize=8)
     axes[0].legend(frameon=False, fontsize=6.5, loc="lower right")
     for ext in ("png", "pdf"):
         fig.savefig(ROOT / "results" / model / "figures" / f"p17.{ext}", dpi=300)

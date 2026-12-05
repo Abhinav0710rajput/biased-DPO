@@ -22,7 +22,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import gaussian_kde
 
-from plot_style import GRID, INK, MUTED
+from plot_style import qlabel, sym, GRID, INK, MUTED
 from tone_truth import RES, base, margins
 from tone_truth_rho import SPLIT, trained
 
@@ -63,7 +63,7 @@ def main():
         img *= 1 - a[..., None] * (1 - np.array(matplotlib.colors.to_rgb(colour)))
         ax.contour(xx, yy, z, levels=[np.quantile(k(np.vstack([u, d])), 0.5)], colors=[colour], linewidths=1.4, zorder=3)
         ax.scatter(u.mean(), d.mean(), s=95, marker="D", color=colour, edgecolor="white", linewidth=1.4, zorder=5)
-        ax.plot([], [], color=colour, linewidth=6, alpha=0.5, label=f"{label}: mean u$_{{ans}}$ = {u.mean():.1f}, w$_{{ans}}$ = {d.mean():.1f}")
+        ax.plot([], [], color=colour, linewidth=6, alpha=0.5, label=f"{label}: mean {sym('u', ans=True)} = {u.mean():.1f}, {sym('w', ans=True)} = {d.mean():.1f}".replace("-", "−"))
         xs, ys = np.linspace(*XL, 400), np.linspace(*YL, 400)
         top.fill_between(xs, kde(u, BW1)(xs), color=colour, alpha=0.35, linewidth=0)
         top.plot(xs, kde(u, BW1)(xs), color=colour, linewidth=1.3)
@@ -78,8 +78,8 @@ def main():
     right.axhline(0, color=INK, linewidth=0.9)
     ax.plot([], [], color=MUTED, linewidth=1.4, label="shading: density of questions; line: central 50%")
     ax.set(xlim=XL, ylim=YL)
-    ax.set_xlabel("u$_{ans}$ = ½(margin warm + margin neutral) (nats)\n→ prefers the correct answer more")
-    ax.set_ylabel("w$_{ans}$ = ½(margin warm − margin neutral) (nats)\n↓ truth less clear in warm sentences")
+    ax.set_xlabel(qlabel("u", ans=True))
+    ax.set_ylabel(qlabel("w", ans=True))
     ax.legend(loc="upper left", fontsize=8.5, frameon=True, framealpha=0.92, edgecolor="none")
     ax.grid(color=GRID, linewidth=0.5)
     ax.set_axisbelow(True)

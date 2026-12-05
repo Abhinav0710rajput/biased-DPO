@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from plot_style import (BLACK, BLUE, EPOCH_COLORS as EP_COL, GREEN, GREY, LIGHT_GREY as LIGHT, ORANGE,  # noqa: E402
                         PAIR_COLORS, SPLIT_COLORS, SPLIT_MARKERS, rho_cmap_discrete, rho_color)
 SETS = {sp: (name, SPLIT_COLORS[sp], SPLIT_MARKERS[sp])
-        for sp, name in (("val", "HaluEval val."), ("test", "HaluEval test"), ("ood_sciq", "SciQ (OOD)"))}
+        for sp, name in (("val", "HaluEval val"), ("test", "HaluEval test"), ("ood_sciq", "SciQ (OOD)"))}
 MATCHED, CROSSED = PAIR_COLORS["matched"], PAIR_COLORS["crossed"]
 RHOS = [0, 0.0003, 0.001, 0.003, 0.01, 0.02, 0.05, 0.125, 0.25, 0.5, 1]
 FLOOR = -1.07                       # v_inf of the validation fit used by the force-probe analyses
@@ -136,7 +136,7 @@ def fig1(res, fits, p21, out):
         for ax, x, y, e in ((a0, np.zeros_like(r0), m0, s0), (a1, r1, m1, s1)):
             ax.errorbar(x, y, yerr=e, fmt=mk, color=col, mfc=col, mec="white", mew=0.4, elinewidth=0.7, zorder=3,
                         label=name if ax is a1 else None)
-    a0.set_ylabel(r"$v$ (nats)")
+    a0.set_ylabel(r"$v$ = warm − neutral" "\n" r"(nats, change from untrained)")
     a0.set_ylim(-96, 4)
     a1.axhline(0, color=LIGHT, lw=0.6, zorder=0)
     a1.legend(loc="lower right")
@@ -189,7 +189,7 @@ def fig2(res, out):
     ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.set_ylim(-95, 4)
     ax.set_xlabel("Training step")
-    ax.set_ylabel(r"$v$ (nats, validation)")
+    ax.set_ylabel(r"$v$ = warm − neutral, HaluEval val" "\n" r"(nats, change from untrained)")
     ax.legend(loc="lower left")
     cb = fig.colorbar(matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, ticks=range(cmap.N),
                       fraction=0.06, pad=0.02, aspect=30)
@@ -260,7 +260,7 @@ def fig4(p21, fu, out):
         a0.plot(np.zeros((r == 0).sum()), v[r == 0], mk, color=EP_COL[ep], mec="white", mew=0.4)
         a1.plot(r[r > 0], v[r > 0], mk, color=EP_COL[ep], mec="white", mew=0.4, label=labs[ep])
         a1.axvline(g["rho_half"], color=EP_COL[ep], lw=0.6, ls=":")
-    a0.set_ylabel(r"$v$ (nats, validation)")
+    a0.set_ylabel(r"$v$ = warm − neutral, HaluEval val" "\n" r"(nats, change from untrained)")
     a0.set_ylim(-96, 4)
     a1.axhline(0, color=LIGHT, lw=0.6, zorder=0)
     a1.legend(loc="lower right")
@@ -296,8 +296,8 @@ def fig4(p21, fu, out):
 def figA1(pos, out):
     fig = plt.figure(figsize=(W1 + 0.35, 2.4), layout="constrained")
     a0, a1 = rho_axes(fig, fig.add_gridspec(1, 1)[0])
-    parts = {"full": ("Full response", BLACK, "o", 1.3), "prefix": ("Prefix", BLUE, "s", 1.0),
-             "answer": ("Answer span", ORANGE, "^", 1.0), "after": ("Post-answer tokens", GREEN, "v", 1.0),
+    parts = {"full": ("Full response", BLACK, "o", 1.3), "prefix": ("Prefix (before the answer)", BLUE, "s", 1.0),
+             "answer": ("Answer tokens", ORANGE, "^", 1.0), "after": ("After the answer", GREEN, "v", 1.0),
              "eot": ("End-of-turn token", GREY, "D", 1.0)}
     d = pos["values"]["val"]
     r = np.array(RHOS, float)
@@ -306,7 +306,7 @@ def figA1(pos, out):
         s = np.array([d[k]["v"][f"{x:g}"]["sd"] for x in RHOS])
         a0.errorbar([0], m[:1], yerr=s[:1], fmt=mk, color=col, ms=3, elinewidth=0.6)
         a1.errorbar(r[1:], m[1:], yerr=s[1:], fmt=f"-{mk}", color=col, lw=lw, ms=3, elinewidth=0.6, label=name)
-    a0.set_ylabel(r"$v$ (nats, validation)")
+    a0.set_ylabel(r"$v$ = warm − neutral, HaluEval val" "\n" r"(nats, change from untrained)")
     a1.axhline(0, color=LIGHT, lw=0.6, zorder=0)
     a1.legend(loc="lower right")
     save(fig, out, "figA1_position_apx")
@@ -332,7 +332,7 @@ def figA2(res, fits, out):
     a1.plot(r[r > 0.25], sw[r > 0.25], "s", mfc="none", mec=ORANGE, mew=0.8,
             label=r"$w$, $\rho > 0.25$ (not fitted)")
     a0.plot([0], sw[:1], "s", color=ORANGE, mec="white", mew=0.4)
-    a0.set_ylabel("Fraction of total change")
+    a0.set_ylabel("Fraction of the fitted total change")
     a0.set_ylim(-0.08, 1.1)
     a1.legend(loc="upper left")
     save(fig, out, "figA2_w_scale_apx")
@@ -349,7 +349,7 @@ def figA3(fu, out):
             ax.plot([x["step"] for x in rows], [x["v"] for x in rows], color=col, ls=ls, marker=mk, mfc="none",
                     mew=0.8, ms=4, label=rf"$\rho = {rho}$, {lab}")
     ax.set_xlabel("Training step")
-    ax.set_ylabel(r"$v$ (nats, validation)")
+    ax.set_ylabel(r"$v$ = warm − neutral, HaluEval val" "\n" r"(nats, change from untrained)")
     ax.legend(loc="lower left", ncol=2, fontsize=6)
     ax.set_ylim(-122, -5)
     save(fig, out, "figA3_adam_apx")

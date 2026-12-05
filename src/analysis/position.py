@@ -20,10 +20,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from vw_by_rho import COLORS, GRID, INK, MARKERS, MUTED, ROOT, SPLITS, rho_axis
+from plot_style import clean, panel_title, sym
 
 PARTS = {"prefix": "prefix (before the answer)", "answer": "answer tokens",
-         "after": "after the answer (punctuation)", "eot": "end-of-turn token"}
-ROWS = {**PARTS, "full": "full response (sum of rows above)"}
+         "after": "after the answer", "eot": "end-of-turn token"}            # same names as hyperbola_figs.py, figure A1
+ROWS = {**PARTS, "full": "full response (sum of the rows above)"}
 
 
 def token_parts(span: np.ndarray, offsets: np.ndarray) -> np.ndarray:
@@ -86,47 +87,36 @@ def main():
                     x = np.array([s[(sp, p)][j] for s in per_seed])
                     res[sp][p][k][rho] = (float(x.mean()), float(x.std(ddof=1)) if len(x) > 1 else 0.0)
 
-    fig, axes = plt.subplots(len(ROWS), 2, figsize=(12, 17.5), facecolor="white")
+    fig, axes = plt.subplots(len(ROWS), 2, figsize=(7.4, 9.6))
     for row, (p, plabel) in enumerate(ROWS.items()):
-        for col, (k, klabel) in enumerate((("v", "v  (tone: warm − neutral)"), ("w", "w  (tone × fact interaction)"))):
+        for col, (k, klabel) in enumerate((("v", sym("v")), ("w", sym("w")))):
             ax = axes[row, col]
             for sp, name in SPLITS.items():
                 y = [res[sp][p][k][r][0] for r in rhos]
                 e = [res[sp][p][k][r][1] for r in rhos]
-                ax.errorbar(rhos, y, yerr=e, color=COLORS[sp], marker=MARKERS[sp], markersize=5.5, linewidth=2,
-                            capsize=3, elinewidth=1.2, label=name, zorder=3)
-            ax.axhline(0, color=MUTED, linewidth=1, zorder=1)
+                ax.errorbar(rhos, y, yerr=e, color=COLORS[sp], marker=MARKERS[sp], markersize=3, linewidth=1.1,
+                            capsize=1.5, elinewidth=0.7, label=name, zorder=3)
+            ax.axhline(0, color=MUTED, linewidth=0.8, zorder=1)
             if max(abs(res[sp][p][k][r][0]) for sp in SPLITS for r in rhos) < 0.5:
                 # e.g. w on the prefix: CW/IW (and CN/IN) share it, so it is 0 up to float noise; don't zoom into noise
                 ax.set_ylim(-1, 1)
                 ax.text(0.5, 0.75, "≈ 0 by construction (same text in correct and incorrect)", transform=ax.transAxes,
-                        ha="center", color=MUTED, fontsize=9)
-            ax.set_title(f"{klabel} — {plabel}", color=INK, fontsize=11, loc="left")
+                        ha="center", color=MUTED, fontsize=7)
+            panel_title(ax, "abcdefghij"[2 * row + col], f"{klabel}, {plabel}")
             rho_axis(ax, rhos, label=row == len(ROWS) - 1)
             if col == 0:
-                ax.set_ylabel("nats (change from the untrained model)", color=MUTED, fontsize=9)
-            ax.grid(axis="y", color=GRID, linewidth=0.8, zorder=0)
-            for s in ("top", "right"):
-                ax.spines[s].set_visible(False)
-            for s in ("left", "bottom"):
-                ax.spines[s].set_color(MUTED)
-            ax.tick_params(colors=MUTED)
-    axes[0, 1].legend(frameon=False, fontsize=9, loc="best")
+                ax.set_ylabel("nats, change\nfrom untrained")
+            clean(ax)
+    axes[0, 1].legend(frameon=False, fontsize=6.5, loc="lower left")
     by_n = {}
     for r in rhos:
         by_n.setdefault(len(runs[r]), []).append(f"{r:g}")
     seeds_txt = "; ".join(f"{n} seed{'s' * (n > 1)} at ρ {', '.join(rs)}" for n, rs in sorted(by_n.items(), reverse=True))
-    fig.suptitle("Where v and w live in the response, by ρ", x=0.01, ha="left", color=INK, fontsize=14)
-    fig.text(0.01, 0.005,
-             f"{args.model}, β = {args.beta}, LR {args.lr}; best-validation-u checkpoint of each run. "
-             f"Each panel has its own y-axis.\nprefix + answer + after-answer text + end token = full-response value.\n{seeds_txt}. "
-             f"Points = mean over seeds; bars = ±1 SD (only where ≥ 2 seeds).",
-             color=MUTED, fontsize=8.5, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.035, 1, 0.975))
+    fig.tight_layout()
     out = ROOT / "results" / args.model / "figures"
     out.mkdir(parents=True, exist_ok=True)
     tag = f"beta{args.beta}"
-    fig.savefig(out / f"position_vw_{tag}.png", dpi=200)
+    fig.savefig(out / f"position_vw_{tag}.png", dpi=300)
     plt.close(fig)
     json.dump({"step_used": step_used,
                "values": {sp: {p: {k: {f"{r:g}": {"mean": m, "sd": s} for r, (m, s) in d.items()}

@@ -37,7 +37,7 @@ import numpy as np
 from gen_labels import EXT, JUDGE, merged
 from vw_by_rho import GRID, INK, MUTED, ROOT
 
-TEST_SETS = {"test": "HaluEval test", "ood_sciq": "SciQ (out of domain)"}
+TEST_SETS = {"test": "HaluEval test", "ood_sciq": "SciQ (OOD)"}
 from plot_style import SPLIT_COLORS, SPLIT_MARKERS, TONE_COLORS  # noqa: E402
 TONE = {"warm": ("warm openers", TONE_COLORS["warm"], "o"), "neutral": ("neutral openers", TONE_COLORS["neutral"], "s")}
 LABELLER = {"judge": "LLM judge (Mistral-Small-3.2-24B)", "matcher": "string matcher"}

@@ -7,7 +7,8 @@
   P20  Adam-scaled rates at step 500 (continuation/*_scaled.json)
   post hoc  (a) shape of the restoring force: log R_c against log(floor − v), both probes, steps ≥ 100
             (b) ρ½ fitted at intermediate steps, against the cumulative learning rate τ (in peak-LR steps)
-Writes results/<model>/figures/followup_beta0.1.json and figures/followup.png.
+Writes results/<model>/figures/followup_beta0.1.json and figures/archive_hyperbola/followup.png (working figure; the paper versions
+are hyperbola_figs.py figures 3, 4 and A3).
 """
 
 import argparse
@@ -175,7 +176,7 @@ def main():
     finish(fig, "Follow-up: the late gap, the Adam test, and what sets ρ½ (Docs/v_hyperbola_notes.md §6–7)",
            "Qwen3-4B, seed 0 (a); force probes with 256 and 1,024 training quartets (b); ρ½ from all seeds at each "
            "validation step (c). Post hoc analyses (b, c) were not pre-registered.", ROOT / "results" / args.model /
-           "figures" / "followup.png")
+           "figures" / "archive_hyperbola" / "followup.png")
 
 
 if __name__ == "__main__":

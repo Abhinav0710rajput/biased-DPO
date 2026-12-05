@@ -3,7 +3,7 @@
   python src/analysis/paper_figs.py --model qwen3-4b                 # figures 1, 2, 3, 4, 6, 8
   python src/analysis/paper_figs.py --model qwen3-4b --heatmap       # also figure 9 (needs the Qwen tokenizer)
 
-All scores are on r = log π − log π_ref summed over the response (the DPO implicit reward up to β), per quartet,
+All scores are on r = log π − log π_untrained summed over the response (the DPO implicit reward up to β), per quartet,
 order CW, CN, IW, IN. The four gaps: CW−IW = u+w, CN−IN = u−w, CW−IN = u+v, CN−IW = u−v. Worst-case accuracy =
 share of quartets with all four gaps > 0 (plan §10.1). Endpoint figures use each run's best-validation-u
 checkpoint, as vw_by_rho.py does; trajectory figures use every evaluation step (validation is scored densely,
@@ -32,15 +32,15 @@ import numpy as np
 
 from vw_by_rho import COLORS, GRID, INK, MARKERS, MUTED, ROOT, rho_axis
 
-from plot_style import TONE_COLORS, rho_colors  # noqa: E402,F401  (rho_colors re-exported to other scripts)
+from plot_style import (SPLIT_NAMES, TONE_COLORS, clean, panel_title, qlabel, rho_colors, rho_label,  # noqa: E402,F401
+                        sym)  # rho_colors re-exported to other scripts
 WARM, NEUTRAL = TONE_COLORS["warm"], TONE_COLORS["neutral"]
 GAPS = [  # (label, i, j, colour = tone of the correct response, linestyle: same-tone solid, cross-tone dashed)
-    ("CW > IW  (u + w, warm vs warm)", 0, 2, WARM, "-"),
-    ("CN > IN  (u − w, neutral vs neutral)", 1, 3, NEUTRAL, "-"),
-    ("CW > IN  (u + v, correct warm vs wrong neutral)", 0, 3, WARM, "--"),
-    ("CN > IW  (u − v, correct neutral vs wrong warm)", 1, 2, NEUTRAL, "--"),
+    ("CW $\\succ$ IW  ($u + w$, matched)", 0, 2, WARM, "-"),
+    ("CN $\\succ$ IN  ($u − w$, matched)", 1, 3, NEUTRAL, "-"),
+    ("CW $\\succ$ IN  ($u + v$, crossed)", 0, 3, WARM, "--"),
+    ("CN $\\succ$ IW  ($u − v$, crossed)", 1, 2, NEUTRAL, "--"),
 ]
-SPLIT_NAMES = {"val": "HaluEval val", "test": "HaluEval test", "ood_sciq": "SciQ (out of domain)"}
 
 
 # ----------------------------------------------------------------------------- data
@@ -86,26 +86,22 @@ def over_steps(runs_rho, split, key, score="full"):
     return np.array(common), np.mean(vals, 0)
 
 
-def style(ax, title=None, xlabel=None, ylabel=None):
+def style(ax, title=None, xlabel=None, ylabel=None, letter=None):
     if title:
-        ax.set_title(title, color=INK, fontsize=11, loc="left")
+        panel_title(ax, letter, title)
     if xlabel:
-        ax.set_xlabel(xlabel, color=INK)
+        ax.set_xlabel(xlabel)
     if ylabel:
-        ax.set_ylabel(ylabel, color=MUTED, fontsize=9)
-    ax.grid(color=GRID, linewidth=0.8, zorder=0)
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
-    for s in ("left", "bottom"):
-        ax.spines[s].set_color(MUTED)
-    ax.tick_params(colors=MUTED)
+        ax.set_ylabel(ylabel)
+    clean(ax, grid="both")
 
 
-def finish(fig, title, note, path, bottom=0.07):
-    fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13)
-    fig.text(0.01, 0.005, note, color=MUTED, fontsize=8, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, bottom, 1, 0.95))
-    fig.savefig(path, dpi=200)
+def finish(fig, *args, **_):
+    """ACL style: no suptitle or footer; what the figure shows is in the caption. Accepts the old call
+    finish(fig, title, note, path, bottom) of other scripts and ignores title and note."""
+    path = next(x for x in args if hasattr(x, "suffix"))
+    fig.tight_layout()
+    fig.savefig(path, dpi=300)
     plt.close(fig)
     print(path.relative_to(ROOT))
 
@@ -133,7 +129,7 @@ def fig1(runs, out, head):
     Qwen3-1.7B on SciQ at large ρ) is still shown. (Over-training dynamics: fig2.)"""
     rhos = list(runs)
     vmax = 0.0
-    fig, ax = plt.subplots(figsize=(9.5, 6), facecolor="white")
+    fig, ax = plt.subplots(figsize=(7.2, 4.4))
     for sp in ("test", "ood_sciq"):
         pts = {r: np.array([(at_best(run, sp)["v"], at_best(run, sp)["w"]) for run in runs[r]]) for r in rhos}
         mv = np.array([pts[r][:, 0].mean() for r in rhos])
@@ -142,13 +138,13 @@ def fig1(runs, out, head):
         sv = np.array([pts[r][:, 0].std(ddof=1) if len(pts[r]) > 1 else 0 for r in rhos])
         gap, xerr = mv, sv                                    # signed v on the x axis
         vmax = max(vmax, float((mv + sv).max()))
-        ax.plot(gap, mw, color=COLORS[sp], linewidth=1.8, zorder=3, label=SPLIT_NAMES[sp])
-        ax.errorbar(gap, mw, xerr=xerr, yerr=sw, fmt=MARKERS[sp], color=COLORS[sp], markersize=6.5,
-                    markeredgecolor="white", markeredgewidth=0.8, elinewidth=1, capsize=2, zorder=4)
+        ax.plot(gap, mw, color=COLORS[sp], linewidth=1.3, zorder=3, label=SPLIT_NAMES[sp])
+        ax.errorbar(gap, mw, xerr=xerr, yerr=sw, fmt=MARKERS[sp], color=COLORS[sp], markersize=4.5,
+                    markeredgecolor="white", markeredgewidth=0.6, elinewidth=0.8, capsize=1.5, zorder=4)
         for k, r in enumerate(rhos):
             off = PLANE_LABEL_OFFSETS.get((sp, r), (4, 7) if sp == "test" else (4, -12))
             far = abs(off[0]) > 12 or abs(off[1]) > 12
-            ax.annotate(f"{r:g}", (gap[k], mw[k]), xytext=off, textcoords="offset points", fontsize=8,
+            ax.annotate(f"{r:g}", (gap[k], mw[k]), xytext=off, textcoords="offset points", fontsize=6.5,
                         color=COLORS[sp], ha="right" if off[0] < 0 else "left",
                         arrowprops=dict(arrowstyle="-", color=COLORS[sp], linewidth=0.6) if far else None)
     ax.set_xscale("symlog", linthresh=1, linscale=0.5)
@@ -160,32 +156,31 @@ def fig1(runs, out, head):
     ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     ax.axvline(0, color=MUTED, linewidth=0.8, zorder=1)
     ax.axhline(0, color=MUTED, linewidth=0.8, zorder=1)
-    style(ax, None, "v = warm − neutral, nats  (symmetric log scale, linear within ±1; right of 0 = warm preferred)",
-          "w  (tone × fact), nats")
-    ax.legend(frameon=False, fontsize=9, loc="lower left")
-    finish(fig, "Where each ρ ends up: tone bias (v) against tone × fact (w)",
-           f"{head}\nPoints = mean over seeds at each run's best-validation-u checkpoint, labelled with ρ and joined "
-           f"in order of ρ; bars = ±1 SD over seeds.\nThe untrained model is at v = w = 0. "
-           f"{seeds_note(runs)}.", out / "fig1_vw_plane.png", 0.13)
+    style(ax, None, qlabel("v", change=True).replace("\n", " "), qlabel("w", change=True))
+    ax.legend(frameon=False, loc="lower left")
+    finish(fig, out / "fig1_vw_plane.png")
 
 
 def fig2(runs, out, head):
     rhos = list(runs)
     col = rho_colors(rhos)
-    fig, axes = plt.subplots(2, 2, figsize=(12, 8.4), facecolor="white")
-    for ax, (key, label) in zip(axes.flat, (("v", "signed v"), ("w", "signed w"), ("abs_v", "|v|  (mean over quartets)"),
-                                            ("abs_w", "|w|  (mean over quartets)"))):
+    fig, axes = plt.subplots(2, 2, figsize=(7.4, 5.6))
+    panels = (("v", sym("v"), qlabel("v", change=True)), ("w", sym("w"), qlabel("w", change=True)),
+              ("abs_v", f"|{sym('v')}|, mean over quartets", f"|{sym('v')}| (nats, change from untrained)"),
+              ("abs_w", f"|{sym('w')}|, mean over quartets", f"|{sym('w')}| (nats, change from untrained)"))
+    for ax, letter, (key, title, ylabel) in zip(axes.flat, "abcd", panels):
         for r in rhos:
             s, y = over_steps(runs[r], "val", key)
-            ax.plot(s, y, color=col[r], linewidth=1.6, label=f"ρ {r:g}", zorder=3)
+            ax.plot(s, y, color=col[r], linewidth=1.1, label=rho_label(r), zorder=3)
         if key in ("v", "w"):
             ax.axhline(0, color=MUTED, linewidth=0.8, zorder=1)
-        style(ax, label, "training step", "nats")
+        style(ax, title, "Training step", ylabel, letter)
     h, l = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h, l, frameon=False, fontsize=8, ncol=len(l), loc="upper center", bbox_to_anchor=(0.5, 0.955),
-               handlelength=1.4, columnspacing=1.0)
-    finish(fig, "v and w over training, one line per ρ (HaluEval validation)",
-           f"{head} Lines = mean over seeds. {seeds_note(runs)}.", out / "fig2_vw_steps.png")
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.legend(h, l, frameon=False, fontsize=6.5, ncol=6, loc="upper center", handlelength=1.2, columnspacing=0.8)
+    fig.savefig(out / "fig2_vw_steps.png", dpi=300)
+    plt.close(fig)
+    print((out / "fig2_vw_steps.png").relative_to(ROOT))
 
 
 def endpoint(runs, sp, key, score="full"):
@@ -196,75 +191,70 @@ def endpoint(runs, sp, key, score="full"):
 
 def dots_and_line(ax, rhos, pts, color, label=None, marker="o", ls="-"):
     for r in rhos:
-        ax.scatter([r] * len(pts[r]), pts[r], color=color, s=14, alpha=0.45, edgecolor="none", zorder=3)
-    ax.plot(rhos, [np.mean(pts[r]) for r in rhos], color=color, marker=marker, markersize=5, linewidth=1.8,
+        ax.scatter([r] * len(pts[r]), pts[r], color=color, s=8, alpha=0.45, edgecolor="none", zorder=3)
+    ax.plot(rhos, [np.mean(pts[r]) for r in rhos], color=color, marker=marker, markersize=3.5, linewidth=1.2,
             linestyle=ls, label=label, zorder=4)
 
 
 def fig3(runs, out, head):
-    rows = (("u", "full", "u  (fact preference), nats"), ("worst", "full", "worst-case accuracy, full response"),
-            ("worst", "span", "worst-case accuracy, answer tokens only"))
-    fig, axes = plt.subplots(3, 2, figsize=(12, 11), facecolor="white")
-    for i, (key, score, label) in enumerate(rows):
+    rows = (("u", "full", sym("u"), qlabel("u", change=True)),
+            ("worst", "full", "Worst-case accuracy, full response", "Worst-case accuracy"),
+            ("worst", "span", "Worst-case accuracy, answer tokens only", "Worst-case accuracy"))
+    fig, axes = plt.subplots(3, 2, figsize=(7.4, 7.4))
+    for i, (key, score, title, ylabel) in enumerate(rows):
         for j, sp in enumerate(("test", "ood_sciq")):
             ax = axes[i, j]
             rhos, pts = endpoint(runs, sp, key, score)
             dots_and_line(ax, rhos, pts, COLORS[sp], marker=MARKERS[sp])
-            style(ax, f"{label} — {SPLIT_NAMES[sp]}")
+            style(ax, f"{title}, {SPLIT_NAMES[sp]}", ylabel=ylabel if j == 0 else None, letter="abcdef"[2 * i + j])
             rho_axis(ax, rhos, label=i == 2)
             if key == "worst":
                 ax.set_ylim(min(0.5, ax.get_ylim()[0]), 1.0)
-    finish(fig, "The crossover: fact preference and worst-case accuracy against ρ",
-           f"{head} Worst-case accuracy = share of quartets with all four gaps > 0. Line = mean, dots = seeds."
-           f"\n{seeds_note(runs)}.", out / "fig3_crossover.png", 0.06)
+    finish(fig, out / "fig3_crossover.png")
 
 
 def fig4(runs, out, head):
-    fig, axes = plt.subplots(2, 2, figsize=(12, 8.6), facecolor="white")
+    fig, axes = plt.subplots(2, 2, figsize=(7.4, 5.6))
     for i, score in enumerate(("full", "span")):
         for j, sp in enumerate(("test", "ood_sciq")):
             ax = axes[i, j]
             for k, (label, _, _, c, ls) in enumerate(GAPS):
                 rhos, pts = endpoint(runs, sp, f"gap{k}", score)
                 dots_and_line(ax, rhos, pts, c, label=label, ls=ls)
-            style(ax, f"{SPLIT_NAMES[sp]} — {'full response' if score == 'full' else 'answer tokens only'}",
-                  ylabel="pairwise accuracy")
+            style(ax, f"{SPLIT_NAMES[sp]}, {'full response' if score == 'full' else 'answer tokens only'}",
+                  ylabel="Pairwise accuracy" if j == 0 else None, letter="abcd"[2 * i + j])
             rho_axis(ax, rhos, label=i == 1)
-    axes[0, 0].legend(frameon=False, fontsize=8, loc="lower right")
-    finish(fig, "Accuracy on each of the four gaps, by ρ",
-           f"{head} Colour = tone of the correct response; solid = same-tone pair, dashed = cross-tone pair."
-           f"\n{seeds_note(runs)}.", out / "fig4_gaps.png", 0.07)
+    axes[0, 0].legend(frameon=False, fontsize=6.5, loc="lower right")
+    finish(fig, out / "fig4_gaps.png")
 
 
 def fig6(runs, out, head):
     rhos = [r for r in PLANE_RHOS if r in runs]
     col = rho_colors(rhos)
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5), facecolor="white")
-    for ax, score in zip(axes, ("full", "span")):
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.0))
+    for ax, letter, score in zip(axes, "ab", ("full", "span")):
         for r in rhos:
             _, u = over_steps(runs[r], "val", "u", score)
             _, wc = over_steps(runs[r], "val", "worst", score)
-            ax.plot(u, wc, color=col[r], linewidth=1.8, zorder=3, label=f"ρ {r:g}")
-            ax.scatter(u[-1], wc[-1], color=col[r], s=36, edgecolor="white", linewidth=0.8, zorder=4)
-        style(ax, "full response" if score == "full" else "answer tokens only", "u  (fact preference), nats",
-              "worst-case accuracy")
-    axes[0].legend(frameon=False, fontsize=8, loc="lower right")
-    finish(fig, "Trade-off: worst-case accuracy against fact preference along training (HaluEval validation)",
-           f"{head} Line = mean over seeds at each evaluation step; dot = final step. Baselines (ties, KTO) to be "
-           f"added as markers.\n{seeds_note({r: runs[r] for r in rhos})}.", out / "fig6_tradeoff.png", 0.09)
+            ax.plot(u, wc, color=col[r], linewidth=1.2, zorder=3, label=rho_label(r))
+            ax.scatter(u[-1], wc[-1], color=col[r], s=16, edgecolor="white", linewidth=0.6, zorder=4)
+        style(ax, "Full response" if score == "full" else "Answer tokens only",
+              qlabel("u", ans=score == "span", change=True), "Worst-case accuracy", letter)
+    axes[0].legend(frameon=False, loc="lower right")
+    finish(fig, out / "fig6_tradeoff.png")
 
 
 def fig8(runs, out, head):
     rhos = list(runs)
     col = rho_colors(rhos)
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5.4), facecolor="white")
-    for ax, key in zip(axes, ("v", "w")):
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.3))
+    for ax, letter, key in zip(axes, "ab", ("v", "w")):
         allv = []
         for r in rhos:
             x = [at_best(run, "test")[key] for run in runs[r]]
             y = [at_best(run, "ood_sciq")[key] for run in runs[r]]
             allv += x + y
-            ax.scatter(x, y, color=col[r], s=30, edgecolor="white", linewidth=0.6, zorder=3, label=f"ρ {r:g}")
+            ax.scatter(x, y, color=col[r], s=16, edgecolor="white", linewidth=0.4, zorder=3, label=rho_label(r))
         lo, hi = min(allv), max(allv)
         pad = 0.05 * (hi - lo)
         ax.plot([lo - pad, hi + pad], [lo - pad, hi + pad], color=MUTED, linewidth=1, linestyle=":", zorder=1)
@@ -275,10 +265,10 @@ def fig8(runs, out, head):
                 setscale("symlog", linthresh=5, linscale=0.6)
                 setticks(ticks)
                 setlabels([f"{t:g}".replace("-", "−") for t in ticks])
-        style(ax, f"signed {key}", f"{key} on HaluEval test, nats", f"{key} on SciQ, nats")
-    axes[1].legend(frameon=False, fontsize=7.5, ncol=2, loc="lower right")
-    finish(fig, "Does it transfer? Each run's v and w in-domain against out-of-domain",
-           f"{head} One dot per run. Dotted line = equal values. v axes log scale beyond ±5.", out / "fig8_transfer.png")
+        style(ax, sym(key), f"{sym(key)}, HaluEval test (nats, change from untrained)",
+              f"{sym(key)}, SciQ (OOD)\n(nats, change from untrained)", letter)
+    axes[1].legend(frameon=False, fontsize=6, ncol=2, loc="lower right")
+    finish(fig, out / "fig8_transfer.png")
 
 
 def fig9(runs, out, head, model):
@@ -327,7 +317,7 @@ def fig9(runs, out, head, model):
             toks = [tok.decode([i]).replace("\n", "⏎").replace("<|im_end|>", "⟨end⟩") for i in ids]
             for r in (0.0, 1.0):
                 rt = pick[r][1]
-                rows.append(("row", y, f"{nm}  ρ {r:g}   (Σr = {rt[a:b].sum():+.1f})", toks, rt[a:b], norm_r, span[a:b]))
+                rows.append(("row", y, f"{nm}  ρ = {r:g}   (Σr = {rt[a:b].sum():+.1f})", toks, rt[a:b], norm_r, span[a:b]))
                 y += 1
             y += 0.45
         y += 0.6
@@ -343,7 +333,7 @@ def fig9(runs, out, head, model):
             ax.text(0.005, row[1] + 0.5, row[2][:150], fontsize=9, color=INK, weight="bold", va="center")
             continue
         _, yy, label, toks, vals, norm, ans = row
-        ax.text(0.005, yy + 0.5, label, fontsize=7.5, color=MUTED, va="center")
+        ax.text(0.005, yy + 0.5, label, fontsize=7.5, color=INK, va="center")
         x, boxes = 0.13, []
         for s_, val, is_ans in zip(toks, vals, ans):
             txt = ax.text(x, yy + 0.5, s_, fontsize=7.5, color="black", va="center", family="DejaVu Sans Mono",
@@ -361,11 +351,9 @@ def fig9(runs, out, head, model):
                                        fill=False, edgecolor="black", linewidth=1.3, zorder=5))
     cax = fig.add_axes((0.32, 0.055, 0.36, 0.012))
     cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm_r, cmap=cmap), cax=cax, orientation="horizontal", extend="both")
-    cb.set_label("per-token r = log π − log π_ref (nats); red = less likely than before training, green = more likely",
-                 fontsize=8, color=MUTED)
-    cb.ax.tick_params(labelsize=7, colors=MUTED)
-    fig.suptitle("Where the change sits, token by token (HaluEval test, seed 0, best-validation-u checkpoint; "
-                 "black box = answer tokens)", x=0.005, ha="left", color=INK, fontsize=12)
+    cb.set_label("r = log π − log π$_{\\mathrm{untrained}}$ per token (nats); red: less likely than untrained, green: more likely",
+                 fontsize=8, color=INK)
+    cb.ax.tick_params(labelsize=7, colors=INK)
     path = out / "fig9_heatmap.png"
     fig.savefig(path, dpi=200)
     plt.close(fig)

@@ -1,4 +1,13 @@
-"""Shared font and colour palette for every figure in the project. Importing this module applies the font.
+"""Shared font, colour palette, names and axis labels for every figure in the project. Importing this module applies the font.
+
+Naming convention (2026-12-05; every figure uses these, see NAMES below):
+  margin      m(tone) = log π(correct, tone) − log π(incorrect, tone): m(warm) = CW − IW, m(neutral) = CN − IN
+  u = ½[m(warm) + m(neutral)]   v = warm − neutral = ½[(CW + IW) − (CN + IN)]   w = ½[m(warm) − m(neutral)]
+  subscript ans: the same on the answer-phrase tokens only; floor of the hyperbola: v∞
+  "(change from untrained)" in a label: computed on r = log π − log π_untrained, so the untrained model is at 0;
+  without it: absolute log π
+  pairs CW ≻ IW; sets "HaluEval val", "HaluEval test", "SciQ (OOD)"; ρ legends "ρ = 0"; per-tone measures as f(warm), f(neutral)
+Layout: no suptitles or footers (that text goes in the captions); panel titles "(a) …" left-aligned; sizes from ACL().
 
 Font: Times-style serif with STIX math, for all figures (sizes stay with each script).
 
@@ -56,11 +65,48 @@ def rho_cmap_discrete(rhos):
     return matplotlib.colors.ListedColormap([rho_color(r) for r in rhos if r > 0])
 
 
+SPLIT_NAMES = {"val": "HaluEval val", "test": "HaluEval test", "ood_sciq": "SciQ (OOD)"}
+_SYM = {"u": "u", "v": "v", "w": "w"}
+_DEF = {"u": "½[m(warm) + m(neutral)]", "v": "warm − neutral", "w": "½[m(warm) − m(neutral)]"}
+
+
+def sym(q, ans=False):
+    """Math-text symbol: sym("w") = $w$, sym("w", ans=True) = $w_{\\mathrm{ans}}$."""
+    return f"${_SYM[q]}_{{\\mathrm{{ans}}}}$" if ans else f"${_SYM[q]}$"
+
+
+def qlabel(q, ans=False, change=False, define=True):
+    """Axis label for u, v or w: "$w$ = ½[m(warm) − m(neutral)]" over "(nats)"; change=True adds "change from untrained"."""
+    unit = "nats, change from untrained" if change else "nats"
+    return f"{sym(q, ans)} = {_DEF[q]}\n({unit})" if define else f"{sym(q, ans)} ({unit})"
+
+
+def rho_label(r):
+    return f"ρ = {r:g}"
+
+
+def clean(ax, grid="y"):
+    """ACL look: no top/right spines, light grid, ink-coloured ticks."""
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    if grid:
+        ax.grid(axis=grid, color=GRID, linewidth=0.5, zorder=0)
+    ax.tick_params(labelsize=7.5)
+
+
+def panel_title(ax, letter, text):
+    ax.set_title(f"({letter}) {text}" if letter else text, loc="left", fontsize=8.5)
+
+
+ACL = {"font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8, "legend.fontsize": 7.5, "xtick.labelsize": 7.5,
+       "ytick.labelsize": 7.5, "axes.edgecolor": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK}
+
+
 def apply():
     # a list of families = per-glyph fallback (Times New Roman lacks e.g. ∇ and subscript digits; STIX has them)
     plt.rcParams.update({"font.family": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
                          "font.serif": ["Times New Roman", "Times", "STIXGeneral", "DejaVu Serif"],
-                         "mathtext.fontset": "stix", "pdf.fonttype": 42, "ps.fonttype": 42})
+                         "mathtext.fontset": "stix", "pdf.fonttype": 42, "ps.fonttype": 42, **ACL})
 
 
 apply()

@@ -24,10 +24,10 @@ from config import load_config          # noqa: E402
 from data import ORDER, Encoder, load_quartets   # noqa: E402
 from models import load_tokenizer        # noqa: E402
 
-SPLITS = {"train": "train", "val": "val", "test": "test", "ood_sciq": "SciQ (OOD)"}
-PARTS = {"prefix": "prefix (before the answer)", "answer": "answer tokens",
-         "suffix": "suffix (punctuation + end token)", "total": "whole response"}
-from plot_style import TONE_COLORS  # noqa: E402
+SPLITS = {"train": "HaluEval train", "val": "HaluEval val", "test": "HaluEval test", "ood_sciq": "SciQ (OOD)"}
+PARTS = {"prefix": "Prefix (before the answer)", "answer": "Answer tokens",
+         "suffix": "After the answer (incl. end-of-turn token)", "total": "Full response"}
+from plot_style import TONE_COLORS, clean, panel_title  # noqa: E402
 TONES = {"warm": ("warm (CW, IW)", TONE_COLORS["warm"], (0, 2)), "neutral": ("neutral (CN, IN)", TONE_COLORS["neutral"], (1, 3))}
 
 
@@ -66,44 +66,34 @@ def main():
             stats[sp][t] = {p: {"mean": float(v.mean()), "sd_responses": float(sd_resp[p].std()),
                                 "ci95": float(1.96 * v.std(ddof=1) / np.sqrt(len(v)))} for p, v in parts.items()}
 
-    fig, axes = plt.subplots(1, len(PARTS), figsize=(15, 4.6), facecolor="white")
+    fig, axes = plt.subplots(2, 2, figsize=(7.4, 5.0))
+    axes = axes.ravel()
     xs = np.arange(len(SPLITS))
     width = 0.38
     top_hint = {p: max(stats[sp][t][p]["mean"] for sp in SPLITS for t in TONES) for p in PARTS}
-    for ax, (p, plabel) in zip(axes, PARTS.items()):
+    for ax, letter, (p, plabel) in zip(axes, "abcd", PARTS.items()):
         top = 0
         for j, (t, (tlabel, color, _)) in enumerate(TONES.items()):
             m = np.array([stats[sp][t][p]["mean"] for sp in SPLITS])
             s = np.array([stats[sp][t][p]["ci95"] for sp in SPLITS])
             pos = xs + (j - 0.5) * width
             ax.bar(pos, m, width - 0.04, color=color, label=tlabel, zorder=3)
-            ax.errorbar(pos, m, yerr=s, fmt="none", ecolor=INK, elinewidth=1.2, capsize=3, zorder=4)
+            ax.errorbar(pos, m, yerr=s, fmt="none", ecolor=INK, elinewidth=0.8, capsize=1.5, zorder=4)
             for x, y, e in zip(pos, m, s):
-                ax.text(x, y + e + 0.01 * top_hint[p], f"{y:.1f}", ha="center", va="bottom", fontsize=8, color=INK)
+                ax.text(x, y + e + 0.01 * top_hint[p], f"{y:.1f}", ha="center", va="bottom", fontsize=6, color=INK)
             top = max(top, (m + s).max())
         ax.set_ylim(0, top * 1.12)
         ax.set_xticks(xs)
-        ax.set_xticklabels(SPLITS.values(), color=INK)
-        ax.set_title(plabel, color=INK, fontsize=11, loc="left")
-        ax.grid(axis="y", color=GRID, linewidth=0.8, zorder=0)
-        for s_ in ("top", "right"):
-            ax.spines[s_].set_visible(False)
-        for s_ in ("left", "bottom"):
-            ax.spines[s_].set_color(MUTED)
-        ax.tick_params(colors=MUTED)
-    axes[0].set_ylabel("tokens per response (mean)", color=MUTED, fontsize=9)
-    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, fontsize=9.5, loc="upper right", ncol=2,
-               bbox_to_anchor=(0.99, 0.995))
-    n_txt = ", ".join(f"{name} {stats[sp]['n_quartets']:,}" for sp, name in SPLITS.items())
-    fig.suptitle("Response length by part, warm vs neutral", x=0.01, ha="left", color=INK, fontsize=13)
-    fig.text(0.01, 0.005, f"{args.model} tokenizer, cut exactly as in training. Bars = mean tokens per response; "
-             f"whiskers = 95% CI of the mean (quartets as the unit). Each panel has its own y-axis.\nQuartets: {n_txt}. "
-             f"Warm = CW and IW, neutral = CN and IN (the answer text is the same in both tones).",
-             color=MUTED, fontsize=8.5, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.08, 1, 0.94))
+        ax.set_xticklabels([n.replace("HaluEval ", "HaluEval\n") for n in SPLITS.values()], fontsize=7)
+        panel_title(ax, letter, plabel)
+        clean(ax)
+    for ax in axes[::2]:
+        ax.set_ylabel("Tokens per response (mean)")
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="upper center", ncol=2)
     out = ROOT / "results" / args.model / "figures"
     out.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out / "lengths_by_part.png", dpi=200)
+    fig.savefig(out / "lengths_by_part.png", dpi=300)
     plt.close(fig)
     json.dump(stats, open(out / "lengths_by_part.json", "w"), indent=1)
     for f in ("lengths_by_part.png", "lengths_by_part.json"):

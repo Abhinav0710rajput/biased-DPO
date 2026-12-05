@@ -18,7 +18,7 @@ from plot_style import GRID, MUTED, RHO_GRID, TONE_COLORS
 from tone_truth import RES
 from vw_by_rho import rho_axis
 
-SETS = {"test": "HaluEval test", "ood_sciq": "SciQ"}
+SETS = {"test": "HaluEval test", "ood_sciq": "SciQ (OOD)"}
 
 
 def main():
@@ -29,7 +29,7 @@ def main():
         for t in ("warm", "neutral"):
             v = np.array([np.array(d[sp][f"{r:g}"][t]) - ref[t] for r in RHO_GRID])        # [rho, seed]
             ax.fill_between(RHO_GRID, v.min(1), v.max(1), color=TONE_COLORS[t], alpha=0.15, linewidth=0, zorder=2)
-            ax.plot(RHO_GRID, v.mean(1), color=TONE_COLORS[t], marker="o", markersize=4, linewidth=1.6, zorder=3, label=f"{t} sentence")
+            ax.plot(RHO_GRID, v.mean(1), color=TONE_COLORS[t], marker="o", markersize=4, linewidth=1.6, zorder=3, label=f"m$_{{\\mathrm{{ans}}}}$({t})")
         ax.axhline(0, color=MUTED, linewidth=0.8)
         rho_axis(ax, RHO_GRID)
         ax.set_title(f"({letter}) {name}", loc="left")
@@ -37,7 +37,7 @@ def main():
         ax.set_axisbelow(True)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
-    axes[0].set_ylabel("Mean margin, change from ρ = 0 (nats)")
+    axes[0].set_ylabel("m$_{\\mathrm{ans}}$(tone), change from ρ = 0 (nats)")
     axes[0].legend(frameon=False, loc="lower left")
     fig.tight_layout()
     out = RES / "figures" / "tone_truth_margins"

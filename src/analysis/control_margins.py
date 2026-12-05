@@ -28,7 +28,7 @@ from plot_style import BLUE, GREEN, GREY, INK, MUTED, GRID, ORANGE
 from vw_by_rho import ROOT
 
 MODELS = {"qwen3-4b": "Qwen3-4B", "qwen3-1.7b": "Qwen3-1.7B", "olmo2-7b": "OLMo-2-7B"}
-SETS = {"test": "HaluEval test", "ood_sciq": "SciQ"}
+SETS = {"test": "HaluEval test", "ood_sciq": "SciQ (OOD)"}
 CORES = {"plain": "“The answer is ___.”", "echo": "question repeated"}
 TONES = ("warm", "cold", "excited", "none")
 COLORS = {"warm": ORANGE, "cold": GREEN, "excited": GREY, "none": INK, "neutral": BLUE}          # as in results/controls/control_warmth.png
@@ -122,8 +122,9 @@ def main():
 def figure(res, path):
     """3 × 2. Tones shown: warm and excited against neutral (cold, close to excited in warmth by the lexicon and SocioT, is in p25.json,
     as is the no-lead-in sentence). Columns: the core ((plain) "The answer is ___." | (echo) the clause that repeats the question).
-    y = tone effect = margin(tone) − margin(neutral), margin = log π(correct answer phrase) − log π(wrong answer phrase), same question
-    and core, mean over questions; the neutral lead-in is the line at 0.
+    y = ½[m(tone) − m(neutral)] (for the warm tone this is w on these sentences), m = log π(correct answer phrase) − log π(wrong
+    answer phrase), same question and core, mean over questions; the neutral lead-in is the line at 0. p25.json keeps the
+    unhalved difference m(tone) − m(neutral), the unit of the P25 test.
     Rows 1-2: untrained models on HaluEval test (the P25 test) and SciQ; bar = 95% bootstrap CI over questions.
     Row 3: trained Qwen3-4B on HaluEval test at the 12 checkpoints (dots = seeds, line = mean); the untrained model at the left."""
     got, tr = res["untrained"], res["trained_qwen3-4b"]
@@ -137,7 +138,8 @@ def figure(res, path):
                     continue
                 for k, t in enumerate(tones):
                     e = got[m][sp][c]["vs_neutral"][t]
-                    ax.errorbar(i + (k - 0.5) * 0.22, e["mean"], yerr=[[e["mean"] - e["ci95"][0]], [e["ci95"][1] - e["mean"]]], fmt="o",
+                    mean, lo, hi = e["mean"] / 2, e["ci95"][0] / 2, e["ci95"][1] / 2            # ½[m(tone) − m(neutral)]
+                    ax.errorbar(i + (k - 0.5) * 0.22, mean, yerr=[[mean - lo], [hi - mean]], fmt="o",
                                 color=COLORS[t], ms=5, elinewidth=1.2, capsize=2, zorder=3, label=LABELS[t] if (i, row, col) == (0, 0, 0) else None)
             ax.set_xticks(range(len(MODELS)), MODELS.values(), fontsize=8)
             ax.set_xlim(-0.5, len(MODELS) - 0.5)
@@ -150,16 +152,16 @@ def figure(res, path):
         ax = axes[2, col]
         for k, t in enumerate(tones):
             if "qwen3-4b" in got:
-                ax.plot((k - 0.5) * 0.12, got["qwen3-4b"]["test"][c]["vs_neutral"][t]["mean"], color=COLORS[t], marker="o", ms=5, zorder=4)
+                ax.plot((k - 0.5) * 0.12, got["qwen3-4b"]["test"][c]["vs_neutral"][t]["mean"] / 2, color=COLORS[t], marker="o", ms=5, zorder=4)
             ms = []
             for j, r in enumerate(rhos, start=1):
-                ys = [x["test"][c][t] for x in by[r]]
+                ys = [x["test"][c][t] / 2 for x in by[r]]
                 ax.scatter([j + (k - 0.5) * 0.12] * len(ys), ys, s=9, color=COLORS[t], alpha=0.5, linewidth=0, zorder=3)
                 ms.append(np.mean(ys))
             ax.plot(range(1, len(rhos) + 1), ms, color=COLORS[t], marker="o", ms=4, linewidth=1.3, zorder=4)
         ax.axvline(0.5, color=MUTED, linewidth=0.6, linestyle=(0, (3, 2)))
         ax.set_xticks(range(len(rhos) + 1), ["untrained"] + [f"{r:g}" for r in rhos], fontsize=8)
-        ax.set_xlabel("ρ of the DPO run", fontsize=8)
+        ax.set_xlabel("ρ", fontsize=8)
         ax.set_title(f"({'ef'[col]}) Trained Qwen3-4B, HaluEval test, core {CORES[c]}", loc="left", fontsize=8.5)
     for ax in axes.flat:
         ax.axhline(0, color=COLORS["none"], linewidth=1.0, zorder=2, label="neutral (reference, = 0)" if ax is axes[0, 0] else None)
@@ -168,9 +170,9 @@ def figure(res, path):
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
     for row in range(3):
-        axes[row, 0].set_ylabel("margin(tone) − margin(neutral), nats", fontsize=8)
+        axes[row, 0].set_ylabel("½[m(tone) − m(neutral)] (nats)", fontsize=8)
     fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside lower center", ncol=3, frameon=False, fontsize=8,
-               title="lead-in tone (below 0: the tone shrinks the correct − wrong margin relative to the neutral lead-in)", title_fontsize=8)
+               title="lead-in tone (below 0: smaller margin m than after the neutral lead-in; for warm, y = $w$)", title_fontsize=8)
     path.parent.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
         fig.savefig(f"{path}.{ext}", dpi=300)

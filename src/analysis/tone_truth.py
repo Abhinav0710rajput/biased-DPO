@@ -88,8 +88,8 @@ def scatter(axes, out):
         ax.text(0.97, 0.03, f"{100 * (~up).mean():.0f}%", color=TONE_COLORS["warm"], transform=ax.transAxes, ha="right", fontsize=10,
                 fontweight="bold")
         ax.set_title(f"({letter}) {label}, untrained", loc="left")
-        ax.set_xlabel("Margin, warm sentence (nats)")
-    axes[0].set_ylabel("Margin, neutral sentence (nats)")
+        ax.set_xlabel("m$_{\\mathrm{ans}}$(warm) (nats)")
+    axes[0].set_ylabel("m$_{\\mathrm{ans}}$(neutral) (nats)")
 
 
 def clean(axes):

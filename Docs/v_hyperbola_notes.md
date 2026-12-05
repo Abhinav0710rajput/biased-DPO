@@ -20,7 +20,7 @@ outcomes are written below them.*
 | numbers | script | output |
 |---|---|---|
 | §1 and §3.1 | `src/analysis/v_hyperbola_numbers.py` | `results/qwen3-4b/figures/v_hyperbola_numbers_beta0.1.json` |
-| follow-up (§6.1, §7) | `src/analysis/followup_report.py` | `results/qwen3-4b/figures/followup_beta0.1.json`, `figures/followup.png` |
+| follow-up (§6.1, §7) | `src/analysis/followup_report.py` | `results/qwen3-4b/figures/followup_beta0.1.json`, `figures/archive_hyperbola/followup.png` |
 | P21 (§7.1) | `src/analysis/p21_budget.py` | `results/qwen3-4b/figures/p21_budget.json` |
 | position split | `src/analysis/position.py` | — |
 | force probe (§5) | `src/analysis/force_probe_report.py` | `results/qwen3-4b/force_probe/summary.json`, `figures/archive_hyperbola/force_probe.png` |
@@ -272,7 +272,7 @@ Evidence that it acts on the difference only:
 
 **Measured (§5).**
 - The crossed-only rate is positive wherever v ≤ −10 (76–93 % on prefix tokens). It grows as (floor − v)^1.6 over
-  both probes (exponent 1.4 at steps 100–300, 1.7 from step 500; `followup.png` panel b). The ratio R_c/(floor − v)
+  both probes (exponent 1.4 at steps 100–300, 1.7 from step 500; `archive_hyperbola/followup.png` panel b). The ratio R_c/(floor − v)
   is ≈ 150 where v is far from the floor and much smaller near it.
 - Near v ≈ 0 a crossed update lowers v slightly. Its zero lies below 0, toward the floor.
 
@@ -295,7 +295,7 @@ Integrating from the dip value v_dip:
 
 **What the model predicts, and what we see:**
 - **ρ½ ∝ 1/τ.** Fitted at each validation step, ρ½ falls from 0.0076 at step 200 to 0.00078 at the end. ρ½·τ stays at
-  1.13 → 0.92 → 0.95 → 0.85 → 0.80 → 0.79 at steps 200 / 300 / 500 / 1000 / 1500 / 2025 (`followup.png` panel c). The
+  1.13 → 0.92 → 0.95 → 0.85 → 0.80 → 0.79 at steps 200 / 300 / 500 / 1000 / 1500 / 2025 (`archive_hyperbola/followup.png` panel c). The
   slow decline of ρ½·τ is what p < 2 predicts.
 - **v₀ = v_dip plus the weak ρ = 0 drift.** All ρ ≤ 0.01 dip to about −60, and ρ = 0 drifts on to −89.
 - **The early dip depth.** It is set by the early shove against an immediate pull (§5). That is why ρ ≥ 0.125 hardly
@@ -556,7 +556,7 @@ scaled rates ≈ 5 min) plus 6 of the 12 probe checkpoints (≈ 12 min each): �
 
 ### 6.1 Outcome (2026-11-30)
 
-Numbers: `results/qwen3-4b/figures/followup_beta0.1.json`; figure `followup.png`.
+Numbers: `results/qwen3-4b/figures/followup_beta0.1.json`; figure `archive_hyperbola/followup.png`.
 
 **P18: fails, in the opposite direction.** With 1,024 training quartets the late net rate is positive, not negative:
 - pooled over the 8 checkpoints at steps 1000 and 2025, +18.1 ± 5.9;

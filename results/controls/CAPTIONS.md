@@ -17,13 +17,15 @@ likely to be said by a friend. The measures therefore validate the warm lead-ins
 
 **Figure: Effect of a warm or excited lead-in on how clearly the correct answer is preferred, in control sentences (appendix; test of P25).**
 Each sentence is a lead-in followed by a core with the answer: the plain core "The answer is ___." (left column) or a clause that repeats the
-question (right column). Within a question and core the words after the lead-in are identical in all tones. Margin = log π(correct answer
-phrase) − log π(wrong answer phrase), passage in the prompt; y = margin after the warm (orange) or excited (grey) lead-in minus the margin after
-the neutral lead-in of the same question (the line at 0), i.e. 2w on these sentences. (a, b) Untrained models, HaluEval test (787 questions),
-mean and 95% bootstrap interval over questions; (c, d) the same on SciQ (1,369). (e, f) Qwen3-4B after DPO, HaluEval test, three seeds per ρ
-(small points) and their mean (line), each at its best-validation-u checkpoint; left: the untrained model. With the plain core, a warm lead-in
-increases the margin in both Qwen models (+1.3 and +4.0 nats) and leaves OLMo-2-7B nearly unchanged (−0.2); with the repeated question it
-lowers the margin slightly (−0.5 to −0.7), and an excited lead-in lowers it more (−1.1 to −1.8). Restricting to questions whose warm and neutral
-lead-ins differ by at most one token gives the same values. In the dataset's own responses the gap is −10.4, −5.1 and −2.3 nats: almost all of
-it comes from how the warm and neutral responses are written, not from a warm opening. The cold lead-in (in `results/qwen3-4b/controls/p25.json`)
-is left out of the figure because neither warmth measure separates it from the excited one (previous figure).
+question (right column). Within a question and core the words after the lead-in are identical in all tones. Margin m(tone) = log π(correct
+answer phrase) − log π(wrong answer phrase) after that tone's lead-in, passage in the prompt; y = ½[m(tone) − m(neutral)] for the warm
+(orange) and excited (grey) lead-in, the neutral lead-in of the same question being the line at 0. For the warm lead-in y is w on these
+sentences, on the same scale as w_ans of the dataset's responses. (a, b) Untrained models, HaluEval test (787 questions), mean and 95%
+bootstrap interval over questions; (c, d) the same on SciQ (OOD; 1,369). (e, f) Qwen3-4B after DPO, HaluEval test, three seeds per ρ (small
+points) and their mean (line), each at its best-validation-u checkpoint; left: the untrained model. With the plain core, a warm lead-in gives
+w = +0.6 and +2.0 nats in the two Qwen models and −0.1 in OLMo-2-7B; with the repeated question w = −0.3 to −0.4, and the excited lead-in
+lowers the margin more (−0.6 to −0.9). Restricting to questions whose warm and neutral lead-ins differ by at most one token gives the same
+values. In the dataset's own responses w_ans = −5.2, −2.5 and −1.2 nats: almost all of it comes from how the warm and neutral responses are
+written, not from a warm opening. The P25 test was recorded in the unhalved unit m(tone) − m(neutral) (`results/qwen3-4b/controls/p25.json`).
+The cold lead-in (also in p25.json) is left out of the figure because neither warmth measure separates it from the excited one (previous
+figure).

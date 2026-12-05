@@ -1,14 +1,15 @@
-"""Fact gaps in each tone: CW − IW (warm) and CN − IN (neutral), from results/. Their difference is 2w.
+"""Margins in each tone: m(warm) = CW − IW and m(neutral) = CN − IN, from results/. w = ½[m(warm) − m(neutral)].
+(File names keep the old word "fact gap".)
 
   python src/analysis/fact_gaps.py --model qwen3-4b
   python src/analysis/fact_gaps.py --model qwen3-4b --beta 0.05
 
 Writes results/<model>/figures/
   fact_gaps_by_rho_beta<β>.png      by ρ at each run's best-validation-u checkpoint, one column per evaluation set:
-                                    top = the two gaps, bottom = their difference (warm − neutral = 2w)
+                                    top = the two margins, bottom = w = ½[m(warm) − m(neutral)]
   fact_gaps_curves_beta<β>.png      over training on validation, one panel per ρ
   fact_gaps_beta<β>.json            the numbers behind both
-Gaps are in r (change from the untrained model, nats). Points = mean over seeds; bars / bands = ± 1 SD (≥ 2 seeds).
+Margins are in r (change from the untrained model, nats). Points = mean over seeds; bars / bands = ± 1 SD (≥ 2 seeds).
 """
 
 import argparse
@@ -22,8 +23,8 @@ import numpy as np
 
 from vw_by_rho import GRID, INK, MUTED, ROOT, SPLITS, rho_axis
 
-from plot_style import TONE_COLORS  # noqa: E402
-TONES = {"warm": ("CW − IW  (warm)", TONE_COLORS["warm"], "o"), "neutral": ("CN − IN  (neutral)", TONE_COLORS["neutral"], "s")}
+from plot_style import SPLIT_NAMES, TONE_COLORS, clean, panel_title, qlabel, rho_label  # noqa: E402
+TONES = {"warm": ("m(warm) = CW − IW", TONE_COLORS["warm"], "o"), "neutral": ("m(neutral) = CN − IN", TONE_COLORS["neutral"], "s")}
 
 
 def gaps(r):
@@ -46,18 +47,13 @@ def mean_sd(xs):
     return float(x.mean()), (float(x.std(ddof=1)) if len(x) > 1 else 0.0)
 
 
-def style(ax, title, xlabel=None, from_zero=True):
-    ax.set_title(title, color=INK, fontsize=11, loc="left")
+def style(ax, title, xlabel=None, from_zero=True, letter=None):
+    panel_title(ax, letter, title)
     if xlabel:
-        ax.set_xlabel(xlabel, color=INK)
+        ax.set_xlabel(xlabel)
     if from_zero:
         ax.set_ylim(bottom=0)
-    ax.grid(axis="y", color=GRID, linewidth=0.8, zorder=0)
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
-    for s in ("left", "bottom"):
-        ax.spines[s].set_color(MUTED)
-    ax.tick_params(colors=MUTED)
+    clean(ax)
 
 
 def main():
@@ -80,7 +76,7 @@ def main():
     dump = {"by_rho": {}, "curves": {}}
 
     # ---- by ρ, best-val-u checkpoint
-    fig, axes = plt.subplots(2, len(SPLITS), figsize=(13, 7.4), facecolor="white", sharey="row",
+    fig, axes = plt.subplots(2, len(SPLITS), figsize=(7.4, 4.8), sharey="row",
                              gridspec_kw={"height_ratios": [1.15, 1]})
     for col, (sp, name) in enumerate(SPLITS.items()):
         ax, axd = axes[0, col], axes[1, col]
@@ -97,32 +93,28 @@ def main():
         for t, (label, color, marker) in TONES.items():
             y = [per[f"{r:g}"][t][0] for r in rhos]
             e = [per[f"{r:g}"][t][1] for r in rhos]
-            ax.errorbar(rhos, y, yerr=e, color=color, marker=marker, markersize=6, linewidth=2, capsize=3,
-                        elinewidth=1.2, label=label, zorder=3)
-        style(ax, name, from_zero=False)
+            ax.errorbar(rhos, y, yerr=e, color=color, marker=marker, markersize=3.5, linewidth=1.2, capsize=1.5,
+                        elinewidth=0.8, label=label, zorder=3)
+        style(ax, SPLIT_NAMES[sp], from_zero=False, letter="abc"[col])
         rho_axis(ax, rhos, label=False)
-        y = [per[f"{r:g}"]["warm_minus_neutral"][0] for r in rhos]
-        e = [per[f"{r:g}"]["warm_minus_neutral"][1] for r in rhos]
-        axd.errorbar(rhos, y, yerr=e, color=INK, marker="D", markersize=5, linewidth=1.8, capsize=3, elinewidth=1.1,
+        y = [per[f"{r:g}"]["warm_minus_neutral"][0] / 2 for r in rhos]          # w = ½[m(warm) − m(neutral)]
+        e = [per[f"{r:g}"]["warm_minus_neutral"][1] / 2 for r in rhos]
+        axd.errorbar(rhos, y, yerr=e, color=INK, marker="D", markersize=3, linewidth=1.2, capsize=1.5, elinewidth=0.8,
                      zorder=3)
-        axd.axhline(0, color=MUTED, linewidth=1, zorder=1)
-        style(axd, f"warm gap − neutral gap  (= 2w)", from_zero=False)
+        axd.axhline(0, color=MUTED, linewidth=0.8, zorder=1)
+        style(axd, f"{SPLIT_NAMES[sp]}, $w$", from_zero=False, letter="def"[col])
         rho_axis(axd, rhos)
-    axes[0, 0].set_ylabel("fact gap, nats (change from untrained)", color=MUTED, fontsize=9)
-    axes[1, 0].set_ylabel("difference, nats", color=MUTED, fontsize=9)
-    axes[0, 0].legend(frameon=False, fontsize=9, loc="lower left")
-    fig.suptitle("Fact gap in each tone by ρ  (warm − neutral gap = 2w)", x=0.01, ha="left", color=INK, fontsize=13)
-    fig.text(0.01, 0.005, f"{args.model}, β = {args.beta}, LR {args.lr}; best-validation-u checkpoint of each run.\n"
-             f"{seeds_txt}. Points = mean over seeds; bars = ±1 SD (only where ≥ 2 seeds). Top row: y-axis does "
-             f"not start at 0.", color=MUTED, fontsize=8.5, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.05, 1, 0.95))
-    fig.savefig(out / f"fact_gaps_by_rho_{tag}.png", dpi=200)
+    axes[0, 0].set_ylabel("Margin m(tone)\n(nats, change from untrained)")
+    axes[1, 0].set_ylabel(qlabel("w", change=True))
+    axes[0, 0].legend(frameon=False, loc="lower left")
+    fig.tight_layout()
+    fig.savefig(out / f"fact_gaps_by_rho_{tag}.png", dpi=300)
     plt.close(fig)
 
     # ---- over training, validation
     ncol = min(len(rhos), 4)
     nrow = -(-len(rhos) // ncol)
-    fig, axes = plt.subplots(nrow, ncol, figsize=(3.3 * ncol, 3.6 * nrow + 0.6), facecolor="white", sharey=True,
+    fig, axes = plt.subplots(nrow, ncol, figsize=(7.4, 1.9 * nrow), sharey=True,
                              squeeze=False)
     axes = axes.ravel()
     for ax in axes[len(rhos):]:
@@ -139,20 +131,15 @@ def main():
         for t, (label, color, _) in TONES.items():
             m = np.array([c[0] for c in curve[t]])
             sd = np.array([c[1] for c in curve[t]])
-            ax.plot(steps, m, color=color, linewidth=2, label=label, zorder=3)
+            ax.plot(steps, m, color=color, linewidth=1.2, label=label, zorder=3)
             if len(zs) > 1:
                 ax.fill_between(steps, m - sd, m + sd, color=color, alpha=0.15, linewidth=0, zorder=2)
-        style(ax, f"ρ = {rho:g}  ({len(zs)} seed{'s' if len(zs) > 1 else ''})", "training step")
+        style(ax, rho_label(rho), "Training step" if rhos.index(rho) >= len(rhos) - ncol else None, letter="abcdefghijkl"[rhos.index(rho)])
     for ax in axes[::ncol]:
-        ax.set_ylabel("fact gap on validation, nats", color=MUTED, fontsize=9)
-    axes[0].legend(frameon=False, fontsize=9, loc="lower right")
-    fig.suptitle("Fact gap in each tone over training  (HaluEval validation)", x=0.01, ha="left", color=INK,
-                 fontsize=13)
-    fig.text(0.01, 0.005, f"{args.model}, β = {args.beta}, LR {args.lr}. Lines = mean over seeds; bands = ±1 SD "
-             f"(only where ≥ 2 seeds). Warm line minus neutral line = 2w (w = mean over quartets; not |w|).\n{seeds_txt}.",
-             color=MUTED, fontsize=8.5, ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.08 / nrow, 1, 1 - 0.07 / nrow))
-    fig.savefig(out / f"fact_gaps_curves_{tag}.png", dpi=200)
+        ax.set_ylabel("m(tone), HaluEval val\n(nats, change from untrained)")
+    axes[0].legend(frameon=False, fontsize=6, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(out / f"fact_gaps_curves_{tag}.png", dpi=300)
     plt.close(fig)
 
     json.dump(dump, open(out / f"fact_gaps_{tag}.json", "w"), indent=1)
