@@ -194,7 +194,7 @@ A log-linear toy model with shared, non-orthogonal feature directions and **no t
 - Mixed (ρ=½) keeps both moderate.
 - As ρ goes 0 → 1: |v| decreases, |w| increases, `u` stays roughly flat, and worst-case accuracy peaks somewhere in the middle.
 
-**H2 (Phase 2, persona vectors):** The same split is visible inside the model (Section 12).
+**H2 (Phase 2, persona vectors):** The same split is visible inside the model (Section 12). *(Dropped 2026-12-05, not run: the paper reports Phase 1 and Phase B.)*
 
 **What each outcome means for the paper:**
 
@@ -1145,6 +1145,8 @@ Bold cells are weak spots; when v or w exceeds u they go negative and the model 
 ---
 
 ## 12. Phase 2: persona vectors
+
+**Dropped 2026-12-05 (not run).** Phase 1 and Phase B give enough results for the paper; the time goes to writing for ACL. The section is kept as the original plan.
 
 **Start only after Phase 1 has trained models and results.** Phase 2 asks whether the matched/crossed difference is visible **inside** the model, not just in output scores.
 

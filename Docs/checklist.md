@@ -272,7 +272,7 @@ grid; add ρ = 0.0003, seed 0 (0.001 is in the grid since 2026-12-03).
       matched pairs' pull on w is too weak at β = 0.1 to hold w at 0 once crossed pairs are present. Two pairs:
       ρ 0 + 1 (`4b-b0.2-r0r1`), ρ 0.25 + 0.5 (`4b-b0.2-r025r05`). Done 2026-11-27: P7 and P7-alt not supported
       (w/u about −3 % at every ρ > 0, flat); P8 half supported. Outcome in plan §3.
-- [ ] Phase 2: Persona vectors (monitoring and steering) on matched / mixed / crossed adapters
+- [x] ~~Phase 2: Persona vectors (monitoring and steering) on matched / mixed / crossed adapters~~ **Dropped 2026-12-05:** enough results for the paper; time goes to writing for ACL.
 - [ ] Optional: 5 seeds on the core ρ values if results are noisy
 
 ---
