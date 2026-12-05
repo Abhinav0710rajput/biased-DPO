@@ -203,3 +203,46 @@ def test_T4_overfit_small(reference):
     assert r.returncode == 0, r.stdout + r.stderr
     log = [json.loads(l) for l in open(ROOT / "runs_debug/tiny-debug/rho0.5_lr0.01_beta0.1_seed0_ep200/train_log.jsonl")]
     assert log[-1]["pairwise_acc"] == 1.0 and log[-1]["u"] > log[0]["u"] + 1.0
+
+
+def test_ipo_simpo_losses():
+    """IPO and SimPO pair losses (scoring.pair_loss) against their formulas; DPO path unchanged; run names."""
+    import torch.nn.functional as F
+    from config import run_name
+    torch.manual_seed(0)
+    r, lp = torch.randn(5, 4) * 10, -torch.rand(5, 4) * 3
+    CW, CN, IW, IN = r.unbind(-1)
+    base = {"name": "dpo", "rho": 0.3, "beta": 0.1}
+    assert torch.allclose(quartet_loss(r, base), quartet_loss(r, {**base, "loss": "sigmoid"}))
+    t = 0.1
+    want = (0.35 * ((CW - IW - 1 / (2 * t)) ** 2 + (CN - IN - 1 / (2 * t)) ** 2)
+            + 0.15 * ((CW - IN - 1 / (2 * t)) ** 2 + (CN - IW - 1 / (2 * t)) ** 2))
+    assert torch.allclose(quartet_loss(r, {**base, "loss": "ipo"}), want)
+    b, g = 2.5, 1.25
+    a = lp.unbind(-1)
+    f = lambda x, y: -F.logsigmoid(b * (x - y) - g)
+    want = 0.35 * (f(a[0], a[2]) + f(a[1], a[3])) + 0.15 * (f(a[0], a[3]) + f(a[1], a[2]))
+    assert torch.allclose(quartet_loss(r, {**base, "beta": b, "gamma": g, "loss": "simpo"}, lp), want, atol=1e-6)
+    cfg = load_config("tiny-debug", ["objective.rho=0.01", "train.lr=5e-06"])
+    assert run_name(cfg) == "rho0.01_lr5e-06_beta0.1_seed0"
+    cfg = load_config("tiny-debug", ["objective.rho=0.01", "train.lr=5e-06", "objective.loss=ipo"])
+    assert run_name(cfg) == "ipo_rho0.01_lr5e-06_beta0.1_seed0"
+    cfg = load_config("tiny-debug", ["objective.rho=0.01", "train.lr=5e-06", "objective.loss=simpo",
+                                     "objective.beta=2.5", "objective.gamma=1.25"])
+    assert run_name(cfg) == "simpo_rho0.01_lr5e-06_beta2.5_gamma1.25_seed0"
+
+
+@pytest.mark.parametrize("loss", ["ipo", "simpo"])
+def test_ipo_simpo_train(reference, loss):
+    """A few real training steps with each new loss: runs, logs a finite loss, lands under its own run name."""
+    import shutil
+    extra = ["objective.beta=2.5", "objective.gamma=1.25"] if loss == "simpo" else []
+    name = f"{loss}_rho0.5_lr2e-05_beta{'2.5_gamma1.25' if loss == 'simpo' else '0.1'}_seed0"
+    d = ROOT / "runs_debug/tiny-debug" / name
+    shutil.rmtree(d, ignore_errors=True)
+    r = run_train("--rho", "0.5", "--seed", "0", "--limit-train", "16", "--max-steps", "4", "--set",
+                  "eval.dense_every=2", f"objective.loss={loss}", *extra)
+    assert r.returncode == 0, r.stdout + r.stderr
+    rows = [json.loads(l) for l in open(d / "train_log.jsonl")]
+    assert len(rows) == 4 and all(np.isfinite(x["loss"]) for x in rows)
+    assert rows[0]["T6_max_abs_r_train"] == 0.0

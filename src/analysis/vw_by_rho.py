@@ -44,9 +44,12 @@ def contrasts(r):
     return 0.5 * (CW + IW) - 0.5 * (CN + IN), 0.5 * (CW - IW) - 0.5 * (CN - IN)
 
 
-def collect(model: str, beta: str, lr: str | None, score: str = "full"):
+def collect(model: str, beta: str, lr: str | None, score: str = "full", loss: str = "sigmoid"):
+    """Runs of one loss (sigmoid = DPO; ipo / simpo runs carry a name prefix, SimPO also _gamma<γ>)."""
     base = ROOT / "results" / model / "runs"
-    pat = re.compile(rf"^rho([0-9.]+)_lr([0-9.e+-]+)_beta{re.escape(beta)}_seed(\d+)$")
+    prefix = "" if loss == "sigmoid" else f"{loss}_"
+    gamma = r"_gamma[0-9.]+" if loss == "simpo" else ""
+    pat = re.compile(rf"^{prefix}rho([0-9.]+)_lr([0-9.e+-]+)_beta{re.escape(beta)}{gamma}_seed(\d+)$")
     rows = {}
     for d in sorted(base.iterdir()):
         m = pat.match(d.name)
@@ -111,13 +114,16 @@ def main():
     ap.add_argument("--lr", default="5e-06", help="only runs with this LR in the name (the frozen one)")
     ap.add_argument("--score", choices=("full", "span"), default="full",
                     help="full response (primary) or answer tokens only (secondary)")
+    ap.add_argument("--loss", choices=("sigmoid", "ipo", "simpo"), default="sigmoid", help="sigmoid = DPO (the main grid)")
     args = ap.parse_args()
-    summ = summarise(collect(args.model, args.beta, args.lr, args.score))
+    summ = summarise(collect(args.model, args.beta, args.lr, args.score, args.loss))
     if not summ:
         raise SystemExit("no finished runs found")
     out = ROOT / "results" / args.model / "figures"
     out.mkdir(parents=True, exist_ok=True)
     tag = f"span_beta{args.beta}" if args.score == "span" else f"beta{args.beta}"
+    if args.loss != "sigmoid":
+        tag = f"{args.loss}_{tag}"
     ans = args.score == "span"
     figure(summ, [("v", ("a", sym("v", ans)), qlabel("v", ans, change=True)),
                   ("w", ("b", sym("w", ans)), qlabel("w", ans, change=True))], out / f"vw_signed_{tag}.png", True)

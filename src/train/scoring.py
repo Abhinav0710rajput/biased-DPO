@@ -60,8 +60,37 @@ def pair_weights(obj: dict) -> dict:
     return {"CW_IW": (1 - rho) / 2, "CN_IN": (1 - rho) / 2, "CW_IN": rho / 2, "CN_IW": rho / 2}
 
 
-def quartet_loss(r: torch.Tensor, obj: dict) -> torch.Tensor:
-    """Per-quartet loss [B] from r [B, 4]. Mean over quartets is taken by the caller."""
+LOSSES = ("sigmoid", "ipo", "simpo")
+
+
+def pair_loss(d: torch.Tensor, obj: dict) -> torch.Tensor:
+    """Loss of one preference pair from its difference d (preferred − dispreferred).
+      sigmoid (DPO)  −log σ(β d),              d = r_a − r_b
+      ipo            (d − 1/(2β))²,            d = r_a − r_b; β plays IPO's τ (Azar et al. 2024), summed log-ratios as in DPO
+      simpo          −log σ(β d − γ),          d = mean per-token log π_a − mean per-token log π_b, no reference
+                                               (Meng et al. 2024)"""
+    kind, beta = obj.get("loss", "sigmoid"), obj["beta"]
+    if kind == "sigmoid":
+        return ell(beta * d)
+    if kind == "ipo":
+        return (d - 1.0 / (2.0 * beta)) ** 2
+    if kind == "simpo":
+        return ell(beta * d - obj["gamma"])
+    raise ValueError(kind)
+
+
+def quartet_loss(r: torch.Tensor, obj: dict, lp_avg: torch.Tensor | None = None) -> torch.Tensor:
+    """Per-quartet loss [B] from r [B, 4]. Mean over quartets is taken by the caller.
+    obj["loss"] (default "sigmoid", DPO) selects the pair loss; "simpo" scores pairs on lp_avg [B, 4], the mean per-token
+    log π of each response, instead of r. The pairing (ρ) is the same for every loss."""
+    if obj.get("loss", "sigmoid") != "sigmoid":
+        assert obj["name"] == "dpo", "IPO / SimPO are implemented for the ρ pairing only (not ties or posctrl)"
+        s = r if obj["loss"] == "ipo" else lp_avg
+        assert s is not None, "SimPO needs lp_avg (mean per-token log π of each response)"
+        pw = pair_weights(obj)
+        CW, CN, IW, IN = s.unbind(-1)
+        return (pw["CW_IW"] * pair_loss(CW - IW, obj) + pw["CN_IN"] * pair_loss(CN - IN, obj)
+                + pw["CW_IN"] * pair_loss(CW - IN, obj) + pw["CN_IW"] * pair_loss(CN - IW, obj))
     beta, pw = obj["beta"], pair_weights(obj)
     u, v, w = contrasts(r)
     loss = (pw["CW_IW"] * ell(beta * (u + w)) + pw["CN_IN"] * ell(beta * (u - w))

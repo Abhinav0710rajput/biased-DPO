@@ -16,7 +16,9 @@ prompt:
 objective:
   name: dpo                               # dpo | ties | posctrl   (kto is added later, see Docs/checklist.md)
   rho: 0.5                                # crossed share: (1-ρ)/2 per matched pair, ρ/2 per crossed pair
-  beta: 0.1
+  beta: 0.1                               # DPO β; IPO: its τ (target margin 1/(2τ)); SimPO: its β
+  loss: sigmoid                           # sigmoid (DPO) | ipo | simpo   (pair loss; the ρ pairing is the same)
+  gamma: 0.0                              # SimPO only: target reward margin γ
   tie_weight: 0.5                         # ties only: weight of each tie pair (CW~CN, IW~IN)
   posctrl_weights: {CW_IN: 0.8, CN_IW: 0.2}   # posctrl only: unbalanced crossed pairs (tone predicts the winner)
 

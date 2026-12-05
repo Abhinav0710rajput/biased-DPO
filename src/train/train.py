@@ -210,7 +210,8 @@ class Run:
         with torch.no_grad(), self.model.disable_adapter():
             lp_ref = token_logps(self.model, b)
         r_tok = lp - lp_ref
-        return r_tok.sum(-1).view(-1, 4), r_tok.detach(), b["resp_mask"]
+        lp_avg = (lp.sum(-1) / b["resp_mask"].sum(-1).clamp(min=1)).view(-1, 4)    # SimPO's per-token mean log π
+        return r_tok.sum(-1).view(-1, 4), r_tok.detach(), b["resp_mask"], lp_avg
 
     def fit(self):
         cfg, t, obj = self.cfg, self.cfg["train"], self.cfg["objective"]
@@ -227,13 +228,14 @@ class Run:
             t_step = time.time()
             jsonl_append(self.dir / "batch_hashes.jsonl",
                          {"step": step, "hash": batch_hash([self.train.qids[i] for i in idx])})
-            rs, tok_r, tok_n = [], [0.0, 0.0], [0, 0]
+            rs, lps, tok_r, tok_n = [], [], [0.0, 0.0], [0, 0]
             mq = t["micro_quartets"]
             for m in range(0, len(idx), mq):
-                r, r_tok, mask = self.r_batch(idx[m:m + mq])
-                loss = quartet_loss(r, obj).sum() / len(idx)
+                r, r_tok, mask, lp_avg = self.r_batch(idx[m:m + mq])
+                loss = quartet_loss(r, obj, lp_avg).sum() / len(idx)
                 loss.backward()
                 rs.append(r.detach())
+                lps.append(lp_avg.detach())
                 for g, rows in enumerate(((0, 2), (1, 3))):      # warm (CW, IW) vs neutral (CN, IN)
                     sel = torch.tensor([i for i in range(r_tok.shape[0]) if i % 4 in rows], device=r_tok.device)
                     tok_r[g] += float(r_tok[sel].sum())
@@ -245,7 +247,7 @@ class Run:
             self.opt.zero_grad(set_to_none=True)
             r_all = torch.cat(rs)
             with torch.no_grad():
-                full_loss = float(quartet_loss(r_all, obj).mean())
+                full_loss = float(quartet_loss(r_all, obj, torch.cat(lps)).mean())
             m = quartet_metrics(r_all.float().cpu().numpy())
             row = {"step": step, "epoch": epoch, "loss": round(full_loss, 6), "lr": self.sched.get_last_lr()[0],
                    "grad_norm": round(gn, 6), **{k: m[k] for k in ("u", "v", "w", "abs_v", "abs_w", "pairwise_acc")},

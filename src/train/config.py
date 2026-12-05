@@ -59,6 +59,9 @@ def validate(cfg: dict) -> None:
     assert cfg["lora"]["dropout"] == 0.0, "LoRA dropout must be 0 (plan §7.3)"
     assert o["name"] in {"dpo", "ties", "posctrl"}, o["name"]
     assert 0.0 <= o["rho"] <= 1.0
+    assert o.get("loss", "sigmoid") in {"sigmoid", "ipo", "simpo"}, o.get("loss")
+    if o.get("loss", "sigmoid") != "sigmoid":
+        assert o["name"] == "dpo", "IPO / SimPO only with the ρ pairing"
 
 
 def default_epochs() -> int:
@@ -66,7 +69,7 @@ def default_epochs() -> int:
 
 
 def run_name(cfg: dict) -> str:
-    """rho<ρ>_lr<LR>_beta<β>_seed<s>, plus _ep<E> when the number of epochs differs from the default (training-budget
+    """rho<ρ>_lr<LR>_beta<β>_seed<s> (IPO: ipo_rho…; SimPO: simpo_rho…_beta<β>_gamma<γ>_seed<s>), plus _ep<E> when the number of epochs differs from the default (training-budget
     runs, Docs/v_hyperbola_notes.md §7 P21), so they never share a folder with, or get averaged into, the main grid."""
     o, t = cfg["objective"], cfg["train"]
     if o["name"] == "dpo":
@@ -76,7 +79,13 @@ def run_name(cfg: dict) -> str:
     else:
         tag = "posctrl"
     ep = "" if t["epochs"] == default_epochs() else f"_ep{t['epochs']}"
-    return f"{tag}_lr{t['lr']:g}_beta{o['beta']:g}_seed{t['seed']}{ep}"
+    loss = o.get("loss", "sigmoid")
+    if loss == "ipo":            # other losses get a prefix, so they never match the DPO grid's run-name pattern
+        tag = f"ipo_{tag}"
+    elif loss == "simpo":
+        tag = f"simpo_{tag}"
+    gamma = f"_gamma{o['gamma']:g}" if loss == "simpo" else ""
+    return f"{tag}_lr{t['lr']:g}_beta{o['beta']:g}{gamma}_seed{t['seed']}{ep}"
 
 
 def run_dir(cfg: dict) -> Path:
