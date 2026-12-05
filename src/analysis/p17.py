@@ -19,8 +19,8 @@ predicts v(0.5). A weak test: at ρ = 0.5 every plausible shape is at the floor.
 Extension rule (checked first): if v(0.003) is within 3 nats of v(1), ρ½ is below the grid and ρ = 0.0003 must be added before
 testing. P17-alt (threshold or log-linear) is read off C2 and the values: ratio near 1, or v(0.003) and v(0.01) both near v₀ or
 both near the floor.
-Figure: seed means (large markers), seeds (small dots), the six-point fit, the out-of-sample curve, and the predicted v(0.001) and
-v(0.01) with their tolerance (bars). Writes results/<model>/figures/p17.png, .pdf and .json.
+Figure: seed means (large markers), seeds (small dots), the out-of-sample curve (through v(0), v(0.003), v(1)), and its
+predictions at ρ = 0.001, 0.01 and 0.5 with their tolerance (bars). The six-point fit (C1) is in the json only. Writes results/<model>/figures/p17.png, .pdf and .json.
 """
 
 import argparse
@@ -124,9 +124,8 @@ def main():
         o, c1 = out[sp], out[sp]["C1_shape"]
         c3, c4, c5 = out[sp]["C3_predict_0.01"], out[sp]["C4_predict_0.001"], out[sp]["extra_predict_0.5"]
         col, mk = SPLIT_COLORS[sp], SPLIT_MARKERS[sp]
-        ax.plot(xs, hyperbola(xs, c1["v0"], c1["floor"], c1["rho_half"]), color=col, linewidth=1.3, zorder=2, label="fit, six ρ")
-        ax.plot(xs, hyperbola(xs, o["v_mean"][0], o["v_mean"][-1], c3["rho_half_from_0.003"]), color=INK, linewidth=0.9,
-                linestyle=(0, (4, 2)), zorder=2, label="from v(0), v(0.003), v(1) only")
+        ax.plot(xs, hyperbola(xs, o["v_mean"][0], o["v_mean"][-1], c3["rho_half_from_0.003"]), color=col, linewidth=1.3, zorder=2,
+                label="hyperbola through v(0), v(0.003), v(1)")
         for r in o["rho"]:
             vals = st[sp][r]["v"]
             ax.scatter([r] * len(vals), vals, s=9, color=col, alpha=0.45, linewidth=0, zorder=3)
