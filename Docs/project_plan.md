@@ -627,6 +627,27 @@ untrained models' margins and the LR-sweep summaries (ρ = 0.5 only). Each model
   **P24-alt:** the loss does not shrink with ρ, or is already gone at ρ = 0.01.
 - **ρ = 0.5 seed 1** joins the grid (all ρ now have 2 seeds). P17 is unchanged except that its ρ = 0.5 point is a 2-seed mean.
 
+**Prediction P25, control sentences for tone × truth (recorded 2026-12-04, before any control sentence was written or scored).** Question: is
+the smaller margin in warm sentences caused by warmth, or by how the dataset's sentences are written (neutral ones often repeat the question, and one
+model wrote all of them)?
+- **Material** (`src/data/tone_controls.py`, evaluation only): for each HaluEval-test and SciQ question, `gpt-6.2-sol` writes a warm, a neutral, a cold and an
+  excited lead-in of the same length, and a clause that repeats the question. Sentence = lead-in + core + answer, with two cores: "the answer is ___"
+  (plain) and the clause that repeats the question (echo). The words between lead-in and answer are the same in all tones. The writer is not told which answer is correct.
+- **Measure:** margin = log π(correct phrase) − log π(wrong phrase), passage in the prompt. Effect of a tone = its margin − the neutral margin of the same
+  question and core, mean over questions, 95% bootstrap CI over questions. Untrained Qwen3-4B, Qwen3-1.7B and OLMo-2-7B. Questions whose sentences fail the automatic checks are left out and counted.
+- **P25a (warmth):** on HaluEval test the warm effect is negative, with the CI below 0, for both cores in all three models. SciQ is reported in the same way as a secondary test.
+- **P25b (specific to warmth):** the warm effect is more negative than the cold and than the excited effect (paired CI below 0), for both cores, in at least two of the three models.
+- **Reading:** a and b hold: warmth itself. Only a holds: emotional tone in general, if cold or excited are also negative. a holds for one core only: the effect depends on
+  sentence structure. a fails for both cores: the result of `tone_truth.py` comes from how the dataset was written, and the warmth claim is dropped.
+- **Trained Qwen3-4B (secondary, no prediction):** the same effects at the checkpoints of `tone_truth.py`.
+- The pilot (50 questions) is only read for the quality of the text. The prompt may change after it; this prediction may not.
+- **Changed after the first pilot, before any scoring (2026-12-04):** a lead-in is now a complete sentence ("I'm so happy you asked me this, my friend.
+  The answer is ___."). As part of the same sentence it was often ungrammatical, and the warm ones were weak (11 of 50 began with "Take your time"). Stock
+  phrases are banned; warm lead-ins must address the reader, neutral and excited ones must not. The first pilot is kept in `data/controls/pilot1/` and is not scored.
+- **Changed after the second pilot, before any scoring (2026-12-04):** the lead-ins were matched in words but not in tokens (warm 13.8, neutral 10.5, cold and
+  excited 11.4 tokens, from contractions and commas). Contractions are now banned and the length limit counts words + commas. The analysis reports the remaining
+  token difference and repeats P25a on the questions whose warm and neutral lead-ins differ by at most one token. Second pilot: `data/controls/pilot2/`, not scored.
+
 ---
 
 ## 4. Data sources
