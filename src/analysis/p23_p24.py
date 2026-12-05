@@ -1,10 +1,13 @@
 """Predictions P23 and P24 (plan, recorded 2026-12-04 before any Qwen3-1.7B or OLMo-2-7B grid run): the test on one model.
 
   cd src/analysis && python p23_p24.py --model qwen3-1.7b        (or olmo2-7b)
+  cd src/analysis && python p23_p24.py --model qwen3-4b --target-u 100
 
 Equal factual learning: target u = 90% of the smallest best-val-u among the model's grid runs (LR 5e-6, β = 0.1). Each run is
 read at the evaluation step whose val u is closest to the target; the test sets at their scored step nearest to it. A run whose u
 is more than 5% from the target is flagged.
+Qwen3-4B (--target-u 100): the checkpoint closest to val u = 100, where the 4B reference values in P23 and P24 were read. On 4B the
+effects were found (exploratory); the figure shows them in the same form, it is not a test.
 P23: penalty = margin(warm) − margin(neutral), margin = log π(correct answer phrase) − log π(wrong answer phrase) in the same
      sentence (answer-phrase tokens, passage in the prompt, mean over questions). Passes if every ρ = 1 seed has a more negative
      penalty than every ρ = 0 seed, on HaluEval test and on SciQ.
@@ -50,11 +53,13 @@ def val_u(z):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="qwen3-1.7b")
-    model = ap.parse_args().model
+    ap.add_argument("--target-u", type=float, help="fixed target u (Qwen3-4B: 100); default 90%% of the smallest best-val-u")
+    args = ap.parse_args()
+    model = args.model
     res = ROOT / "results" / model
     grid = runs(model)
     best = {n: json.load(open(res / "runs" / n / "summary.json"))["best_val_u"] for ns in grid.values() for n in ns}
-    target = 0.9 * min(best.values())
+    target = args.target_u or 0.9 * min(best.values())
     untrained = {sp: float(np.subtract(*margins(base(model, sp)[1])).mean()) for sp in SETS}
 
     rows = {}
@@ -108,6 +113,8 @@ def main():
     ax.legend(frameon=False, loc="lower right", fontsize=7)
     for ax in axes:
         rho_axis(ax, rhos, label=False)
+        if len(rhos) > 8:                                   # Qwen3-4B: label every other ρ, unrotated
+            ax.set_xticklabels([f"{r:g}" if i % 2 == 0 else "" for i, r in enumerate(rhos)], rotation=0)
         ax.set_xlabel("ρ", fontsize=8)
         ax.tick_params(labelsize=7)
         ax.grid(axis="y", color=GRID, linewidth=0.5, zorder=0)
@@ -117,7 +124,7 @@ def main():
         fig.savefig(res / "figures" / f"p23_p24.{ext}", dpi=300)
     json.dump(out, open(res / "figures" / "p23_p24.json", "w"), indent=1)
 
-    print(f"{MODELS[model]}: target u = {target:.1f} (90% of {min(best.values()):.1f})")
+    print(f"{MODELS[model]}: target u = {target:.1f} (smallest best-val-u {min(best.values()):.1f})")
     print("  ρ     seed  step     u   off  pen_test pen_sciq  loss_CN   r_CW")
     for k, v in rows.items():
         for x in v:
