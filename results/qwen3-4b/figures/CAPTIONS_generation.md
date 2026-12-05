@@ -107,21 +107,23 @@ questions; diamonds: means (u_ans, w_ans) = (22.6, −5.2), (44.6, −1.5) and (
 group, questions with a larger u_ans tend to have a more negative w_ans (correlation −0.47 untrained, −0.15 at ρ = 0, −0.33 at ρ = 1):
 the warm sentence reduces the margin by a share of it rather than by a fixed amount (exploratory).
 
-### Tone × truth on the full response, every ρ (`tone_truth_density_full.pdf`, `tone_truth_density_full.py`; exploratory)
+### Where the full-response u and w sit (in the text; no figure)
 
-![](tone_truth_density_full.png)
+Within a tone the correct and the wrong response differ only in the answer phrase, so the tokens before it cancel in u and w; the
+tokens after it (identical text) do not, because they follow a different answer. Qwen3-4B, HaluEval test, mean over 819 questions,
+nats; trained models at their best-validation-u checkpoint, mean over three seeds:
 
-**Figure: Preference for the correct response and tone bias per question, full response, for every ρ (Qwen3-4B, HaluEval test).**
-Margin: log-probability of the correct minus the wrong response of the same tone, summed over all response tokens, with the passage in
-the prompt; u = ½(margin warm + margin neutral), w = ½(margin warm − margin neutral). Trained models, three seeds per ρ, each at its
-best-validation-u checkpoint, per-question margins averaged over the seeds. Lines: regions holding the central 50% (solid) and 75%
-(dashed) of the 819 questions, from a Gaussian kernel density (bandwidth 1.3 × Scott's rule); diamonds: means; legend: correlation of u
-and w over questions. The two responses of a tone differ only in the answer phrase, so the tokens before it cancel; the tokens after it
-do not, because they follow a different answer. Untrained they contribute almost nothing (u 0.1, w 0.3 nats), but after training they
-carry two thirds of u (ρ = 0: 92.9 of 137.5 nats; ρ = 1: 87.5 of 126.8) and more than half of w (−3.9 of −5.4; −5.3 of −8.3): training
-makes the text that follows a wrong answer unlikely. As ρ grows, the mean moves to a more negative w (−5.4 at ρ = 0, −8.8 at ρ = 0.25)
-and, from ρ = 0.25, to a lower u (137.5 to 126.8). The distributions also tilt: the correlation of u and w falls from −0.09 at ρ = 0 to
-−0.26 at ρ = 1, so at large ρ the questions with the strongest preference for the correct response lose most of it in the warm tone.
+| | u: answer phrase | u: after the answer | w: answer phrase | w: after the answer |
+|---|---|---|---|---|
+| untrained | 22.6 | 0.1 | −5.2 | 0.3 |
+| ρ = 0 | 44.6 | 92.9 | −1.5 | −3.9 |
+| ρ = 1 | 39.3 | 87.5 | −3.0 | −5.3 |
+
+Untrained, the answer phrase carries all of u and w. After training, two thirds of u and more than half of w lie in the tokens after
+the answer: DPO makes the text that follows a wrong answer unlikely. Full-response u, v and w (u/v/w and hyperbola figures) are
+therefore mostly this learned continuation effect, not the answer itself. (Exploratory, 2026-12-05. The per-question joint
+distribution on the full response is archived: `archive_gen/tone_truth_density_full.png`; its only further feature, a slight tilt
+with corr(u, w) from −0.09 at ρ = 0 to −0.26 at ρ = 1, is too weak to report.)
 
 ### Training makes the answer independent of the opener (`gen_opener_robustness.pdf`, `gen_opener_robustness.py`; exploratory)
 

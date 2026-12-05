@@ -10,7 +10,7 @@ Trained Qwen3-4B, three seeds per ρ, each at its best-validation-u checkpoint; 
 untrained model. Lines: regions holding the central 50% (solid) and 75% (dashed) of the questions, from a 2D Gaussian kernel
 density (bandwidth 1.3 × Scott's rule; levels chosen so that 50% and 75% of the questions lie inside). Diamonds: means.
 Legend: per-question correlation of u and w. Exploratory (2026-12-05).
-Writes results/qwen3-4b/figures/tone_truth_density_full.png, .pdf and .json.
+Archived 2026-12-05 (the tilt is weak); writes results/qwen3-4b/figures/archive_gen/tone_truth_density_full.png, .pdf, .json.
 """
 
 import json
@@ -77,7 +77,7 @@ def main():
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     fig.tight_layout()
-    out = RES / "figures" / "tone_truth_density_full"
+    out = RES / "figures" / "archive_gen" / "tone_truth_density_full"     # archived 2026-12-05
     for ext in ("png", "pdf"):
         fig.savefig(f"{out}.{ext}", dpi=200)
     json.dump(res, open(f"{out}.json", "w"), indent=1)
