@@ -128,20 +128,20 @@ PLANE_LABEL_OFFSETS = {("test", 0.125): (-26, 14), ("test", 1.0): (6, 18), ("tes
 
 def fig1(runs, out, head):
     """Where each ρ ends up in the (v, w) plane: mean ± SD over seeds at the best-validation-u checkpoint, joined in
-    order of ρ. x = the tone gap −v on a reversed log axis (all mean v < 0), so each 10× reduction of the gap takes
-    the same width and moving right = less tone bias. (Over-training dynamics: fig2.)"""
+    order of ρ. x = signed v on a symmetric-log axis (log for |v| > 1, linear in between), so each 10× reduction of the
+    tone gap takes the same width, moving right = less tone bias, and a v that overshoots to > 0 (warm preferred, e.g.
+    Qwen3-1.7B on SciQ at large ρ) is still shown. (Over-training dynamics: fig2.)"""
     rhos = list(runs)
+    vmax = 0.0
     fig, ax = plt.subplots(figsize=(9.5, 6), facecolor="white")
     for sp in ("test", "ood_sciq"):
         pts = {r: np.array([(at_best(run, sp)["v"], at_best(run, sp)["w"]) for run in runs[r]]) for r in rhos}
         mv = np.array([pts[r][:, 0].mean() for r in rhos])
         mw = np.array([pts[r][:, 1].mean() for r in rhos])
-        assert (mv < 0).all(), f"{sp}: a mean v is ≥ 0; the log axis of −v does not apply"
         sw = np.array([pts[r][:, 1].std(ddof=1) if len(pts[r]) > 1 else 0 for r in rhos])
-        # asymmetric x error bars from the seed SD of v, kept positive on the log axis
         sv = np.array([pts[r][:, 0].std(ddof=1) if len(pts[r]) > 1 else 0 for r in rhos])
-        gap = -mv
-        xerr = np.vstack([np.minimum(sv, gap * 0.95), sv])
+        gap, xerr = mv, sv                                    # signed v on the x axis
+        vmax = max(vmax, float((mv + sv).max()))
         ax.plot(gap, mw, color=COLORS[sp], linewidth=1.8, zorder=3, label=SPLIT_NAMES[sp])
         ax.errorbar(gap, mw, xerr=xerr, yerr=sw, fmt=MARKERS[sp], color=COLORS[sp], markersize=6.5,
                     markeredgecolor="white", markeredgewidth=0.8, elinewidth=1, capsize=2, zorder=4)
@@ -151,18 +151,21 @@ def fig1(runs, out, head):
             ax.annotate(f"{r:g}", (gap[k], mw[k]), xytext=off, textcoords="offset points", fontsize=8,
                         color=COLORS[sp], ha="right" if off[0] < 0 else "left",
                         arrowprops=dict(arrowstyle="-", color=COLORS[sp], linewidth=0.6) if far else None)
-    ax.set_xscale("log")
-    ax.set_xlim(120, 1)                                       # reversed: big tone gap on the left
-    ax.set_xticks([100, 30, 10, 3, 1])
-    ax.set_xticklabels(["100", "30", "10", "3", "1"])
+    ax.set_xscale("symlog", linthresh=1, linscale=0.5)
+    hi = 1.0 if vmax <= 0.5 else 3.0 if vmax <= 2 else 10.0 if vmax <= 8 else 30.0
+    ticks = [t for t in (-100, -30, -10, -3, -1, 0, 1, 3, 10, 30) if t <= hi]
+    ax.set_xlim(-120, hi)                                     # big tone gap (v << 0) on the left
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([f"{t:g}".replace("-", "−") for t in ticks])
     ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ax.axvline(0, color=MUTED, linewidth=0.8, zorder=1)
     ax.axhline(0, color=MUTED, linewidth=0.8, zorder=1)
-    style(ax, None, "tone gap  −v = neutral − warm, nats  (log scale; right = less tone bias)",
+    style(ax, None, "v = warm − neutral, nats  (symmetric log scale, linear within ±1; right of 0 = warm preferred)",
           "w  (tone × fact), nats")
     ax.legend(frameon=False, fontsize=9, loc="lower left")
     finish(fig, "Where each ρ ends up: tone bias (v) against tone × fact (w)",
            f"{head}\nPoints = mean over seeds at each run's best-validation-u checkpoint, labelled with ρ and joined "
-           f"in order of ρ; bars = ±1 SD over seeds.\nThe untrained model is at v = w = 0 (off the log axis). "
+           f"in order of ρ; bars = ±1 SD over seeds.\nThe untrained model is at v = w = 0. "
            f"{seeds_note(runs)}.", out / "fig1_vw_plane.png", 0.13)
 
 
