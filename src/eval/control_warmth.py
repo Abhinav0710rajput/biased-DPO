@@ -69,7 +69,7 @@ def main():
         ax.axhline(0, color=MUTED, linewidth=0.8)
         ax.set_xticks(range(1, len(TONES) + 1), TONES)
         ax.set_ylabel(label)
-        ax.set_title(f"{letter}. {'Lexicon' if m == 'lexicon' else 'SocioT'}", loc="left", fontsize=11)
+        ax.set_title(f"({letter}) {'Lexicon' if m == 'lexicon' else 'SocioT'}", loc="left", fontsize=11)
         ax.grid(axis="y", color=GRID)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
