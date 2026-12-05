@@ -78,6 +78,7 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--untrained-only", action="store_true")
     ap.add_argument("--limit", type=int, default=None, help="first N questions (smoke test)")
+    ap.add_argument("--resume", action="store_true", help="skip checkpoints whose .npz exists (after a time-out); keeps their meta.json entries")
     args = ap.parse_args()
     cfg = load_config(args.model)
     rows = [json.loads(l) for l in open(ROOT / "data" / "controls" / "tone_controls.jsonl")][:args.limit]
@@ -101,7 +102,17 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     meta = {"model": args.model, "questions": len(rows), "keys": KEYS, "tokenization": tokenization_hash(e), "git": git_info(),
             "data": "data/controls/tone_controls.jsonl", "checkpoints": {}}
+    if args.resume and (out / "meta.json").exists():
+        old = json.load(open(out / "meta.json"))
+        if old["tokenization"] != meta["tokenization"] or old["questions"] != meta["questions"]:
+            raise SystemExit("existing results were made with other data or tokenization; run without --resume")
+        meta["checkpoints"] = {n: c for n, c in old["checkpoints"].items() if (out / f"{n}.npz").exists()}
     for name, step in runs:
+        if args.resume and name in meta["checkpoints"]:
+            if meta["checkpoints"][name]["step"] != step:
+                raise SystemExit(f"{name}: saved at step {meta['checkpoints'][name]['step']}, expected {step}")
+            print(f"{name}: already scored, skipped", flush=True)
+            continue
         t0 = time.time()
         if step is None:
             ctx = model.disable_adapter()
