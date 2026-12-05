@@ -613,6 +613,23 @@ with ρ ∈ {0, 0.003, 0.01, 1} × 2 seeds + ρ = 0.5 seed 0 (LR-sweep winner); 
     not part of P17.
 - **P17-alt (threshold or log-linear):** v at 0.003 and 0.01 both ≈ v₀ or both ≈ floor with no 1/ρ ratio, or the
   ratio near 1 (gradual log-linear decline): the hyperbola is 4B-specific.
+- **Result, Qwen3-1.7B (2026-12-05, `src/analysis/p17.py`, `results/qwen3-1.7b/figures/p17.json`): P17 passes on val and test.**
+  Best-val-u checkpoints, seed means over 2 seeds, tolerance max(2 seed SD, 2 nats) with seed SD the larger of the 1.7B and 4B SD.
+  Extension rule not triggered (v(0.003) − v(1) = −19.8 val, −22.7 test). P17-alt rejected.
+
+  | | v₀ | floor | ρ½ | C1 max residual | C2 ratio | C3 v(0.01) pred / meas / tol | C4 v(0.001) pred / meas / tol |
+  |---|---|---|---|---|---|---|---|
+  | val | −66.1 | +0.96 | 0.0013 | 2.50 (tol 2.86 at ρ 0.01) | 3.88 | −7.06 / −4.26 / 2.86 | −36.7 / −38.0 / 4.68 |
+  | test | −68.9 | +0.74 | 0.0014 | 1.05 | 2.95 | −8.03 / −6.93 / 2.35 | −40.4 / −40.6 / 4.02 |
+  | SciQ (not P17) | −49.2 | +7.71 | 0.0015 | 0.66 | 2.46 (fails) | +0.21 / −0.03 / 3.88 | −26.5 / −25.3 / 4.25 |
+
+  - **Val passes narrowly, test clearly.** On val, C1 and C3 pass only through the 4B seed SD at ρ = 0.01 (1.43; the 1.7B 2-seed
+    SD is 0.98, which would give tolerance 2.0, and the residual 2.50 and the error 2.80 would fail). On test every criterion
+    passes with the 2-nat minimum alone.
+  - ρ½ is about 1.7 times the 4B value (0.0013–0.0014 against 0.0008): the smaller model needs more crossed pairs for the same
+    reduction. The floor is slightly positive (v > 0 at ρ = 1); on SciQ clearly so (+7.7).
+  - The 4B reference ratio "3.8" above was seed 0 alone; with three seeds 4B gives 4.03 (6-point fit floor), just outside
+    [2.5, 4] (seeds 3.8, 5.7, 3.3). C2 is noisy. `p17.py --model qwen3-4b` reproduces the 4B out-of-sample numbers above.
 
 **Predictions P23 and P24 for Qwen3-1.7B and OLMo-2-7B (recorded 2026-12-04, before any grid run).** Both effects were found by exploring the
 Qwen3-4B results (`tone_truth.py`, `gen_collateral.py`), so these runs are their first real test. Known when this was written: the
