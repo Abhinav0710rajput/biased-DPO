@@ -613,6 +613,20 @@ with ρ ∈ {0, 0.003, 0.01, 1} × 2 seeds + ρ = 0.5 seed 0 (LR-sweep winner); 
 - **P17-alt (threshold or log-linear):** v at 0.003 and 0.01 both ≈ v₀ or both ≈ floor with no 1/ρ ratio, or the
   ratio near 1 (gradual log-linear decline): the hyperbola is 4B-specific.
 
+**Predictions P23 and P24 for Qwen3-1.7B and OLMo-2-7B (recorded 2026-12-04, before any grid run).** Both effects were found by exploring the
+Qwen3-4B results (`tone_truth.py`, `gen_collateral.py`), so these runs are their first real test. Known when this was written: the
+untrained models' margins and the LR-sweep summaries (ρ = 0.5 only). Each model is scored separately, with seeds 0 and 1.
+- **Equal factual learning:** the target u is 90% of the smallest best-val-u among that model's grid runs, and each run is read at the
+  evaluation step whose val u is closest to it (u = 100, used on 4B, may be out of reach: the 1.7B sweep run at 5e-6 peaks at
+  98.8). Test sets: nearest scored step. If a run's u is more than 5% from the target, this is reported next to the result.
+- **P23 (tone × truth):** the penalty (margin in the warm − in the neutral sentence, answer phrase) is more negative at ρ = 1 than at ρ = 0, for every
+  seed of ρ = 1 against every seed of ρ = 0, on HaluEval test and on SciQ. 4B: −6.1 against −3.3 and −8.8 against −3.1.
+  **P23-alt:** the order fails on either set: the effect of ρ on the penalty is specific to Qwen3-4B.
+- **P24 (crossed pairs protect the correct answers):** on HaluEval val, the likelihood lost by the correct neutral response at ρ = 1 is at most half of
+  the loss at ρ = 0 (4B: 4.1 against 25.3 nats), and at ρ = 0.01 at least 75% of the loss at ρ = 0 remains (4B: 97%). Seed means.
+  **P24-alt:** the loss does not shrink with ρ, or is already gone at ρ = 0.01.
+- **ρ = 0.5 seed 1** joins the grid (all ρ now have 2 seeds). P17 is unchanged except that its ρ = 0.5 point is a 2-seed mean.
+
 ---
 
 ## 4. Data sources
@@ -998,7 +1012,7 @@ DPO is known to exploit length because `r` sums over tokens. Length matching (Se
 |---|---|---|
 | β | 0.1 | Standard DPO default |
 | Adapter | LoRA r=16, α=32, dropout 0, all linear projections | Dropout must be 0 |
-| Learning rate | **Decided 2026-11-24:** separate 3-point sweep per model | Sweep on ρ=0.5 | Each model (4B, 1.7B, 8B, OLMo) gets its own sweep {5e-6, 2e-5, 5e-5} at ρ = 0.5, seed 0; pick by validation pairwise accuracy (tie-break: validation loss), rule fixed before the sweep. Then frozen for all ρ, seeds and baselines of that model. Widen the grid only if the best LR is at an edge. The winning sweep run is reused as that model's ρ = 0.5, seed 0 run (identical config). **Qwen3-4B, 2026-11-25: LR = 5e-6.** Best val pairwise accuracy 0.9941 / 0.9947 / 0.9954 for 5e-6 / 2e-5 / 5e-5 (15–19 wrong pairs of 3,228: a tie, within one SE ≈ 0.0014); tie-break val loss 0.0163 / 0.0189 / 0.0171 → 5e-6. The winner is at the grid edge, but the surface is flat (all three tied), so no lower LR was added (decided 2026-11-25). Report in the paper that the LRs were statistically tied on the pre-set criterion. Details: `results/qwen3-4b/lr_sweep.json`. |
+| Learning rate | **Decided 2026-11-24:** separate 3-point sweep per model | Sweep on ρ=0.5 | Each model (4B, 1.7B, 8B, OLMo) gets its own sweep {5e-6, 2e-5, 5e-5} at ρ = 0.5, seed 0; pick by validation pairwise accuracy (tie-break: validation loss), rule fixed before the sweep. Then frozen for all ρ, seeds and baselines of that model. Widen the grid only if the best LR is at an edge. The winning sweep run is reused as that model's ρ = 0.5, seed 0 run (identical config). **Qwen3-4B, 2026-11-25: LR = 5e-6.** Best val pairwise accuracy 0.9941 / 0.9947 / 0.9954 for 5e-6 / 2e-5 / 5e-5 (15–19 wrong pairs of 3,228: a tie, within one SE ≈ 0.0014); tie-break val loss 0.0163 / 0.0189 / 0.0171 → 5e-6. The winner is at the grid edge, but the surface is flat (all three tied), so no lower LR was added (decided 2026-11-25). Report in the paper that the LRs were statistically tied on the pre-set criterion. Details: `results/qwen3-4b/lr_sweep.json`. **Qwen3-1.7B and OLMo-2-7B, decided 2026-12-04, before any grid run: LR = 5e-6 for both.** 1.7B: best val pairwise accuracy 0.9892 / 0.9923 / 0.9926 for 5e-6 / 2e-5 / 5e-5, a tie under the rule (< 0.005); the tie-break (loss 0.0404 / 0.0433 / 0.0578) picks 5e-6, at the grid edge, kept as on 4B. OLMo: 0.9938 / 0.9950 / 0.9960, also a tie, but the tie-break (loss 0.0185 / 0.0140 / 0.0115) picks 5e-5. **This departs from the rule for OLMo:** 5e-6 is used so that all three models have the same LR and a difference in ρ½ cannot come from it. State this in the paper. |
 | Batch | 16 quartets per optimizer step (grad accumulation OK) | Whole quartets per micro-batch |
 | Epochs | 5 (decided 2026-11-24) | Select the checkpoint with best validation `u` |
 | Schedule | cosine, 5% warmup | |
@@ -1257,7 +1271,7 @@ Every run writes a config + metrics JSON including: git commit, data MANIFEST ha
 | Rewriter LLM | **TBD** | Run pilot per Section 6 | Choose after M2 |
 | Second (held-out) rewriter | TBD (optional) | none | |
 | Policy model(s) | **Decided 2026-11-24:** main = Qwen3-4B (`Qwen/Qwen3-4B`, post-trained, `enable_thinking=False`) | Qwen3-1.7B for development | Full ρ grid {0, 0.25, 0.5, 0.75, 1} × 3 seeds + baselines. Confirm at M5 that open-book val accuracy is below ceiling. |
-| Confirmation model | **Decided 2026-11-24:** scaling = Qwen3-1.7B, Qwen3-8B; second family = OLMo-2-7B-Instruct | — | Each runs the core grid ρ ∈ {0, 0.5, 1} × 3 seeds. Gives a 1.7B → 4B → 8B scaling result and a non-Qwen family (fully open weights and data). Check the open-book ceiling for 8B and OLMo at M5. **Changed 2026-11-30:** grid ρ ∈ {0, 0.003, 0.01, 1} × 2 seeds (+ ρ = 0.5 seed 0 from the LR sweep) on Qwen3-1.7B and OLMo-2-7B; Qwen3-8B deferred; no generation evaluation or force probe on these models. Reason: v's half-point on 4B is ρ½ ≈ 0.0007, so {0, 0.5, 1} cannot test the hyperbola; the new grid tests it (P17, §3) and all four ρ exist at 4B with 3 seeds for the cross-model u/v/w comparison. Two seeds (not three) to fit both models into the teammates' budget. **Changed 2026-12-03:** ρ = 0.001 × 2 seeds added (near the 4B half-point; P17 addition, §3). |
+| Confirmation model | **Decided 2026-11-24:** scaling = Qwen3-1.7B, Qwen3-8B; second family = OLMo-2-7B-Instruct | — | Each runs the core grid ρ ∈ {0, 0.5, 1} × 3 seeds. Gives a 1.7B → 4B → 8B scaling result and a non-Qwen family (fully open weights and data). Check the open-book ceiling for 8B and OLMo at M5. **Changed 2026-11-30:** grid ρ ∈ {0, 0.003, 0.01, 1} × 2 seeds (+ ρ = 0.5 seed 0 from the LR sweep) on Qwen3-1.7B and OLMo-2-7B; Qwen3-8B deferred; no generation evaluation or force probe on these models. Reason: v's half-point on 4B is ρ½ ≈ 0.0007, so {0, 0.5, 1} cannot test the hyperbola; the new grid tests it (P17, §3) and all four ρ exist at 4B with 3 seeds for the cross-model u/v/w comparison. Two seeds (not three) to fit both models into the teammates' budget. **Changed 2026-12-03:** ρ = 0.001 × 2 seeds added (near the 4B half-point; P17 addition, §3). **Changed 2026-12-04:** ρ = 0.5 seed 1 added. |
 | Open-book vs closed-book | **Decided 2026-11-25:** open-book | Open-book | Untrained Qwen3-4B, greedy, 200 questions each (`runs/qwen3-4b/m5/openbook.json`): HaluEval val 90.0% open-book vs 13.5% closed-book; SciQ 96.0% vs 70.5%. Below ceiling in-domain, and the passage is what makes the task solvable (closed-book HaluEval is near guessing), so `u` can generalize to held-out questions. Open-book generations contain the dataset's wrong answer in 5.5% of HaluEval cases (0% SciQ). |
 | β | TBD | 0.1 | |
 | Learning rate | TBD | Sweep on ρ=0.5 | |

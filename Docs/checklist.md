@@ -4,8 +4,8 @@ Order of work for the DPO experiments. Decisions and their reasons are in `Docs/
 this file is the to-do list with the exact commands. Tick items as they are done (with the date).
 
 **Model lineup:** Qwen3-4B main (ρ ∈ {0, 0.02, 0.05, 0.125, 0.25, 0.5, 1} × 3 seeds, ρ ∈ {0.0003, 0.001, 0.003, 0.01} × 3 seeds, + baselines; 0.75 dropped 2026-11-30). Qwen3-1.7B
-and OLMo-2-7B-Instruct (scaling + second family): ρ ∈ {0, 0.001, 0.003, 0.01, 1} × 2 seeds, plus ρ = 0.5 seed 0 from the
-LR sweep (changed 2026-11-30, 0.001 added 2026-12-03, see Phase B); run by teammates in parallel with Phase A. Qwen3-8B deferred. **Qwen3-4B is finished first (Phase A); the other
+and OLMo-2-7B-Instruct (scaling + second family): ρ ∈ {0, 0.001, 0.003, 0.01, 0.5, 1} × 2 seeds (ρ = 0.5 seed 0 comes from the
+LR sweep; changed 2026-11-30, 0.001 added 2026-12-03, 0.5 seed 1 added 2026-12-04, see Phase B); run by teammates in parallel with Phase A. Qwen3-8B deferred. **Qwen3-4B is finished first (Phase A); the other
 models follow (Phase B) before the extras (Phase C).**
 
 **Priorities (set 2026-11-30):**
@@ -231,6 +231,10 @@ the ties baseline stay 4B-only (decided 2026-11-30): Phase B is the u/v/w trends
 is close to the 4B half-point, and with 0.5 and 1 both near the floor only 0.003 and 0.01 tested the curve's shape.
 Prediction: P17 addition, plan §3.
 
+**Added 2026-12-04, before any grid run: ρ = 0.5, seed 1.** Every ρ now has two seeds: 14 training runs per model including the 3
+sweep runs. **LR = 5e-6 for both models** (plan §18): start the grid with `LR=5e-6 bash scripts/hpc/phase_b.sh <model> grid <seed>`.
+New predictions P23 and P24 (plan §3) are tested on the same runs.
+
 Every job for one model goes through `scripts/hpc/phase_b.sh <model> <stage> [seed]` (model `qwen3-1.7b` or
 `olmo2-7b`); one teammate per model, so run folders and `results/<model>/setup/` never collide. Each training run
 collects its own results into `results/<model>/` when it finishes; commit and push them after each job. Stages,
@@ -241,7 +245,7 @@ each after the previous one has finished and been checked:
    `sanity` (T1/T2/T3/T6 PASS)
 3. `sweep` (3 runs at ρ = 0.5, seed 0) → `pick-lr` (writes `results/<model>/lr_sweep.json`; a winner at the grid
    edge stops `grid` until the decision is recorded, then `LR=<value>`)
-4. `grid 0`, then `grid 1` (two pair jobs and one single job each: 5 runs)
+4. `grid 0` (two pair jobs and one single job: 5 runs), then `grid 1` (three pair jobs: 6 runs)
 5. Hyperbola test P17 (plan §3) and the same u/v/w analysis as 4B; scaling and cross-family plots.
 Extension rule (fixed in advance, P17): if seed-0 v at ρ = 0.003 is within 3 nats of v at ρ = 1, ρ½ is below the
 grid; add ρ = 0.0003, seed 0 (0.001 is in the grid since 2026-12-03).

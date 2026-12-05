@@ -1,5 +1,5 @@
-# Scaling model: ρ ∈ {0, 0.001, 0.003, 0.01, 1} × seeds {0, 1} + ρ = 0.5 seed 0 (LR-sweep winner)
-# (changed 2026-11-30, 0.001 added 2026-12-03, Docs/checklist.md Phase B). All jobs: scripts/hpc/phase_b.sh. LR: set after the sweep.
+# Scaling model: ρ ∈ {0, 0.001, 0.003, 0.01, 1} × seeds {0, 1} + ρ = 0.5 × seeds {0, 1} (seed 0 from the LR sweep)
+# (changed 2026-11-30, 0.001 added 2026-12-03, Docs/checklist.md Phase B). All jobs: scripts/hpc/phase_b.sh. LR: 5e-6 (decided 2026-12-04, plan §18).
 model:
   name: qwen3-1.7b
   hf_id: Qwen/Qwen3-1.7B
@@ -7,6 +7,7 @@ model:
   chat_template_kwargs: {enable_thinking: false}
   eot_token: "<|im_end|>"
 train:
+  lr: 5.0e-6                              # same as Qwen3-4B (decided 2026-12-04, plan §18)
   micro_quartets: 16
   gradient_checkpointing: true            # off ran out of memory on 4B; re-test before turning it off here
 eval:

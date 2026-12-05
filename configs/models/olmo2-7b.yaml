@@ -1,5 +1,5 @@
-# Second family: ρ ∈ {0, 0.001, 0.003, 0.01, 1} × seeds {0, 1} + ρ = 0.5 seed 0 (LR-sweep winner)
-# (changed 2026-11-30, 0.001 added 2026-12-03, Docs/checklist.md Phase B). All jobs: scripts/hpc/phase_b.sh. LR: set after the sweep.
+# Second family: ρ ∈ {0, 0.001, 0.003, 0.01, 1} × seeds {0, 1} + ρ = 0.5 × seeds {0, 1} (seed 0 from the LR sweep)
+# (changed 2026-11-30, 0.001 added 2026-12-03, Docs/checklist.md Phase B). All jobs: scripts/hpc/phase_b.sh. LR: 5e-6 (decided 2026-12-04, plan §18).
 # Check with src/train/check_template.py before any run: the end-of-turn token must follow the response.
 model:
   name: olmo2-7b
@@ -8,6 +8,7 @@ model:
   chat_template_kwargs: {}
   eot_token: null                         # null = the tokenizer's eos_token
 train:
+  lr: 5.0e-6                              # same as Qwen3-4B (decided 2026-12-04, plan §18)
   micro_quartets: 4
 eval:
   batch_quartets: 8
