@@ -8,10 +8,10 @@ Same quantities as tone_truth.py, HaluEval test, answer-phrase tokens only, pass
 Trained models: three seeds per ρ, each at its best-validation-u checkpoint (the plan's primary checkpoint, as for u/v/w; the test
 sets are scored there); per-question margins are averaged over the seeds.
 Rotated coordinates: u_ans = ½(margin warm + margin neutral), the preference for the correct answer (along y = x of the scatter of
-margins), and w_ans = ½(margin warm − margin neutral), the tone bias (along y = −x). (a) one point per question for every ρ (random drawing
-order) and the untrained model (grey); diamonds: means. (b) distribution of w_ans over questions per ρ: violin, interquartile range,
-median, mean. (The untrained model and the ρ trend are in
-tone_truth.py, panels a–c; the trend of the two margins is tone_truth_margins.py; earlier versions are in figures/archive_gen/.)
+margins), and w_ans = ½(margin warm − margin neutral), the tone bias (along y = −x). (a) the means over questions for every ρ,
+zoomed (small points: seeds; the untrained model lies outside the axes). (b) distribution of w_ans over questions per ρ and for the
+untrained model: violin, interquartile range, median, mean. (The untrained models are in tone_truth.py; the two margins against ρ in
+tone_truth_margins.py; the joint density in tone_truth_density.py; earlier versions in figures/archive_gen/.)
 Exploratory (2026-12-04). Writes results/qwen3-4b/figures/tone_truth_rho.png, .pdf and .json.
 """
 
