@@ -397,7 +397,7 @@ end between about −0.7 and −4.7. Let D = Δ(ρ = 0) − Δ(ρ = 1) on HaluEv
 - **Still at the limit at 256 tokens** (HaluEval, warm / neutral): untrained 6.0 / 0.0%, ρ = 0 3.9 / 4.4%, 0.02 7.1 / 7.4%,
   0.5 3.0 / 2.9%, 1 3.4 / 2.6%.
 
-**Exploratory finding, tone × truth: in a warm sentence the models separate true from false less clearly, and crossed pairs leave more
+**Exploratory finding, tone × truth: in the dataset's warm responses the models separate true from false less clearly than in its neutral ones, and crossed pairs leave more
 of this than matched pairs (2026-12-04; `tone_truth.py`, `figures/tone_truth.json`).** Found by looking through the results, not
 pre-registered; it is the signed, answer-phrase version of w, whose |w| form (H1) was not supported.
 Margin = log π(correct answer phrase) − log π(wrong answer phrase) inside the same sentence, passage in the prompt, nats.
@@ -413,6 +413,9 @@ Margin = log π(correct answer phrase) − log π(wrong answer phrase) inside th
   −35.7, OLMo −17.7 against −19.6); the correct phrase changes little and not in one direction (−3.4 / −5.9, −8.0 / −9.3, −2.1 / −1.8).
 - **Not sentence structure alone:** the same size when the answer ends both sentences and the same two words precede it
   (Qwen3-4B −10.8, 1.7B −3.7, OLMo −2.1, HaluEval test).
+  **Limited by P25 (2026-12-05):** that check fixes only the two words before the answer. In control sentences where everything after the
+  lead-in is identical, a warm lead-in changes the margin by at most 0.7 nats (see P25). The gap belongs to the responses as written, not to warmth;
+  the paper calls it the warm − neutral gap of the dataset's responses, not an effect of warmth.
 - **Training, Qwen3-4B, all 11 ρ × 3 seeds at equal u:** the penalty shrinks most at ρ = 0 and grows with ρ: HaluEval −3.3 (0), −4.6 (0.02),
   −5.3 (0.125), −6.1 (1); SciQ −3.1, −4.6, −6.7, −8.8; untrained −10.4 and −12.9. v moves the other way (−76 at ρ = 0, about −1 at 1).
   This follows from the objective: matched margins are u ± w, crossed margins u ± v, so matched pairs constrain w and
@@ -680,6 +683,20 @@ model wrote all of them)?
 - **Changed after the second pilot, before any scoring (2026-12-04):** the lead-ins were matched in words but not in tokens (warm 13.8, neutral 10.5, cold and
   excited 11.4 tokens, from contractions and commas). Contractions are now banned and the length limit counts words + commas. The analysis reports the remaining
   token difference and repeats P25a on the questions whose warm and neutral lead-ins differ by at most one token. Second pilot: `data/controls/pilot2/`, not scored.
+- **Result (2026-12-05, `src/analysis/control_margins.py`, `results/qwen3-4b/controls/p25.json`): P25a and P25b fail.** Warm − neutral margin on
+  HaluEval test, untrained (95% interval): Qwen3-4B plain +1.25 [+0.85, +1.66], echo −0.53 [−0.83, −0.21]; Qwen3-1.7B plain +3.98 [+3.49, +4.44],
+  echo −0.53 [−0.77, −0.27]; OLMo-2-7B plain −0.19 [−0.32, −0.05], echo −0.72 [−0.86, −0.57]. P25a holds for both cores only in OLMo; for both Qwen
+  models it holds for the echo core only, so by the reading above the effect depends on sentence structure. P25b fails in all three models: the
+  excited lead-in lowers the echo margin more than the warm one (−1.77, −1.56, −1.14). Same values on questions whose warm and neutral lead-ins differ
+  by at most one token. SciQ: warm above neutral with the plain core in all three models. The largest warm effect (−0.7) is small against the gap in
+  the dataset's own responses (−10.4, −5.1, −2.3).
+- **Trained Qwen3-4B (secondary):** with the plain core, ρ = 0 moves the warm effect from +1.25 to −1.31 and ρ = 1 leaves it at +1.36 (echo: −0.53,
+  −0.91, −0.43); the excited effect also drops at ρ = 0 (−0.33 to −1.89). As on the dataset, ρ = 1 stays near the untrained value and ρ = 0 moves
+  furthest, but here ρ = 0 favours the neutral lead-in over every other one, not warmth in particular.
+- **How the paper reports it (decided 2026-12-05):** appendix, with the figure (`control_margins`) and the P25 verdict as pre-registered and not
+  supported. Main text, one sentence: the tone × truth result is the warm − neutral gap of the dataset's responses (w < 0), which matched pairs shrink
+  and crossed pairs keep; controlled sentences show it belongs to how the responses are written, not to a warm opening alone. The P23 test, the
+  trade-off (matched pairs constrain w, crossed pairs v), P17, P24 and the generation results are unchanged.
 
 ---
 

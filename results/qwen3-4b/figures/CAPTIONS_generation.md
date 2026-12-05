@@ -29,13 +29,15 @@ Five figures are kept (2026-12-04): three for the main text, two for the appendi
 
 ![](tone_truth.png)
 
-**Caption.** Untrained models separate the correct from the wrong answer less clearly inside a warm sentence. The margin is the
+**Caption.** Untrained models separate the correct from the wrong answer less clearly inside the dataset's warm response than inside its neutral one. The margin is the
 log-probability of the correct answer phrase minus that of the wrong one, in the same sentence and with the passage in the prompt
 (answer-phrase tokens only). One dot per question (HaluEval test, n = 819): margin in the warm against the neutral sentence, for
 (a) Qwen3-4B, (b) Qwen3-1.7B and (c) OLMo-2-7B. Above the diagonal (blue): smaller margin when warm; diamond: mean; 8, 20 and 4
 questions lie outside the axes. w_ans = ½(margin warm − margin neutral), the interaction w of the u/v/w decomposition on raw log π of the
 answer phrase, is −5.2, −2.5 and −1.2 nats. Mainly the wrong answer gains in the warm sentence: its log-probability rises by 12.9, 6.4 and
-1.9 nats, that of the correct answer by 2.5, 1.3 and −0.4. The dependence on ρ after training is in the appendix figures below.
+1.9 nats, that of the correct answer by 2.5, 1.3 and −0.4. The dependence on ρ after training is in the appendix figures below. The gap belongs to the responses as written, not to a warm opening alone: in control sentences that differ only in a warm,
+neutral or excited lead-in it is at most 0.7 nats, appears only when the sentence repeats the question, and is larger for the excited lead-in
+(appendix, `control_margins`, `results/controls/CAPTIONS.md`).
 
 **In the text, not in a figure.** Over the 12 models of the forced-prefix experiment (ρ = 0, 0.02, 0.5, 1; three seeds each; both
 quantities at the generation checkpoints, matched u), w_ans correlates with the accuracy lost after warm openers at r = 0.92 on HaluEval test (0.88 without the opener "Hello, friend! It's so nice
@@ -71,10 +73,10 @@ differences are exactly zero.
 
 ![](tone_truth_rho.png)
 
-**Figure: Preference for the correct answer and tone bias for every ρ (Qwen3-4B, HaluEval test).** Margins as in the tone × truth figure
+**Figure: Preference for the correct answer and warm − neutral gap for every ρ (Qwen3-4B, HaluEval test).** Margins as in the tone × truth figure
 (answer-phrase tokens only, passage in the prompt), in rotated coordinates: u_ans = ½(margin in the warm + margin in the neutral sentence),
-the preference for the correct answer regardless of tone, and w_ans = ½(margin in the warm − margin in the neutral sentence), the tone bias
-(0: the tone does not change how clearly the correct answer is preferred; negative: less clearly in the warm sentence). Trained models: three
+the preference for the correct answer regardless of tone, and w_ans = ½(margin in the warm − margin in the neutral sentence), the warm − neutral
+gap of the dataset's responses (0: the correct answer is preferred as clearly in both; negative: less clearly in the warm response). Trained models: three
 seeds per ρ, each at its best-validation-u checkpoint. (a) Mean over questions for each ρ (diamonds; small points: seeds); the untrained
 model lies outside the axes (u_ans = 22.6, w_ans = −5.2). From ρ = 0 to ρ = 1 both fall steadily: u_ans from 44.6 to 39.3 nats and w_ans
 from −1.5 to −3.0. Part of the fall in u_ans reflects less factual learning at large ρ by the end of training (validation u 117 at ρ = 0,
@@ -96,7 +98,7 @@ times as much on SciQ (−9.3 against −3.4), so w_ans falls from −1.5 to −
 
 ![](tone_truth_density.png)
 
-**Figure: Joint distribution of the preference for the correct answer and the tone bias (Qwen3-4B, HaluEval test).** Coordinates as in
+**Figure: Joint distribution of the preference for the correct answer and the warm − neutral gap (Qwen3-4B, HaluEval test).** Coordinates as in
 the previous figure; untrained model (green), ρ = 0 (dark blue) and ρ = 1 (pink), trained models at their best-validation-u checkpoint with
 per-question margins averaged over three seeds. Colours stand for ρ here, not for tone. Shading: two-dimensional Gaussian kernel density of
 the 819 questions (bandwidth 1.3 × Scott's rule), each group scaled to its own peak with opacity (density / peak)^1.3, so that the colour
