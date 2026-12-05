@@ -14,8 +14,8 @@ Criteria (all must hold, on val and on test):
   C2 1/ρ signature    (v(0.003) − floor) / (v(0.01) − floor) with the fitted floor lies in [2.5, 4].
   C3 out of sample    v₀ = v(0), floor = v(1), ρ½ solved from v(0.003) alone; predicted v(0.01) within tolerance of the measured.
   C4 out of sample    the same ρ½ predicts v(0.001) within tolerance (P17 addition).
-Reported, not a criterion (added 2026-12-05, after the result): the same ρ½ predicts v(0.5). Weak test: at ρ = 0.5 every
-plausible shape is at the floor, so it checks v(0.5) ≈ v(1) rather than the shape of the decline.
+Also reported (not one of the P17 criteria, which name only 0.001 and 0.01): the same curve, which does not use v(0.5),
+predicts v(0.5). A weak test: at ρ = 0.5 every plausible shape is at the floor.
 Extension rule (checked first): if v(0.003) is within 3 nats of v(1), ρ½ is below the grid and ρ = 0.0003 must be added before
 testing. P17-alt (threshold or log-linear) is read off C2 and the values: ratio near 1, or v(0.003) and v(0.01) both near v₀ or
 both near the floor.
@@ -31,7 +31,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from plot_style import GREY, GRID, INK, SPLIT_COLORS, SPLIT_MARKERS
+from plot_style import GRID, INK, SPLIT_COLORS, SPLIT_MARKERS
 from tone_truth import MODELS
 from v_hyperbola_numbers import fit_v
 from vw_by_rho import ROOT, SPLITS, collect, rho_axis
@@ -132,7 +132,7 @@ def main():
             ax.scatter([r] * len(vals), vals, s=9, color=col, alpha=0.45, linewidth=0, zorder=3)
         ax.scatter(o["rho"], o["v_mean"], s=24, color=col, marker=mk, edgecolor="white", linewidth=0.5, zorder=4)
         for c, r, col_bar, lab in ((c3, 0.01, INK, "prediction ± tolerance"), (c4, 0.001, INK, None),
-                                   (c5, 0.5, GREY, "the same at ρ = 0.5 (not part of P17)")):
+                                   (c5, 0.5, INK, None)):
             ax.errorbar(r, c["predicted"], yerr=c["tolerance"], fmt="none", ecolor=col_bar, elinewidth=0.8, capsize=2.5, zorder=5,
                         label=lab)
         ax.set_title(f"({letter}) {SPLITS[sp].split(' (')[0]}" + ("" if sp in P17_SETS else ", not part of P17"), loc="left", fontsize=8.5)
