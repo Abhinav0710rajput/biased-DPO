@@ -58,13 +58,10 @@ def plot(rows, out):
     ax.grid(color=GRID, linewidth=0.8, zorder=0)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
-    ax.tick_params(colors=MUTED)
-    ax.legend(frameon=False, fontsize=8, loc="upper left")
-    ax.set_title("Candidate openers on two warmth measures", color=INK, fontsize=12, loc="left")
-    fig.text(0.01, 0.01, "Dotted lines: lexicon bands (neutral |x| < 0.167, warm ≥ 0.333).\nKeep: warm needs x ≥ 0.333 and "
-             "SocioT > 0; neutral needs |x| < 0.167 and SocioT ≤ 0.", color=MUTED, fontsize=7.5)
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
-    fig.savefig(out / "opener_scores.png", dpi=200)
+        ax.legend(frameon=False, fontsize=8.5, loc="upper left")
+    fig.tight_layout()
+    for ext in ("png", "pdf"):                    # caption: results/openers/CAPTIONS.md
+        fig.savefig(out / f"opener_scores.{ext}", dpi=200)
     plt.close(fig)
 
 

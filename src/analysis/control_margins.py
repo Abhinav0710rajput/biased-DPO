@@ -24,14 +24,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from plot_style import GREEN, GREY, INK, MUTED, GRID, ORANGE, VIOLET, rho_color
+from plot_style import GREEN, GREY, INK, MUTED, GRID, ORANGE, rho_color
 from vw_by_rho import ROOT
 
 MODELS = {"qwen3-4b": "Qwen3-4B", "qwen3-1.7b": "Qwen3-1.7B", "olmo2-7b": "OLMo-2-7B"}
 SETS = {"test": "HaluEval test", "ood_sciq": "SciQ"}
 CORES = {"plain": "“The answer is ___.”", "echo": "question repeated"}
 TONES = ("warm", "cold", "excited", "none")
-COLORS = {"warm": ORANGE, "cold": GREEN, "excited": VIOLET, "none": GREY}
+COLORS = {"warm": ORANGE, "cold": GREEN, "excited": GREY, "none": INK}          # as in results/controls/control_warmth.png
 LABELS = {"warm": "warm", "cold": "cold", "excited": "excited", "none": "no lead-in"}
 B = 2000
 

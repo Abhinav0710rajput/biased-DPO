@@ -1,0 +1,58 @@
+{
+ "questions": 2156,
+ "distinct_lead_ins": 4465,
+ "sociot": "fast (deterministic)",
+ "measures": {
+  "lexicon": {
+   "mean": {
+    "warm": 0.7893072069087375,
+    "neutral": 0.12566422939305594,
+    "excited": 0.32057189791501023,
+    "cold": 0.3123227581941868
+   },
+   "minus_neutral": {
+    "warm": {
+     "mean": 0.6636429775156816,
+     "share_positive": 0.9758812615955473
+    },
+    "excited": {
+     "mean": 0.19490766852195424,
+     "share_positive": 0.7323747680890538
+    },
+    "cold": {
+     "mean": 0.18665852880113085,
+     "share_positive": 0.7435064935064936
+    }
+   },
+   "share_lexicon_matched_no_term": {
+    "warm": 0.0013914656771799629,
+    "neutral": 0.006957328385899814,
+    "excited": 0.00927643784786642,
+    "cold": 0.0009276437847866419
+   }
+  },
+  "sociot": {
+   "mean": {
+    "warm": 0.15336228345895742,
+    "neutral": -0.11777945783452333,
+    "excited": 0.10947861720104607,
+    "cold": 0.06400760836857812
+   },
+   "minus_neutral": {
+    "warm": {
+     "mean": 0.27114174129348073,
+     "share_positive": 0.9962894248608535
+    },
+    "excited": {
+     "mean": 0.22725807503556938,
+     "share_positive": 0.9921150278293135
+    },
+    "cold": {
+     "mean": 0.18178706620310145,
+     "share_positive": 0.9795918367346939
+    }
+   },
+   "share_lexicon_matched_no_term": null
+  }
+ }
+}
