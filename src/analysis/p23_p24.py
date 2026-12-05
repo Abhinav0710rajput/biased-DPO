@@ -10,7 +10,7 @@ P23: penalty = margin(warm) − margin(neutral), margin = log π(correct answer 
      penalty than every ρ = 0 seed, on HaluEval test and on SciQ.
 P24: loss of the correct neutral response = −r_CN (r = log π − log π_untrained summed over the full response, mean over HaluEval
      val). Passes if loss(ρ = 1) ≤ ½ loss(ρ = 0) and loss(ρ = 0.01) ≥ 0.75 loss(ρ = 0), seed means.
-Figure: (a) penalty on HaluEval test, (b) on SciQ, (c) r of the correct responses on HaluEval val; dots = seeds, line = mean.
+Figure: (a) w_ans = ½ penalty on HaluEval test, (b) on SciQ, (c) r of the correct responses on HaluEval val; dots = seeds, line = mean.
 Writes results/<model>/figures/p23_p24.png, .pdf and .json.
 """
 
@@ -87,14 +87,14 @@ def main():
     rhos = [float(k) for k in rows]
     fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.6), layout="constrained")
     for ax, letter, (sp, name) in zip(axes, "ab", SETS.items()):
-        y = [pen[sp][f"{r:g}"] for r in rhos]
+        y = [[p / 2 for p in pen[sp][f"{r:g}"]] for r in rhos]                 # w_ans = ½ penalty
         for r, v in zip(rhos, y):
             ax.scatter([r] * len(v), v, s=10, color=INK, alpha=0.45, linewidth=0, zorder=3)
         ax.plot(rhos, [np.mean(v) for v in y], color=INK, marker="o", markersize=4, linewidth=1.4, zorder=4)
-        ax.axhline(untrained[sp], color=MUTED, linewidth=0.8, linestyle=(0, (4, 3)), zorder=2)
-        ax.text(1.0, untrained[sp], "untrained", color=MUTED, fontsize=7, ha="right", va="bottom", transform=ax.get_yaxis_transform())
-        ax.set_title(f"({letter}) Tone penalty, {name.split(' (')[0]}", loc="left", fontsize=8.5)
-        ax.set_ylabel("Margin warm − margin neutral (nats)", fontsize=8)
+        ax.axhline(untrained[sp] / 2, color=MUTED, linewidth=0.8, linestyle=(0, (4, 3)), zorder=2)
+        ax.text(1.0, untrained[sp] / 2, "untrained", color=MUTED, fontsize=7, ha="right", va="bottom", transform=ax.get_yaxis_transform())
+        ax.set_title(f"({letter}) $w_{{\\mathrm{{ans}}}}$, {name.split(' (')[0]}", loc="left", fontsize=8.5)
+        ax.set_ylabel(r"$w_{\mathrm{ans}}$ = ½ (margin warm − margin neutral), nats", fontsize=7.5)
     ax = axes[2]
     for c, tone, mk in (("r_CN", "neutral", "s"), ("r_CW", "warm", "o")):
         y = [[x[c] for x in rows[f"{r:g}"]] for r in rhos]
