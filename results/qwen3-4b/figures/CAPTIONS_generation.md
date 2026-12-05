@@ -59,11 +59,15 @@ differences are exactly zero.
 
 ![](tone_truth_rho.png)
 
-**Figure: The per-question margins of trained Qwen3-4B at all eleven values of ρ (HaluEval test).** Margins as in the tone × truth
-figure (answer-phrase tokens only, passage in the prompt). Each point is one question for one ρ (819 per ρ), per-question margins
-averaged over three seeds, each seed read at the evaluation step whose validation u is closest to 100 nats; points are drawn in random
-order. Dashed: equal margins. The distributions for different ρ overlap almost completely: ρ shifts all questions slightly rather than a
-subset strongly. Inset: the eleven means; grey lines mark equal 2w_ans (the trend in ρ is panel e of the tone × truth figure).
+**Figure: Preference for the correct answer and tone bias per question, for every ρ (Qwen3-4B, HaluEval test).** Margins as in the
+tone × truth figure (answer-phrase tokens only, passage in the prompt), shown in rotated coordinates: u_ans = ½(margin in the warm +
+margin in the neutral sentence), the preference for the correct answer regardless of tone, and 2w_ans = margin in the warm − margin in
+the neutral sentence, the tone bias (0: the tone does not change how clearly the correct answer is preferred; negative: less clearly in
+the warm sentence). Trained models: per-question margins averaged over three seeds, each read at the evaluation step whose validation u is
+closest to 100 nats. (a) One point per question for each of the eleven values of ρ (colour, random drawing order) and the untrained model
+(grey); diamonds: means. Training moves questions to the right (u_ans 22.6 → 38–41 nats) and towards 2w_ans = 0. (b) Distribution of
+2w_ans over the 819 questions: violins, interquartile range (bar), median (circle) and mean (diamond). Training raises the median from
+−10.2 (untrained) to −2.3 at ρ = 0; with increasing ρ the whole distribution moves down again, to a median of −5.0 at ρ = 1.
 
 ### Training makes the answer independent of the opener (`gen_opener_robustness.pdf`, `gen_opener_robustness.py`; exploratory)
 
