@@ -59,30 +59,26 @@ def main():
     Dw = {r: mean[r][0] - mean[r][1] for r in RHO_GRID}
     YLO, YHI = -36, 22
     fig = plt.figure(figsize=(12.4, 5.3))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.25], wspace=0.04)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.25], wspace=0.22)
     a = fig.add_subplot(gs[0])
-    b = fig.add_subplot(gs[1], sharey=a)
+    b = fig.add_subplot(gs[1])
 
-    a.scatter(u0, d0, s=6, color=GREY, alpha=0.3, linewidth=0, zorder=1)
-    x = np.concatenate([U[r] for r in RHO_GRID])
-    y = np.concatenate([Dw[r] for r in RHO_GRID])
-    col = np.array([rho_color(r) for r in RHO_GRID for _ in U[r]])
-    o = np.random.default_rng(0).permutation(len(x))
-    a.scatter(x[o], y[o], s=6, c=col[o], alpha=0.45, linewidth=0, zorder=2)
-    a.axhline(0, color=INK, linewidth=0.9, zorder=3)
-    a.scatter(u0.mean(), d0.mean(), s=90, marker="D", color=GREY, edgecolor=INK, linewidth=1.1, zorder=5)
-    a.annotate("untrained: mean", (u0.mean(), d0.mean()), xytext=(-2, -19), textcoords="offset points", fontsize=9, ha="center",
-               bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="none", alpha=0.85), zorder=7)
-    for r in RHO_GRID:
-        a.scatter(U[r].mean(), Dw[r].mean(), s=70, marker="D", color=rho_color(r), edgecolor=INK, linewidth=0.9, zorder=6)
-    a.annotate("trained: means by ρ", (U[0].mean() + 0.6, Dw[0].mean() + 0.3), xytext=(58, 12.5), textcoords="data", fontsize=9,
-               ha="center", bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="none", alpha=0.85),
-               arrowprops=dict(arrowstyle="->", color=INK, linewidth=0.8), zorder=7)
-    a.set_xlim(-12, 82)
-    a.set_ylim(YLO, YHI)
+    # (a) trained only, zoomed on the means: seeds small, means large
+    mu = np.array([U[r].mean() for r in RHO_GRID])
+    md = np.array([Dw[r].mean() for r in RHO_GRID])
+    a.plot(mu, md, color=MUTED, linewidth=1.0, zorder=3)
+    for r, ux, dy in zip(RHO_GRID, mu, md):
+        sm = seed_means[r]
+        a.scatter((sm[:, 0] + sm[:, 1]) / 2, sm[:, 0] - sm[:, 1], s=16, color=rho_color(r), edgecolor="white", linewidth=0.4, zorder=4)
+        a.scatter(ux, dy, s=95, marker="D", color=rho_color(r), edgecolor=INK, linewidth=1.0, zorder=5)
+        off = {0: (9, 2), 0.0003: (-10, -13), 0.001: (9, 0)}.get(r, (-11, -3))
+        a.annotate(f"{r:g}", (ux, dy), xytext=off, textcoords="offset points", fontsize=8.5, ha="left" if off[0] > 0 else "right",
+                   va="center", zorder=6, bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.8))
+    a.set_xlim(mu.min() - 1.6, mu.max() + 1.2)
+    a.set_ylim(md.min() - 1.0, md.max() + 1.0)
     a.set_xlabel("u$_{ans}$ = ½(margin warm + margin neutral) (nats)\n→ prefers the correct answer more")
     a.set_ylabel("2w$_{ans}$ = margin warm − margin neutral (nats)\n↓ truth less clear in warm sentences")
-    a.set_title("(a) Each question: overall preference against tone bias", loc="left")
+    a.set_title("(a) Trained models, means by ρ (small: seeds)", loc="left")
 
     groups = [("untr.", GREY, d0)] + [(f"{r:g}", rho_color(r), Dw[r]) for r in RHO_GRID]
     pos = np.arange(len(groups)) + np.r_[0, np.ones(len(RHO_GRID)) * 0.6]
@@ -101,7 +97,8 @@ def main():
     b.set_xticks(pos, [g[0] for g in groups], rotation=45)
     b.set_xlim(pos[0] - 0.7, pos[-1] + 0.6)
     b.set_xlabel("ρ")
-    b.tick_params(axis="y", labelleft=False)
+    b.set_ylim(YLO, YHI)
+    b.set_ylabel("2w$_{ans}$ (nats)")
     b.set_title("(b) Distribution of 2w$_{ans}$ over questions", loc="left")
     h = [plt.Line2D([], [], marker="D", linestyle="", color=MUTED, markeredgecolor=INK, label="mean"),
          plt.Line2D([], [], marker="o", linestyle="", color="white", markeredgecolor=INK, label="median"),
