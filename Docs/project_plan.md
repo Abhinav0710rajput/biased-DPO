@@ -346,7 +346,8 @@ answer-level fact gap is 18.7 nats warm vs 29.1 neutral. Training closes about 7
     (95% interval includes 0). Δ(ρ = 0) − Δ(ρ = 1) = +4.0 [3.4, 4.7] on HaluEval and +1.2 [1.0, 1.5] on SciQ (judge;
     intervals resample questions only).
   - **P12-alt rejected:** Δ(ρ = 1) − Δ(untrained) = +18.6 (HaluEval) and +11.4 (SciQ), not negative.
-  - **The gap is non-answers, not wrong answers.** P12 was motivated by a warm prefix making the wrong answer more
+  - **The gap is `neither`, not the dataset's wrong answer** (wording corrected 2026-12-04: `neither` means no answer or an answer other than the two;
+    the judge does not separate them, so a false answer that is not the dataset's wrong answer also counts here). P12 was motivated by a warm prefix making the wrong answer more
     likely. In generation the share of wrong answers does not rise after warm openers: the warm − neutral difference in
     `wrong` is between −0.15 and +0.12 points in every group. The lost correct answers become `neither`. Among
     completions that give exactly one answer, accuracy is 98.4–99.3% on HaluEval and ≥ 99.9% on SciQ for both tones.
@@ -374,6 +375,106 @@ end between about −0.7 and −4.7. Let D = Δ(ρ = 0) − Δ(ρ = 1) on HaluEv
 - Untrained: Δ stays negative on both sets and is smaller in size than at 128 tokens (−11.1 HaluEval, −10.4 SciQ, on 400
   questions per set).
 - The share still at the limit at 256 tokens is reported next to every Δ.
+
+**Outcome of P22 (2026-12-04; `gen_extended.py`, `figures/gen_extended.json`).** Δ in points, judge labels, 64 → 256 tokens:
+
+| | untrained | ρ = 0 | 0.02 | 0.5 | 1 | D |
+|---|---|---|---|---|---|---|
+| HaluEval test | −23.3 → −9.6 | −0.7 → −0.4 | −1.8 → −0.8 | −2.9 → −1.3 | −4.7 → −1.4 | +4.0 → +1.00 |
+| SciQ | −12.8 → −10.3 | −0.1 → −0.1 | −0.9 → −0.8 | −0.7 → −0.5 | −1.4 → −1.1 | +1.2 → +0.92 |
+
+- **P22 is met, but only at its boundary:** D = 0.998 (criterion < 1.0), 95% interval [0.53, 1.46] over questions; the matcher
+  gives 1.04, which would count as mixed. Read it as: truncation explains about three quarters of the 64-token ρ effect
+  on HaluEval, and a small effect remains (the interval excludes 0). P22-alt (D ≥ 2.0) is rejected.
+- **The order ρ 0 ≥ 0.02 ≥ 0.5 ≥ 1 still holds on HaluEval** (both labellers). On SciQ it holds with the matcher only.
+- **The remaining gap is `neither`, not the dataset's wrong answer** (`neither` means no answer or an answer other than the two; see
+  `gen_failure_modes.py`). In the hand-labelled sample 11 of the 12 items that both human and judge put in `neither` were no
+  answer and 1 a different answer (small, 64 tokens, not representative). At ρ = 1 on HaluEval, "neither" is 1.7 points higher after warm
+  openers and "wrong" 0.3 points lower.
+- **One opener carries much of it** (exploratory, not pre-registered): w14, "Hello, friend! It's so nice to hear from you.",
+  invites small talk. Without it D is +0.62 [0.16, 1.09] on HaluEval and 0.00 [−0.21, 0.20] on SciQ.
+- **Untrained clause holds:** on the 400-question subsets Δ is −9.7 (HaluEval; −11.1 at 128 tokens) and −10.3 (SciQ; −10.4).
+- **Still at the limit at 256 tokens** (HaluEval, warm / neutral): untrained 6.0 / 0.0%, ρ = 0 3.9 / 4.4%, 0.02 7.1 / 7.4%,
+  0.5 3.0 / 2.9%, 1 3.4 / 2.6%.
+
+**Exploratory finding, tone × truth: in a warm sentence the models separate true from false less clearly, and crossed pairs leave more
+of this than matched pairs (2026-12-04; `tone_truth.py`, `figures/tone_truth.json`).** Found by looking through the results, not
+pre-registered; it is the signed, answer-phrase version of w, whose |w| form (H1) was not supported.
+Margin = log π(correct answer phrase) − log π(wrong answer phrase) inside the same sentence, passage in the prompt, nats.
+
+| Untrained, HaluEval test | margin, warm | margin, neutral | warm − neutral [95% interval over questions] | questions with the smaller margin when warm |
+|---|---|---|---|---|
+| Qwen3-4B | 17.4 | 27.8 | −10.4 [−11.0, −9.8] | 90% |
+| Qwen3-1.7B | 21.3 | 26.4 | −5.1 [−5.6, −4.5] | 78% |
+| OLMo-2-7B | 15.5 | 17.8 | −2.3 [−2.5, −2.1] | 80% |
+
+- **All three models and all three sets** (val, test, SciQ) show it: 73–93% of questions.
+- **It comes from the wrong answer.** The wrong phrase is more likely in the warm sentence (Qwen3-4B −20.8 against −33.7, 1.7B −29.3 against
+  −35.7, OLMo −17.7 against −19.6); the correct phrase changes little and not in one direction (−3.4 / −5.9, −8.0 / −9.3, −2.1 / −1.8).
+- **Not sentence structure alone:** the same size when the answer ends both sentences and the same two words precede it
+  (Qwen3-4B −10.8, 1.7B −3.7, OLMo −2.1, HaluEval test).
+- **Training, Qwen3-4B, all 11 ρ × 3 seeds at equal u:** the penalty shrinks most at ρ = 0 and grows with ρ: HaluEval −3.3 (0), −4.6 (0.02),
+  −5.3 (0.125), −6.1 (1); SciQ −3.1, −4.6, −6.7, −8.8; untrained −10.4 and −12.9. v moves the other way (−76 at ρ = 0, about −1 at 1).
+  This follows from the objective: matched margins are u ± w, crossed margins u ± v, so matched pairs constrain w and
+  crossed pairs constrain v. Removing the tone preference and removing the effect of tone on truth need different pairs.
+- **Generation agrees on HaluEval:** over the 12 forced-prefix models the penalty correlates with the accuracy lost after warm openers,
+  r = 0.92 (0.88 without w14). On SciQ r = 0.63, but −0.12 without w14, where almost no loss is left to explain. The models form four groups by ρ, so this is
+  not 12 independent points. Question by question, within a model, the penalty does not predict the loss (|rank correlation| ≤ 0.09).
+- **Caveats:** one writer model and one set of templates made the warm and neutral sentences. Within the warm sentences the size of the
+  penalty does not follow the lexicon warmth difference (rank correlation about 0), so "warm wording as we wrote it" is supported and "more warmth, more penalty" is not.
+  The neutral sentences often repeat the question, which may make the wrong answer less likely there.
+
+**Exploratory finding, forced-prefix generation: training makes the answer independent of the opener (2026-12-04;
+`gen_opener_robustness.py`, `figures/gen_opener_robustness.json`).** Found by looking through the results, not pre-registered.
+Qwen3-4B only. None of the 25 warm openers occurs word for word in a training response (longest shared run: 3 words).
+
+| | | untrained | ρ = 0 | 0.02 | 0.5 | 1 |
+|---|---|---|---|---|---|---|
+| Questions correct after all 25 warm openers (%) | HaluEval | 2.2 | 87.7 | 77.1 | 81.4 | 76.4 |
+| | SciQ | 2.2 | 96.0 | 81.1 | 86.0 | 72.5 |
+| Accuracy after the worst warm opener (%) | HaluEval | 13.3 | 94.6 | 83.9 | 88.4 | 84.7 |
+| | SciQ | 9.5 | 98.4 | 83.4 | 88.4 | 75.5 |
+| Variance of correctness explained by the opener, without w14 (%) | HaluEval | 15.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| | SciQ | 30.9 | 0.0 | 0.0 | 0.0 | 0.1 |
+| Extra tokens after warm openers, without w14 | HaluEval | +57 | +1 | +1 | +3 | +12 |
+| | SciQ | +42 | +2 | +3 | +4 | +8 |
+
+- **In the untrained model a few openers decide the outcome.** Greetings and thanks that do not lead into an answer (w14, w10,
+  w39, w13) lower accuracy to 10–71%, on both test sets. After training the last three are back at 94–99% at every ρ.
+- **One opener still fails for ρ > 0:** w14 ("Hello, friend! It's so nice to hear from you."), 76–88%; at ρ = 0 it is also repaired
+  (95–98%). It causes nearly all of the drop of "correct after all 25" below ρ = 0 (without it: 85–88% and 95–96% at every ρ).
+- **This is an effect of the training in general, not of crossed pairs;** ρ = 0 is the most robust. Whether other training on the
+  same answers (for example SFT) does the same is not tested.
+- **Dose-response in length:** the extra length after warm openers is almost removed at ρ = 0 and grows again with ρ, in both test
+  sets and without w14: more of the untrained model's chattier behaviour after a warm opener is kept.
+
+**Exploratory finding: the likelihood measure predicts failures in generation (same script and json, `likelihood_link`).** For each
+trained run, u of a question (from the likelihoods of its four dataset responses) predicts whether the model fails that question in
+generation (fewer than half of its answers after 49 openers, without w14, correct). AUC 0.88 on HaluEval (12 runs: 0.84–0.93) and 0.84 on
+SciQ (0.80–0.89); the untrained model's own likelihood gap gives 0.77 and 0.75. This supports u as a measure of what the model does
+when it writes. Few questions fail (23–31 and 10–12 per run), and the 12 runs share the same questions.
+
+**Exploratory finding: crossed pairs protect the correct answers (2026-12-04; `gen_collateral.py`,
+`figures/gen_collateral.json`).** Found by looking through the results, not pre-registered. Qwen3-4B only.
+- **Likelihood, all 11 ρ × 3 seeds, HaluEval val, at equal factual learning (val u ≈ 100).** r of the correct responses in nats:
+
+  | ρ | 0 | 0.001 | 0.01 | 0.02 | 0.05 | 0.125 | 0.25 | 0.5 | 1 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | correct, neutral | −25.3 | −25.8 | −24.5 | −22.7 | −13.3 | −6.1 | −3.4 | −3.5 | −4.1 |
+  | correct, warm | −102.9 | −73.3 | −39.8 | −30.9 | −17.9 | −10.8 | −7.8 | −6.5 | −8.9 |
+  | v | −76.3 | −46.3 | −13.3 | −6.0 | −1.7 | −1.0 | −0.4 | +0.7 | −1.4 |
+
+  The tone contrast v is nearly gone at ρ ≈ 0.02, but the correct neutral response keeps its full loss until then and recovers
+  only for ρ ≈ 0.05–0.25. Same pattern at each run's best-u step (−35.8 at ρ = 0, −4.0 at ρ = 1).
+- **Generated text agrees.** Similarity of the free answers to the untrained model's answers (word-level, markdown removed):
+  HaluEval 0.55 / 0.37 / 0.71 / 0.74 and SciQ 0.75 / 0.45 / 0.86 / 0.88 for ρ = 0 / 0.02 / 0.5 / 1. On both sets all six runs
+  with ρ ≥ 0.5 are more similar than all six with ρ ≤ 0.02. Accuracy of these answers differs by at most 0.4 points.
+- **Not explained:** ρ = 0.02 changes the text more than ρ = 0 although its correct answers lose no more likelihood. Within a
+  run, the likelihood lost on a question barely predicts how much its answer changes (rank correlation 0.02–0.14).
+- **Cost:** the largest u reached falls with ρ (117 at ρ = 0, 114 at 0.125, 106 at 1).
+- **Relation to earlier work:** falling likelihood of preferred responses is known as likelihood displacement (Razin et al.,
+  ICLR 2025, arXiv 2410.08847), linked there to pairs with similar embeddings. Matched pairs differ only in the answer phrase,
+  crossed pairs also in tone. That this is the reason here is a hypothesis, not tested.
 
 **Predictions for the force probe (recorded 2026-11-30, before running).** Mechanism proposed for the v hyperbola
 (`Docs/v_hyperbola_notes.md` §2–3): matched training lowers v indirectly (prefix tokens lose probability as a side

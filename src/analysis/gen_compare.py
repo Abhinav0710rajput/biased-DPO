@@ -1,6 +1,6 @@
 """Forced-prefix and free generation under both labellers, and the scoring of P12 / P12-alt / P13 (plan §3).
 
-  python src/analysis/gen_eval.py --labels judge; python src/analysis/gen_eval.py --labels matcher     # first
+  python src/analysis/gen_eval.py --max-new 64; python src/analysis/gen_eval.py --max-new 64 --labels matcher     # first
   python src/analysis/gen_compare.py --model qwen3-4b
 
 Δ = accuracy after warm openers − after neutral openers (percentage points, mean over the 25 openers of each tone).

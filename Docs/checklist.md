@@ -20,7 +20,7 @@ models follow (Phase B) before the extras (Phase C).**
    - [x] timing: `bash scripts/hpc/submit_judge.sh 2 01:00:00 judge-time python ../eval/judge_gen.py --model qwen3-4b --all --limit-files 1 --limit 20000` (not saved), then the full run
          `bash scripts/hpc/submit_judge.sh 2 12:00:00 judge-all python ../eval/judge_gen.py --model qwen3-4b --all` (time limit / split from the timing). Done 2026-12-03 as two jobs, `--shard 0/2` and `1/2`: 28 files, 1,507,882 labels, none unparsed.
    - [x] analysis: `gen_eval.py --labels judge`, `gen_eval.py --labels matcher`, then `gen_compare.py`. Done 2026-12-03; outcomes in plan §3 (P12 ordering supported, P12-alt rejected, P13 warmth clause fails; the gap is non-answers, not wrong answers).
-   - [ ] longer token limit (prediction P22, plan §3): continue only the completions cut off at 64 tokens, to 256 in total, then judge them. About 13–17 GPU-h.
+   - [x] (2026-12-04: D = 0.998, at the P22 boundary; outcome in plan §3) longer token limit (prediction P22, plan §3): continue only the completions cut off at 64 tokens, to 256 in total, then judge them. About 13–17 GPU-h.
          smoke test: `bash scripts/hpc/submit.sh a100 00:30:00 ext-smoke python ../eval/generate.py --model qwen3-4b --tone warm --runs rho1_lr5e-06_beta0.1_seed0 --limit 20 --extend-from gen --tag smoke256 --max-new 256`
          generation (one GPU per tone; resumes per checkpoint): `bash scripts/hpc/submit.sh a100 10:00:00 ext-warm python ../eval/generate.py --model qwen3-4b --tone warm --extend-from gen --tag ext256 --max-new 256`
          and the same with `06:30:00 ext-neutral` and `--tone neutral`
@@ -30,6 +30,7 @@ models follow (Phase B) before the extras (Phase C).**
          once: `source scripts/hpc/env.sh; singularity exec --overlay "$OVERLAY":ro "$SIF" bash -c "source /ext3/env.sh && HF_HUB_DISABLE_XET=1 HF_HOME=$HF_HOME hf download gpt2 config.json generation_config.json tokenizer.json tokenizer_config.json vocab.json merges.txt model.safetensors"`
          `bash scripts/hpc/submit.sh a100 04:00:00 sociot python ../eval/score_sociot.py --model qwen3-4b` (and `--gen-dir gen_ext256` after collect_results.sh)
          analysis: after pushing `results/`, `python src/analysis/gen_extended.py` (merges the labels, recomputes Δ, scores P22)
+         figures kept (2026-12-04; 256 tokens, merged by `gen_labels.py`; captions in `results/qwen3-4b/figures/CAPTIONS_generation.md`): main text `tone_truth.py`, `gen_collateral.py`, `gen_gap_cloud.py`; appendix `gen_opener_robustness.py`, `gen_failure_modes.py`. The rest is in `figures/archive_gen/` (reasons in its README): `gen_eval.py` (also the numbers; `--max-new 64` reproduces the 64-token ones), `gen_training_shift.py`, `gen_warmth_layers.py`, `gen_warmth_scatter.py`
 3. The v hyperbola: explain it on 4B only (force probe P14–P16 and mechanism:
    `Docs/v_hyperbola.md`), then test the fitted law on 1.7B and OLMo (P17). The same runs give the
    cross-model u/v/w analysis (scaling 1.7B → 4B, and Qwen vs OLMo). No generation and no force probe on these

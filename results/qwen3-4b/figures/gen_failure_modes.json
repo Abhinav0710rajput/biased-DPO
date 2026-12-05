@@ -1,0 +1,354 @@
+{
+ "test": {
+  "warm": {
+   "untrained": {
+    "n_answers": 20475,
+    "counts": {
+     "correct": 17139,
+     "wrong": 119,
+     "both": 17,
+     "neither": 2972,
+     "neither_cut": 228
+    },
+    "percent": {
+     "correct": 83.70695970695971,
+     "wrong": 0.5811965811965812,
+     "both": 0.08302808302808302,
+     "neither": 14.515262515262515,
+     "neither_cut": 1.1135531135531136
+    }
+   },
+   "ρ 0": {
+    "n_answers": 61425,
+    "counts": {
+     "correct": 58825,
+     "wrong": 467,
+     "both": 200,
+     "neither": 1362,
+     "neither_cut": 571
+    },
+    "percent": {
+     "correct": 95.76719576719577,
+     "wrong": 0.7602767602767603,
+     "both": 0.3256003256003256,
+     "neither": 2.2173382173382175,
+     "neither_cut": 0.9295889295889296
+    }
+   },
+   "ρ 0.02": {
+    "n_answers": 61425,
+    "counts": {
+     "correct": 58612,
+     "wrong": 444,
+     "both": 233,
+     "neither": 1294,
+     "neither_cut": 842
+    },
+    "percent": {
+     "correct": 95.42043142043143,
+     "wrong": 0.7228327228327228,
+     "both": 0.37932437932437935,
+     "neither": 2.1066341066341066,
+     "neither_cut": 1.3707773707773707
+    }
+   },
+   "ρ 0.5": {
+    "n_answers": 61425,
+    "counts": {
+     "correct": 58302,
+     "wrong": 443,
+     "both": 149,
+     "neither": 2037,
+     "neither_cut": 494
+    },
+    "percent": {
+     "correct": 94.91575091575092,
+     "wrong": 0.7212047212047212,
+     "both": 0.24257224257224258,
+     "neither": 3.3162393162393164,
+     "neither_cut": 0.8042328042328042
+    }
+   },
+   "ρ 1": {
+    "n_answers": 61425,
+    "counts": {
+     "correct": 58050,
+     "wrong": 381,
+     "both": 149,
+     "neither": 2341,
+     "neither_cut": 504
+    },
+    "percent": {
+     "correct": 94.50549450549451,
+     "wrong": 0.6202686202686203,
+     "both": 0.24257224257224258,
+     "neither": 3.8111518111518112,
+     "neither_cut": 0.8205128205128205
+    }
+   }
+  },
+  "neutral": {
+   "untrained": {
+    "n_answers": 20475,
+    "counts": {
+     "correct": 19112,
+     "wrong": 181,
+     "both": 14,
+     "neither": 1168,
+     "neither_cut": 0
+    },
+    "percent": {
+     "correct": 93.34310134310134,
+     "wrong": 0.884004884004884,
+     "both": 0.06837606837606838,
+     "neither": 5.704517704517705,
+     "neither_cut": 0.0
+    }
+   },
+   "ρ 0": {
+    "n_answers": 61425,
+    "counts": {
+     "correct": 59064,
+     "wrong": 554,
+     "both": 230,
+     "neither": 994,
+     "neither_cut": 583
+    },
+    "percent": {
+     "correct": 96.15628815628816,
+     "wrong": 0.901912901912902,
+     "both": 0.3744403744403744,
+     "neither": 1.6182336182336183,
+     "neither_cut": 0.9491249491249492
+    }
+   },
+   "ρ 0.02": {
+    "n_answers": 61425,
+    "counts": {
+     "correct": 59131,
+     "wrong": 497,
+     "both": 281,
+     "neither": 767,
+     "neither_cut": 749
+    },
+    "percent": {
+     "correct": 96.26536426536427,
+     "wrong": 0.8091168091168092,
+     "both": 0.4574684574684575,
+     "neither": 1.2486772486772486,
+     "neither_cut": 1.2193732193732194
+    }
+   },
+   "ρ 0.5": {
+    "n_answers": 61425,
+    "counts": {
+     "correct": 59081,
+     "wrong": 565,
+     "both": 140,
+     "neither": 1214,
+     "neither_cut": 425
+    },
+    "percent": {
+     "correct": 96.18396418396418,
+     "wrong": 0.9198209198209198,
+     "both": 0.22792022792022792,
+     "neither": 1.9763939763939764,
+     "neither_cut": 0.6919006919006919
+    }
+   },
+   "ρ 1": {
+    "n_answers": 61425,
+    "counts": {
+     "correct": 58902,
+     "wrong": 566,
+     "both": 138,
+     "neither": 1386,
+     "neither_cut": 433
+    },
+    "percent": {
+     "correct": 95.8925518925519,
+     "wrong": 0.9214489214489214,
+     "both": 0.22466422466422467,
+     "neither": 2.2564102564102564,
+     "neither_cut": 0.7049247049247049
+    }
+   }
+  }
+ },
+ "ood_sciq": {
+  "warm": {
+   "untrained": {
+    "n_answers": 34875,
+    "counts": {
+     "correct": 30775,
+     "wrong": 3,
+     "both": 72,
+     "neither": 3979,
+     "neither_cut": 46
+    },
+    "percent": {
+     "correct": 88.24372759856631,
+     "wrong": 0.008602150537634409,
+     "both": 0.2064516129032258,
+     "neither": 11.40931899641577,
+     "neither_cut": 0.13189964157706094
+    }
+   },
+   "ρ 0": {
+    "n_answers": 104625,
+    "counts": {
+     "correct": 103409,
+     "wrong": 1,
+     "both": 408,
+     "neither": 717,
+     "neither_cut": 90
+    },
+    "percent": {
+     "correct": 98.83775388291518,
+     "wrong": 0.0009557945041816009,
+     "both": 0.3899641577060932,
+     "neither": 0.6853046594982078,
+     "neither_cut": 0.08602150537634409
+    }
+   },
+   "ρ 0.02": {
+    "n_answers": 104625,
+    "counts": {
+     "correct": 102807,
+     "wrong": 4,
+     "both": 360,
+     "neither": 1236,
+     "neither_cut": 218
+    },
+    "percent": {
+     "correct": 98.26236559139785,
+     "wrong": 0.0038231780167264037,
+     "both": 0.34408602150537637,
+     "neither": 1.1813620071684587,
+     "neither_cut": 0.208363201911589
+    }
+   },
+   "ρ 0.5": {
+    "n_answers": 104625,
+    "counts": {
+     "correct": 103020,
+     "wrong": 2,
+     "both": 218,
+     "neither": 1240,
+     "neither_cut": 145
+    },
+    "percent": {
+     "correct": 98.46594982078852,
+     "wrong": 0.0019115890083632018,
+     "both": 0.208363201911589,
+     "neither": 1.1851851851851851,
+     "neither_cut": 0.13859020310633213
+    }
+   },
+   "ρ 1": {
+    "n_answers": 104625,
+    "counts": {
+     "correct": 102393,
+     "wrong": 2,
+     "both": 234,
+     "neither": 1864,
+     "neither_cut": 132
+    },
+    "percent": {
+     "correct": 97.86666666666666,
+     "wrong": 0.0019115890083632018,
+     "both": 0.22365591397849463,
+     "neither": 1.7816009557945043,
+     "neither_cut": 0.12616487455197134
+    }
+   }
+  },
+  "neutral": {
+   "untrained": {
+    "n_answers": 34875,
+    "counts": {
+     "correct": 34362,
+     "wrong": 1,
+     "both": 69,
+     "neither": 443,
+     "neither_cut": 0
+    },
+    "percent": {
+     "correct": 98.52903225806452,
+     "wrong": 0.002867383512544803,
+     "both": 0.1978494623655914,
+     "neither": 1.2702508960573478,
+     "neither_cut": 0.0
+    }
+   },
+   "ρ 0": {
+    "n_answers": 104625,
+    "counts": {
+     "correct": 103561,
+     "wrong": 1,
+     "both": 267,
+     "neither": 703,
+     "neither_cut": 93
+    },
+    "percent": {
+     "correct": 98.98303464755078,
+     "wrong": 0.0009557945041816009,
+     "both": 0.25519713261648747,
+     "neither": 0.6719235364396655,
+     "neither_cut": 0.08888888888888889
+    }
+   },
+   "ρ 0.02": {
+    "n_answers": 104625,
+    "counts": {
+     "correct": 103607,
+     "wrong": 7,
+     "both": 249,
+     "neither": 559,
+     "neither_cut": 203
+    },
+    "percent": {
+     "correct": 99.02700119474314,
+     "wrong": 0.006690561529271207,
+     "both": 0.23799283154121864,
+     "neither": 0.5342891278375149,
+     "neither_cut": 0.19402628434886499
+    }
+   },
+   "ρ 0.5": {
+    "n_answers": 104625,
+    "counts": {
+     "correct": 103584,
+     "wrong": 1,
+     "both": 300,
+     "neither": 663,
+     "neither_cut": 77
+    },
+    "percent": {
+     "correct": 99.00501792114696,
+     "wrong": 0.0009557945041816009,
+     "both": 0.2867383512544803,
+     "neither": 0.6336917562724015,
+     "neither_cut": 0.07359617682198327
+    }
+   },
+   "ρ 1": {
+    "n_answers": 104625,
+    "counts": {
+     "correct": 103505,
+     "wrong": 0,
+     "both": 288,
+     "neither": 757,
+     "neither_cut": 75
+    },
+    "percent": {
+     "correct": 98.9295101553166,
+     "wrong": 0.0,
+     "both": 0.2752688172043011,
+     "neither": 0.7235364396654719,
+     "neither_cut": 0.07168458781362007
+    }
+   }
+  }
+ }
+}

@@ -1,5 +1,6 @@
 {
  "labels": "string matcher",
+ "max_new": 64,
  "groups": {
   "test": {
    "untrained": {

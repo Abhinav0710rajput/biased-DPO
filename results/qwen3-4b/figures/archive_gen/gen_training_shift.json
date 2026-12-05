@@ -1,0 +1,42 @@
+{
+ "test": {
+  "warm": {
+   "n": 819,
+   "mean_untrained": 83.70695970695971,
+   "mean_trained": 95.15221815221815,
+   "mean_change": 11.445258445258446,
+   "share_higher": 0.9328449328449329,
+   "share_equal": 0.02197802197802198,
+   "share_lower": 0.045177045177045176
+  },
+  "neutral": {
+   "n": 819,
+   "mean_untrained": 93.34310134310134,
+   "mean_trained": 96.12454212454213,
+   "mean_change": 2.7814407814407813,
+   "share_higher": 0.15506715506715507,
+   "share_equal": 0.7496947496947497,
+   "share_lower": 0.09523809523809523
+  }
+ },
+ "ood_sciq": {
+  "warm": {
+   "n": 1395,
+   "mean_untrained": 88.24372759856631,
+   "mean_trained": 98.35818399044207,
+   "mean_change": 10.114456391875752,
+   "share_higher": 0.9706093189964158,
+   "share_equal": 0.012903225806451613,
+   "share_lower": 0.016487455197132617
+  },
+  "neutral": {
+   "n": 1395,
+   "mean_untrained": 98.52903225806452,
+   "mean_trained": 98.98614097968937,
+   "mean_change": 0.4571087216248509,
+   "share_higher": 0.06594982078853047,
+   "share_equal": 0.886021505376344,
+   "share_lower": 0.04802867383512545
+  }
+ }
+}

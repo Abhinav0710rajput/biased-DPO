@@ -1,0 +1,146 @@
+{
+ "test": {
+  "untrained": {
+   "n_questions": 819,
+   "n_dropped": 0,
+   "warmth_after_warm": 0.408179802283245,
+   "warmth_after_neutral": 0.3835287209971262,
+   "warmth_difference": 0.024651081286118835,
+   "share_below_diagonal": 0.5726495726495726,
+   "mean_gap": -9.636141636141636,
+   "spearman_difference_vs_gap": -0.07552153532581216,
+   "spearman_ci95": [
+    -0.13835411186196936,
+    -0.006429939537194095
+   ]
+  },
+  "ρ 0": {
+   "n_questions": 812,
+   "n_dropped": 7,
+   "warmth_after_warm": 0.3800769947806755,
+   "warmth_after_neutral": 0.3884614238838445,
+   "warmth_difference": -0.008384429103169047,
+   "share_below_diagonal": 0.42610837438423643,
+   "mean_gap": -0.39244663382594414,
+   "spearman_difference_vs_gap": 0.0070105985884074615,
+   "spearman_ci95": [
+    -0.05101180954861026,
+    0.06733852645154877
+   ]
+  },
+  "ρ 0.02": {
+   "n_questions": 809,
+   "n_dropped": 10,
+   "warmth_after_warm": 0.3744006848405331,
+   "warmth_after_neutral": 0.38001220510448747,
+   "warmth_difference": -0.005611520263954241,
+   "share_below_diagonal": 0.4437577255871446,
+   "mean_gap": -0.8471363823650598,
+   "spearman_difference_vs_gap": -0.013030001474954483,
+   "spearman_ci95": [
+    -0.07229057524897245,
+    0.053293331569707385
+   ]
+  },
+  "ρ 0.5": {
+   "n_questions": 816,
+   "n_dropped": 3,
+   "warmth_after_warm": 0.3670132299665385,
+   "warmth_after_neutral": 0.3831268165544282,
+   "warmth_difference": -0.016113586587889767,
+   "share_below_diagonal": 0.3958333333333333,
+   "mean_gap": -1.2712418300653594,
+   "spearman_difference_vs_gap": -0.049122138634401936,
+   "spearman_ci95": [
+    -0.11508951881805665,
+    0.010797297872024237
+   ]
+  },
+  "ρ 1": {
+   "n_questions": 817,
+   "n_dropped": 2,
+   "warmth_after_warm": 0.369736846332907,
+   "warmth_after_neutral": 0.38047611315222457,
+   "warmth_difference": -0.0107392668193176,
+   "share_below_diagonal": 0.4283965728274174,
+   "mean_gap": -1.3904528763769892,
+   "spearman_difference_vs_gap": -0.053674154116927074,
+   "spearman_ci95": [
+    -0.11543034927101443,
+    0.010859844407798172
+   ]
+  }
+ },
+ "ood_sciq": {
+  "untrained": {
+   "n_questions": 1389,
+   "n_dropped": 6,
+   "warmth_after_warm": 0.291345580951504,
+   "warmth_after_neutral": 0.21449996644223038,
+   "warmth_difference": 0.07684561450927364,
+   "share_below_diagonal": 0.7897768178545717,
+   "mean_gap": -10.292296616270699,
+   "spearman_difference_vs_gap": -0.2448032535109965,
+   "spearman_ci95": [
+    -0.29145365022643016,
+    -0.19464317605399709
+   ]
+  },
+  "ρ 0": {
+   "n_questions": 1367,
+   "n_dropped": 28,
+   "warmth_after_warm": 0.23106260519117425,
+   "warmth_after_neutral": 0.2085504137848238,
+   "warmth_difference": 0.022512191406350416,
+   "share_below_diagonal": 0.6057059253840527,
+   "mean_gap": -0.14825652279931717,
+   "spearman_difference_vs_gap": -0.046520646381969094,
+   "spearman_ci95": [
+    -0.0974289577775106,
+    0.00616262238571255
+   ]
+  },
+  "ρ 0.02": {
+   "n_questions": 1369,
+   "n_dropped": 26,
+   "warmth_after_warm": 0.22120481321362365,
+   "warmth_after_neutral": 0.20468907656162366,
+   "warmth_difference": 0.01651573665199994,
+   "share_below_diagonal": 0.5756026296566837,
+   "mean_gap": -0.7723399074750428,
+   "spearman_difference_vs_gap": -0.05633236440789375,
+   "spearman_ci95": [
+    -0.11062815837483451,
+    -0.0017772085330418001
+   ]
+  },
+  "ρ 0.5": {
+   "n_questions": 1385,
+   "n_dropped": 10,
+   "warmth_after_warm": 0.23257982075880795,
+   "warmth_after_neutral": 0.21582590808688715,
+   "warmth_difference": 0.016753912671920765,
+   "share_below_diagonal": 0.612274368231047,
+   "mean_gap": -0.5371841155234658,
+   "spearman_difference_vs_gap": -0.050677485191412686,
+   "spearman_ci95": [
+    -0.10321031505611218,
+    0.005070267173649612
+   ]
+  },
+  "ρ 1": {
+   "n_questions": 1387,
+   "n_dropped": 8,
+   "warmth_after_warm": 0.2391510979675652,
+   "warmth_after_neutral": 0.21377827683727896,
+   "warmth_difference": 0.025372821130286237,
+   "share_below_diagonal": 0.65465032444124,
+   "mean_gap": -1.0641672674837788,
+   "spearman_difference_vs_gap": -0.08711564454041448,
+   "spearman_ci95": [
+    -0.13856875819162784,
+    -0.0363524415508005
+   ]
+  }
+ }
+}

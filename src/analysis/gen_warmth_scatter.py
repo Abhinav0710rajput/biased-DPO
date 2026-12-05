@@ -3,11 +3,11 @@
   python src/analysis/gen_warmth_scatter.py --model qwen3-4b        # after src/eval/score_lexicon.py (on the cluster)
 
 x / y = mean lexicon warmth of a question's completions after the 25 warm / 25 neutral openers (the model's own words,
-opener excluded; completions without any lexicon term are left out of the mean), averaged over seeds.
+opener excluded, up to 256 tokens; completions without any lexicon term are left out of the mean), averaged over seeds.
 Colour = accuracy after warm − after neutral openers for that question (LLM-judge labels, percentage points).
 Below the diagonal = the text stays warmer after a warm opener. Each panel prints Spearman's correlation over
 questions between the warmth difference (x − y) and the accuracy gap. Rows: HaluEval test, SciQ; columns: checkpoints.
-Writes results/<model>/figures/gen_warmth_lexicon.png and gen_warmth_lexicon.json.
+Writes results/<model>/figures/archive_gen/gen_warmth_lexicon.png and gen_warmth_lexicon.json.
 """
 
 import argparse
@@ -19,7 +19,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from gen_compare import GROUPS
-from gen_eval import JUDGE, TEST_SETS, group_of
+from gen_eval import TEST_SETS, group_of
+from gen_labels import judged, lexicon
 from plot_style import BLUE, INK, MUTED
 from vw_by_rho import ROOT
 
@@ -47,14 +48,11 @@ def questions(res, names, sp):
     for t in ("warm", "neutral"):
         w, o = [], []
         for n in names:
-            lex = np.load(res / "gen" / n / f"{t}_lexicon.npz")
-            lab = np.load(res / "judge" / JUDGE / "gen" / n / f"{t}_labels.npz")
-            for k in ("openers", "qids"):
-                assert (lex[f"{sp}_{k}"] == lab[f"{sp}_{k}"]).all()
-            m = lex[f"{sp}_lex_mean"].astype(float)
+            lab = judged(res, n, t, sp)
+            m, _ = lexicon(res, n, t, sp, lab)
             cnt = np.isfinite(m).sum(0)
             w.append(np.where(cnt > 0, np.nansum(m, 0) / np.maximum(cnt, 1), np.nan))
-            o.append((lab[f"{sp}_labels"] == 0).mean(0))
+            o.append((lab["long"] == 0).mean(0))
         W[t], ok[t] = np.mean(w, 0), np.mean(o, 0)           # NaN if any seed has no scored completion
     return W["warm"], W["neutral"], 100 * (ok["warm"] - ok["neutral"])
 
@@ -101,9 +99,9 @@ def main():
         cb = fig.colorbar(sc, ax=axes, extend="both", shrink=0.7, pad=0.01)
         cb.set_label("Acc(warm) − Acc(neutral), percentage points")
         cb.outline.set_visible(False)
-        fig.savefig(res / "figures" / "gen_warmth_lexicon.png", dpi=300)
+        fig.savefig(res / "figures" / "archive_gen" / "gen_warmth_lexicon.png", dpi=300)
         plt.close(fig)
-    json.dump(out, open(res / "figures" / "gen_warmth_lexicon.json", "w"), indent=1, ensure_ascii=False)
+    json.dump(out, open(res / "figures" / "archive_gen" / "gen_warmth_lexicon.json", "w"), indent=1, ensure_ascii=False)
     for sp in out:
         for g, r in out[sp].items():
             print(f"{sp:9s} {g:10s} warmth {r['warmth_after_warm']:+.3f} vs {r['warmth_after_neutral']:+.3f}  "

@@ -13,33 +13,15 @@ Writes results/<model>/figures/gen_extended.json.
 
 import argparse
 import json
-from pathlib import Path
 
 import numpy as np
 
 from gen_compare import GROUPS, TRAINED
-from gen_eval import JUDGE, TEST_SETS, group_of
+from gen_eval import TEST_SETS, group_of
+from gen_labels import JUDGE, merged
 from vw_by_rho import ROOT
 
 TONES = ("warm", "neutral")
-
-
-def merged(res: Path, judge: Path | None, ext: str, name: str, tone: str, sp: str) -> dict:
-    """Labels at both limits for one checkpoint and tone. judge = judge label root, or None for the matcher."""
-    n64 = np.load(res / "gen" / name / f"{tone}_labels.npz")
-    nx = np.load(res / ext / name / f"{tone}_labels.npz")
-    s64, sx = (json.load(open(res / d / name / f"{tone}_summary.json")) for d in ("gen", ext))
-    root = judge or res
-    a, b = np.load(root / "gen" / name / f"{tone}_labels.npz"), np.load(root / ext / name / f"{tone}_labels.npz")
-    for z in (nx, a, b):
-        assert (z[f"{sp}_openers"] == n64[f"{sp}_openers"]).all() and (z[f"{sp}_qids"] == n64[f"{sp}_qids"]).all()
-    was_cut = n64[f"{sp}_n_new"] >= s64["max_new"]
-    new = b[f"{sp}_labels"] != -2
-    assert (new == was_cut).all(), f"{name}/{tone}/{sp}: extended {new.sum()}, cut off {was_cut.sum()}"
-    assert (b[f"{sp}_labels"][new] >= 0).all() and (a[f"{sp}_labels"] >= 0).all(), f"{name}/{tone}/{sp}: unparsed labels"
-    return {"short": a[f"{sp}_labels"], "long": np.where(new, b[f"{sp}_labels"], a[f"{sp}_labels"]),
-            "cut_short": was_cut, "cut_long": nx[f"{sp}_n_new"] >= sx["max_new"], "qids": n64[f"{sp}_qids"],
-            "max_new": (s64["max_new"], sx["max_new"])}
 
 
 def main():

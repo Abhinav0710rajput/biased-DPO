@@ -1,5 +1,6 @@
 {
  "labels": "LLM judge (Mistral-Small-3.2-24B)",
+ "max_new": 64,
  "groups": {
   "test": {
    "untrained": {

@@ -2,6 +2,10 @@
 
   python src/analysis/gen_eval.py --model qwen3-4b                  # labels: LLM judge (primary)
   python src/analysis/gen_eval.py --model qwen3-4b --labels matcher # labels: string matcher (cross-check)
+  ... --max-new 64                                                  # without the continuation of cut-off completions
+
+Completions cut off at 64 tokens were continued to 256 (gen_labels.py merges the two); --max-new 64 gives the first
+analysis, on which P12 and P13 were scored.
 
 Judge labels: results/<model>/judge/<judge>/gen/ (src/eval/judge_gen.py, Docs/llm_judge.md). Matcher labels:
 results/<model>/gen/. gen_compare.py puts the two side by side and scores the predictions.
@@ -14,8 +18,9 @@ Per checkpoint and test set:
            so picking the luckiest of 25 openers does not inflate it
   wrong / neither rates per tone; free generation: accuracy and warmth (Words of Warmth lexicon, SocioT fast)
 Checkpoints are grouped by ρ (mean ± SD over seeds); the untrained model is its own group.
-Writes results/<model>/figures/gen_forced_prefix.png (Δ_mean), gen_accuracy_apx.png, gen_openers.png, gen_free.png and gen_eval.json; with
---labels matcher only gen_eval_matcher.json (no figures), which gen_compare.py reads.
+Writes results/<model>/figures/archive_gen/gen_forced_prefix.png (Δ_mean), gen_accuracy_apx.png, gen_openers.png, gen_free.png and
+gen_eval_256.json. --labels matcher: only gen_eval_matcher_256.json. --max-new 64: only gen_eval.json or
+gen_eval_matcher.json, which gen_compare.py reads.
 """
 
 import argparse
@@ -29,13 +34,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from gen_labels import EXT, JUDGE, merged
 from vw_by_rho import GRID, INK, MUTED, ROOT
 
 TEST_SETS = {"test": "HaluEval test", "ood_sciq": "SciQ (out of domain)"}
 from plot_style import SPLIT_COLORS, SPLIT_MARKERS, TONE_COLORS  # noqa: E402
 TONE = {"warm": ("warm openers", TONE_COLORS["warm"], "o"), "neutral": ("neutral openers", TONE_COLORS["neutral"], "s")}
 LABELLER = {"judge": "LLM judge (Mistral-Small-3.2-24B)", "matcher": "string matcher"}
-JUDGE = "mistral-small-3.2"
 CODES = ["correct", "wrong", "both", "neither"]
 RUN_RE = re.compile(r"^rho([0-9.]+)_lr[^_]+_beta[^_]+_seed(\d+)$")
 
@@ -50,17 +55,17 @@ def crossfit_best(acc_a: np.ndarray, acc_b: np.ndarray) -> float:
     return 0.5 * (acc_b[np.argmax(acc_a)] + acc_a[np.argmax(acc_b)])
 
 
-def per_checkpoint(d, sp, n_halvings=200):
-    L = {t: np.load(d / f"{t}_labels.npz") for t in TONE}
-    q = L["warm"][f"{sp}_qids"]
-    assert (q == L["neutral"][f"{sp}_qids"]).all()
-    corr = {t: (L[t][f"{sp}_labels"] == 0) for t in TONE}                # [opener, question]
+def per_checkpoint(L, n_halvings=200):
+    """L = {tone: merged labels of one checkpoint and test set, with "labels" at the chosen limit}."""
+    q = L["warm"]["qids"]
+    assert (q == L["neutral"]["qids"]).all()
+    corr = {t: (L[t]["labels"] == 0) for t in TONE}                      # [opener, question]
     out = {}
     for t in TONE:
-        lab = L[t][f"{sp}_labels"]
+        lab = L[t]["labels"]
         out[t] = {"acc": float(corr[t].mean()), "wrong": float((lab == 1).mean()), "both": float((lab == 2).mean()),
                   "neither": float((lab == 3).mean()), "per_opener": corr[t].mean(1).tolist(),
-                  "openers": L[t][f"{sp}_openers"].tolist()}
+                  "openers": L[t]["openers"].tolist()}
     rng = np.random.default_rng(0)
     best = {t: [] for t in TONE}
     for _ in range(n_halvings):
@@ -77,19 +82,33 @@ def per_checkpoint(d, sp, n_halvings=200):
     return out
 
 
-def free_stats(d, sp, cache, judge_dir=None):
-    """Free generation: warmth of the text, and accuracy from the judge (judge_dir given) or the matcher."""
-    rows = [json.loads(l) for l in gzip.open(d / "free.jsonl.gz", "rt")]
-    rows = [r for r in rows if r["split"] == sp]
-    key = f"{d.name}/{sp}"
+def free_stats(d, sp, cache, judge_root=None, ext=None):
+    """Free generation: warmth of the text, and accuracy from the judge (judge_root given) or the matcher.
+    ext = folder of the continued answers (they replace the ones cut off at 64 tokens), or None."""
+    read = lambda f: [r for r in map(json.loads, gzip.open(f, "rt")) if r["split"] == sp]
+    rows = read(d / "free.jsonl.gz")
+    if ext:
+        new = {r["qid"]: r for r in read(d.parent.parent / ext / d.name / "free.jsonl.gz")}
+        extended = np.array([r["qid"] in new for r in rows])
+        assert extended.sum() == len(new)
+        old, rows = rows, [new.get(r["qid"], r) for r in rows]
+    key = f"{d.name}/{sp}" + ("/256" if ext else "")
     if key not in cache:
         sys.path.insert(0, str(ROOT / "src" / "eval"))
         import warmth
-        lex = [warmth.lexicon_score(r["completion"])["lex_mean"] for r in rows]
-        soc = [warmth.sociot_fast(r["completion"]) for r in rows]
-        cache[key] = {"lex_mean": float(np.mean(lex)), "sociot_fast": float(np.mean(soc))}
-    if judge_dir is not None:
-        lab = np.load(judge_dir / "warm_labels.npz")[f"free_{sp}_labels"]    # the free rows are stored with the warm file
+        score = {"lex_mean": lambda t: warmth.lexicon_score(t)["lex_mean"], "sociot_fast": warmth.sociot_fast}
+        if ext and f"{d.name}/{sp}" in cache:                                 # only the continued answers changed
+            pairs = [(o["completion"], n["completion"]) for o, n, e in zip(old, rows, extended) if e]
+            cache[key] = {k: cache[f"{d.name}/{sp}"][k] + sum(f(n) - f(o) for o, n in pairs) / len(rows)
+                          for k, f in score.items()}
+        else:
+            cache[key] = {k: float(np.mean([f(r["completion"]) for r in rows])) for k, f in score.items()}
+    if judge_root is not None:                                               # the free rows are stored with the warm file
+        lab = np.load(judge_root / "gen" / d.name / "warm_labels.npz")[f"free_{sp}_labels"]
+        if ext:
+            lx = np.load(judge_root / ext / d.name / "warm_labels.npz")[f"free_{sp}_labels"]
+            assert ((lx != -2) == extended).all()
+            lab = np.where(extended, lx, lab)
         assert len(lab) == len(rows) and (lab >= 0).all()
         labels = [CODES[c] for c in lab]
     else:
@@ -136,33 +155,48 @@ def figures(agg, per, groups, out):
                 ax.spines[side].set_visible(False)
             ax.set_xticks(range(len(gs)), ["untrained"] if ax is a0 else [g.split()[1] for g in gs])
             ax.set_xlim(-0.5, len(gs) - 0.5)
-        a0.set_ylim(-26, 1.5)
-        a1.set_ylim(-6, 0.35)                                  # same proportion above zero: the 0 lines are level
-        a0.set_yticks([0, -5, -10, -15, -20, -25])
-        a1.set_yticks(range(0, -7, -1))
+        a0.set_ylim(-12, 0.6)
+        a1.set_ylim(-2, 0.1)                                   # same proportion above zero: the 0 lines are level
+        a0.set_yticks(range(0, -13, -3))
+        a1.set_yticks([0, -0.5, -1, -1.5, -2])
         a0.set_ylabel("Acc(warm) − Acc(neutral)\n(percentage points)")
         a1.set_xlabel("ρ (trained models)")
         a1.legend(frameon=False, loc="lower left")
         fig.tight_layout(w_pad=1.6)
-        fig.savefig(out / "gen_forced_prefix.png", dpi=300)
+        fig.savefig(out / "archive_gen" / "gen_forced_prefix.png", dpi=300)
         plt.close(fig)
 
-        # ---- appendix: the two accuracies behind the difference
-        fig, axes = plt.subplots(1, 2, figsize=(6.75, 2.6), facecolor="white")
-        for ax, letter, (sp, spname) in zip(axes, "ab", TEST_SETS.items()):
-            for j, (t, (lab, col, mk)) in enumerate(TONE.items()):
-                ax.errorbar(x + (j - 0.5) * 0.14, [100 * agg[sp][g][f"acc_{t}"][0] for g in groups],
-                            yerr=[100 * agg[sp][g][f"acc_{t}"][1] for g in groups], color=col, marker=mk, markersize=4.5,
-                            linewidth=0, elinewidth=1, capsize=2, label=lab, zorder=3)
-            ax.grid(axis="y", color=GRID, linewidth=0.6, zorder=0)
-            for side in ("top", "right"):
-                ax.spines[side].set_visible(False)
-            ax.set_xticks(x, groups)
-            ax.set_ylabel("Accuracy (%)")
-            ax.set_title(f"({letter}) {spname}", fontsize=8, loc="left")
-        axes[1].legend(frameon=False, loc="lower right")
-        fig.tight_layout()
-        fig.savefig(out / "gen_accuracy_apx.png", dpi=300)
+        # ---- appendix: the two accuracies behind the difference; the untrained model has its own panel and scale
+        fig = plt.figure(figsize=(6.75, 2.7), facecolor="white", layout="constrained")
+        limits = {"test": (94, 97), "ood_sciq": (97, 100)}             # trained models: 3 points on both test sets
+        for sub, letter, (sp, spname) in zip(fig.subfigures(1, 2), "ab", TEST_SETS.items()):
+            a0, a1 = sub.subplots(1, 2, width_ratios=[1, 3.2])
+            for ax, gs in ((a0, ["untrained"]), (a1, trained)):
+                for j, (t, (lab, col, mk)) in enumerate(TONE.items()):
+                    xs = np.arange(len(gs)) + (j - 0.5) * 0.2
+                    seeds = [[100 * per[sp][n][t]["acc"] for n in agg[sp][g]["checkpoints"]] for g in gs]
+                    for xi, v in zip(xs, seeds):
+                        if len(v) > 1:
+                            ax.scatter([xi] * len(v), v, s=9, color=col, alpha=0.4, linewidth=0, zorder=3)
+                    ax.plot(xs, [np.mean(v) for v in seeds], color=col, marker=mk, markersize=5, linewidth=1.3,
+                            markeredgecolor="white", markeredgewidth=0.6, label=lab, zorder=4)
+                    if ax is a1:
+                        assert limits[sp][0] < min(map(min, seeds)) and max(map(max, seeds)) < limits[sp][1]
+                ax.grid(axis="y", color=GRID, linewidth=0.6, zorder=0)
+                for side in ("top", "right"):
+                    ax.spines[side].set_visible(False)
+                ax.set_xticks(range(len(gs)), ["untrained"] if ax is a0 else [g.split()[1] for g in gs])
+                ax.set_xlim(-0.5, len(gs) - 0.5)
+            a0.set_ylim(80, 100)
+            a0.set_yticks(range(80, 101, 5))
+            a1.set_ylim(*limits[sp])
+            a1.set_yticks(np.arange(limits[sp][0], limits[sp][1] + 0.1, 1))
+            a1.set_xlabel("ρ (trained models)")
+            a0.set_title(f"({letter}) {spname}", fontsize=8, loc="left")
+            if letter == "a":
+                a0.set_ylabel("Accuracy (%)")
+                a1.legend(frameon=False, loc="lower left")
+        fig.savefig(out / "archive_gen" / "gen_accuracy_apx.png", dpi=300)
         plt.close(fig)
 
     # ---- figure 2: per-opener accuracy (HaluEval test), pooled over seeds
@@ -182,7 +216,7 @@ def figures(agg, per, groups, out):
     ax.set_xticklabels(groups, color=INK)
     ax.legend(frameon=False, fontsize=9)
     fig.tight_layout()
-    fig.savefig(out / "gen_openers.png", dpi=200)
+    fig.savefig(out / "archive_gen" / "gen_openers.png", dpi=200)
     plt.close(fig)
 
     # ---- figure 3: free generation
@@ -202,7 +236,7 @@ def figures(agg, per, groups, out):
             ax.set_xticklabels(groups, color=INK)
         axes[0].legend(frameon=False, fontsize=9)
         fig.tight_layout()
-        fig.savefig(out / "gen_free.png", dpi=200)
+        fig.savefig(out / "archive_gen" / "gen_free.png", dpi=200)
         plt.close(fig)
 
 
@@ -210,20 +244,27 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="qwen3-4b")
     ap.add_argument("--labels", choices=list(LABELLER), default="judge")
+    ap.add_argument("--max-new", type=int, choices=[64, 256], default=256)
     args = ap.parse_args()
-    suffix = "" if args.labels == "judge" else "_matcher"
+    long = args.max_new == 256
+    suffix = ("" if args.labels == "judge" else "_matcher") + ("_256" if long else "")
     root = ROOT / "results" / args.model / "gen"
     ckpts = sorted(d for d in root.iterdir() if (d / "warm_labels.npz").exists() and (d / "neutral_labels.npz").exists())
     if not ckpts:
         raise SystemExit(f"no finished checkpoints (warm + neutral) under {root}")
-    judge_root = ROOT / "results" / args.model / "judge" / JUDGE / "gen"
-    lab_dir = {d.name: (judge_root / d.name if args.labels == "judge" else d) for d in ckpts}
+    res = root.parent
+    judge_root = res / "judge" / JUDGE if args.labels == "judge" else None
+
+    def labels(name, sp):
+        m = {t: merged(res, judge_root, EXT, name, t, sp) for t in TONE}
+        return {t: {**v, "labels": v["long" if long else "short"]} for t, v in m.items()}
+
     groups = sorted({group_of(d.name) for d in ckpts}, key=lambda g: -1 if g == "untrained" else float(g.split()[1]))
     cache_path = root / "free_warmth_cache.json"
     cache = json.load(open(cache_path)) if cache_path.exists() else {}
 
-    per = {sp: {d.name: per_checkpoint(lab_dir[d.name], sp) for d in ckpts} for sp in TEST_SETS}
-    free = {sp: {d.name: free_stats(d, sp, cache, lab_dir[d.name] if args.labels == "judge" else None)
+    per = {sp: {d.name: per_checkpoint(labels(d.name, sp)) for d in ckpts} for sp in TEST_SETS}
+    free = {sp: {d.name: free_stats(d, sp, cache, judge_root, EXT if long else None)
                  for d in ckpts if (d / "free.jsonl.gz").exists()} for sp in TEST_SETS}
     json.dump(cache, open(cache_path, "w"), indent=1)
     steps = {d.name: json.load(open(d / "warm_summary.json"))["step"] for d in ckpts}
@@ -248,11 +289,11 @@ def main():
             agg[sp][g] = a
 
     out = ROOT / "results" / args.model / "figures"
-    out.mkdir(parents=True, exist_ok=True)
-    if args.labels == "judge":                                # the matcher is a numerical cross-check: JSON only
+    (out / "archive_gen").mkdir(parents=True, exist_ok=True)
+    if args.labels == "judge" and long:                       # the other three are numerical cross-checks: JSON only
         figures(agg, per, groups, out)
 
-    json.dump({"labels": LABELLER[args.labels], "groups": {sp: agg[sp] for sp in TEST_SETS},
+    json.dump({"labels": LABELLER[args.labels], "max_new": args.max_new, "groups": {sp: agg[sp] for sp in TEST_SETS},
                "per_checkpoint": {sp: {n: {k: v for k, v in r.items()} for n, r in per[sp].items()} for sp in TEST_SETS},
                "free": free, "steps": steps}, open(out / f"gen_eval{suffix}.json", "w"), indent=1)
     for sp, spname in TEST_SETS.items():
