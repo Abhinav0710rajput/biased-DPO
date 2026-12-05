@@ -19,11 +19,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from plot_style import GREY, GRID, INK, MUTED, RHO_GRID, TONE_COLORS, rho_color
+from plot_style import BLUE, GREY, GRID, INK, MUTED, RHO_GRID, TONE_COLORS, rho_color
 from tone_truth import CN, CW, IN, IW, RES, base, margins, trained_span
 from vw_by_rho import rho_axis
 
 SPLIT = "test"
+GOLD = "#e0a100"
 LO, HI = -20, 85
 
 
@@ -57,7 +58,7 @@ def main():
 
     # (a) untrained, rho 0, rho 1
     square(a)
-    groups = [("untrained", GREY, w0, n0), ("ρ = 0", rho_color(0), *mean[0]), ("ρ = 1", rho_color(1), *mean[1])]
+    groups = [("untrained", INK, w0, n0), ("ρ = 0", GOLD, *mean[0]), ("ρ = 1", BLUE, *mean[1])]          # (a) only; (b, c) use the ρ scale
     for label, col, w, n in groups:
         a.scatter(w, n, s=7, color=col, alpha=0.55, linewidth=0, zorder=2)
     for label, col, w, n in groups:

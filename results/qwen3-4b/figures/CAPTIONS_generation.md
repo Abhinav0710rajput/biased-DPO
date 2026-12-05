@@ -56,7 +56,7 @@ answer phrase minus that of the wrong one, in the same sentence (answer-phrase t
 margin(neutral) is the interaction w of the u/v/w decomposition computed on raw log π of the answer phrase. It differs from the w of the
 hyperbola figures, which is the change of log π since initialisation over the whole response: 2w_ans(trained) ≈ 2w_ans(untrained) + 2w
 on the answer tokens. Trained models: three seeds per ρ, each read at the evaluation step whose validation u is closest to 100 nats;
-per-question margins are averaged over seeds. (a) One point per question for the untrained model, ρ = 0 and ρ = 1; diamonds: means;
+per-question margins are averaged over seeds. (a) One point per question for the untrained model (black), ρ = 0 (gold) and ρ = 1 (blue); diamonds: means;
 dashed: equal margins. Training raises both margins; matched pairs (ρ = 0) remove most of the untrained penalty (2w_ans from −10.4 to
 −3.3), crossed pairs (ρ = 1) less (−6.1). (b) All eleven values of ρ (819 points each, drawn in random order): the per-question
 distributions overlap almost completely. Inset: the eleven means; grey lines mark equal 2w_ans. (c) Change from ρ = 0 of the mean warm
