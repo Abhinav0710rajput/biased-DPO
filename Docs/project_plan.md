@@ -636,13 +636,24 @@ with ρ ∈ {0, 0.003, 0.01, 1} × 2 seeds + ρ = 0.5 seed 0 (LR-sweep winner); 
   - Also reported (not one of the criteria above): the same out-of-sample curve, which does not use v(0.5), predicts it: val +0.27 predicted,
     −0.54 measured; test +0.61, −0.32; SciQ +7.46, +8.06 (all within 2 nats). A weak test: at ρ = 0.5 every plausible shape is
     at the floor, which is why P17 placed its predictions at 0.001 and 0.01.
-- **OLMo-2-7B, interim (seed 0 only, 2026-12-05):** C1, C3 and C4 pass almost exactly (max residual 0.1; v(0.01) and v(0.001)
-  predicted within 0.2 nats), C2 fails (ratio 2.11 val, 2.15 test). ρ½ ≈ 0.0033, so ρ = 0.003 is at the half-point, not in the 1/ρ
-  tail: the law itself implies (1 + 0.01/ρ½)/(1 + 0.003/ρ½) = 2.12 / 2.14, matching the measured ratios. The range [2.5, 4] assumed
-  ρ½ ≪ 0.003. Final verdict after seed 1.
+- **Result, OLMo-2-7B (2026-12-05, both seeds, jobs 58173–58175; `results/olmo2-7b/figures/p17.json`): P17 fails, on C2 alone.**
+  Extension rule not triggered. P17-alt rejected (the ratio is 2, not near 1; v falls steadily between the grid points).
+
+  | | v₀ | floor | ρ½ | C1 max residual | C2 ratio (implied by the fit) | C3 v(0.01) pred / meas / tol | C4 v(0.001) pred / meas / tol |
+  |---|---|---|---|---|---|---|---|
+  | val | −43.9 | −1.11 | 0.0035 | 0.28 | 2.04 (2.08), fails | −12.21 / −12.37 / 2.86 | −34.33 / −34.01 / 4.68 |
+  | test | −43.2 | −0.93 | 0.0033 | 0.21 | 2.07 (2.11), fails | −11.55 / −11.68 / 2.35 | −33.42 / −33.19 / 4.02 |
+  | SciQ (not P17) | −39.9 | −2.34 | 0.0055 | 1.26 | 1.62 (1.82), fails | −14.68 / −16.92 / 3.88 | −34.12 / −33.14 / 2.00 |
+
+  - **The fit is the closest of the three models** (max residual 0.2–0.3 nats; both out-of-sample predictions within 0.3 nats on
+    HaluEval). C2 fails because its range [2.5, 4] assumed ρ½ ≪ 0.003. OLMo's ρ½ ≈ 0.0034 puts ρ = 0.003 at the half-point, not
+    in the 1/ρ tail, and the fitted law itself implies (1 + 0.01/ρ½)/(1 + 0.003/ρ½) = 2.08 / 2.11, within 0.04 of the measured
+    ratio. So the failure is in the criterion's range, not in the law; reported as a fail, explained in the appendix (see below).
+  - ρ½ ≈ 0.0034, about 4 times the 4B value and 2.4 times 1.7B's. Floor slightly negative (−1 nat); v at ρ = 0.5 and 1 is the same.
+  - Also reported: v(0.5) predicted −1.68 / −1.44 (val / test), measured −1.15 / −1.02.
 - **How the paper reports it (decided 2026-12-05):** the equation and its out-of-sample predictions in the main text; ρ½ as a
   fitted per-model parameter with its meaning (the share of crossed pairs that removes half of v; 4B ≈ 0.0008, 1.7B ≈ 0.0014,
-  OLMo ≈ 0.0033), no hypothesis about its value. C2 gets one line in the appendix: the range assumed ρ½ ≪ 0.003; where it is not,
+  OLMo ≈ 0.0034), no hypothesis about its value. C2 gets one line in the appendix: the range assumed ρ½ ≪ 0.003; where it is not,
   the measured ratio equals the one the fitted law implies.
 
 **Predictions P23 and P24 for Qwen3-1.7B and OLMo-2-7B (recorded 2026-12-04, before any grid run).** Both effects were found by exploring the
@@ -661,6 +672,11 @@ untrained models' margins and the LR-sweep summaries (ρ = 0.5 only). Each model
   more than 5% off. P23 penalty ρ = 0 vs ρ = 1: HaluEval test −2.61/−2.52 vs −4.93/−4.76; SciQ −2.97/−2.98 vs −5.16/−5.15 (untrained
   −5.07 and −4.32). P24: correct-neutral loss 31.7 (ρ = 0), 1.0 (ρ = 1; ratio 0.03), 35.2 at ρ = 0.01 (111%).
   As on 4B, training at ρ = 0 shrinks the untrained penalty and ρ = 1 keeps it near the untrained value.
+- **Result, OLMo-2-7B (2026-12-05, `results/olmo2-7b/figures/p23_p24.json`): P23 and P24 pass.** Target u 96.4 (90% of 107.1); steps
+  700–900, no run more than 5% off. P23 penalty ρ = 0 vs ρ = 1: HaluEval test −1.67/−1.55 vs −2.16/−2.24; SciQ −1.80/−1.85 vs
+  −2.26/−2.34 (untrained −2.31 and −2.36). The penalty grows steadily with ρ (0.001, 0.003, 0.01, 0.5 lie in order). P24:
+  correct-neutral loss 58.9 (ρ = 0), 14.0 (ρ = 1; ratio 0.24), 58.8 at ρ = 0.01 (100%). Same pattern as 4B and 1.7B; the untrained
+  OLMo penalty is the smallest of the three models, so the effect is smaller in nats.
 - **ρ = 0.5 seed 1** joins the grid (all ρ now have 2 seeds). P17 is unchanged except that its ρ = 0.5 point is a 2-seed mean.
 
 **Prediction P25, control sentences for tone × truth (recorded 2026-12-04, before any control sentence was written or scored).** Question: is

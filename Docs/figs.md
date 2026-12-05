@@ -76,8 +76,11 @@ false in the warm response than in the neutral one; **u** = how much it prefers 
 |---|---|
 | `qwen3-1.7b/figures/p17.png` | P17 on 1.7B: the hyperbola through v(0), v(0.003), v(1) predicts v at 0.001, 0.01 and 0.5 (passes). |
 | `qwen3-1.7b/figures/p23_p24.png` | P23/P24 on 1.7B: the 4B tone × truth trend and likelihood loss repeat (pass). |
-| `qwen3-1.7b/figures/vw_signed_beta0.1.png` (+ `vw_abs`, `_span` versions) | v and w against ρ on 1.7B, as for 4B. *Interim, not committed.* |
-| `qwen3-1.7b/figures/paper/fig1–fig8` | The 4B figures of section 2 redrawn for 1.7B. *Interim, not committed.* |
-| `qwen3-1.7b/figures/position_vw_beta0.1.png` | Which response part carries v and w on 1.7B. *Interim, not committed.* |
-| `olmo2-7b/figures/p17.png` | P17 on OLMo, seed 0 only. *Interim, not committed; final after seed 1.* |
-| `olmo2-7b/figures/vw_signed_beta0.1.png` (+ `vw_abs`, `_span` versions) | v and w against ρ on OLMo, seed 0 only. *Interim, not committed.* |
+| `qwen3-1.7b/figures/vw_signed_beta0.1.png` (+ `vw_abs`, `_span` versions) | v and w against ρ on 1.7B, as for 4B. |
+| `qwen3-1.7b/figures/paper/fig1–fig8` | The 4B figures of section 2 redrawn for 1.7B. |
+| `qwen3-1.7b/figures/position_vw_beta0.1.png` | Which response part carries v and w on 1.7B. |
+| `olmo2-7b/figures/p17.png` | P17 on OLMo: the hyperbola predicts v at 0.001 and 0.01 within 0.3 nats; fails only the ratio check (C2), whose range assumed a smaller ρ½. |
+| `olmo2-7b/figures/p23_p24.png` | P23/P24 on OLMo: the tone × truth trend and likelihood loss repeat (pass). |
+| `olmo2-7b/figures/vw_signed_beta0.1.png` (+ `vw_abs`, `_span` versions) | v and w against ρ on OLMo, as for 4B. |
+| `olmo2-7b/figures/paper/fig1–fig8` | The 4B figures of section 2 redrawn for OLMo. |
+| `olmo2-7b/figures/position_vw_beta0.1.png` | Which response part carries v and w on OLMo. |
