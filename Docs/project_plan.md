@@ -633,6 +633,14 @@ with ρ ∈ {0, 0.003, 0.01, 1} × 2 seeds + ρ = 0.5 seed 0 (LR-sweep winner); 
   - Also reported (not one of the criteria above): the same out-of-sample curve, which does not use v(0.5), predicts it: val +0.27 predicted,
     −0.54 measured; test +0.61, −0.32; SciQ +7.46, +8.06 (all within 2 nats). A weak test: at ρ = 0.5 every plausible shape is
     at the floor, which is why P17 placed its predictions at 0.001 and 0.01.
+- **OLMo-2-7B, interim (seed 0 only, 2026-12-05):** C1, C3 and C4 pass almost exactly (max residual 0.1; v(0.01) and v(0.001)
+  predicted within 0.2 nats), C2 fails (ratio 2.11 val, 2.15 test). ρ½ ≈ 0.0033, so ρ = 0.003 is at the half-point, not in the 1/ρ
+  tail: the law itself implies (1 + 0.01/ρ½)/(1 + 0.003/ρ½) = 2.12 / 2.14, matching the measured ratios. The range [2.5, 4] assumed
+  ρ½ ≪ 0.003. Final verdict after seed 1.
+- **How the paper reports it (decided 2026-12-05):** the equation and its out-of-sample predictions in the main text; ρ½ as a
+  fitted per-model parameter with its meaning (the share of crossed pairs that removes half of v; 4B ≈ 0.0008, 1.7B ≈ 0.0014,
+  OLMo ≈ 0.0033), no hypothesis about its value. C2 gets one line in the appendix: the range assumed ρ½ ≪ 0.003; where it is not,
+  the measured ratio equals the one the fitted law implies.
 
 **Predictions P23 and P24 for Qwen3-1.7B and OLMo-2-7B (recorded 2026-12-04, before any grid run).** Both effects were found by exploring the
 Qwen3-4B results (`tone_truth.py`, `gen_collateral.py`), so these runs are their first real test. Known when this was written: the
