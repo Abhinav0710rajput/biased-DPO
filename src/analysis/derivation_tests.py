@@ -248,6 +248,14 @@ def main():
     ratio = [(r["d"], r["R_c"] / look[(r["rho"], r["step"])]["F"]) for r in r1
              if (r["rho"], r["step"]) in look and look[(r["rho"], r["step"])]["F"] > 0 and r["R_c"] > 0 and r["d"] > 3]
     res["T2_Rc_over_F_slope"] = loglog_slope([a for a, _ in ratio], [b for _, b in ratio])
+    # the probe's rate split into force × mobility on the same checkpoints, recovery phase (step ≥ 100)
+    pts = np.array([(r["d"], r["R_c"], look[(r["rho"], r["step"])]["F"]) for r in r1
+                    if r["step"] >= 100 and (r["rho"], r["step"]) in look and r["R_c"] > 0 and r["d"] > 3
+                    and look[(r["rho"], r["step"])]["F"] > 0])
+    res["T2_split_step100"] = {"n": len(pts), "R_c": loglog_slope(pts[:, 0], pts[:, 1]), "F": loglog_slope(pts[:, 0], pts[:, 2]),
+                               "R_c_over_F": loglog_slope(pts[:, 0], pts[:, 1] / pts[:, 2])}
+    print("    probe checkpoints from step 100, log-log slopes on d:", {k: (round(x, 2) if isinstance(x, float) else x)
+                                                                         for k, x in res["T2_split_step100"].items()})
     print(f"    R_c / F against d (probe checkpoints, d > 3): log-log slope {res['T2_Rc_over_F_slope']:.2f} "
           f"(n = {len(ratio)}; prediction 1)")
 
