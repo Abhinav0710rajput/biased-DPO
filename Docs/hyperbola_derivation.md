@@ -265,8 +265,9 @@ New runs:
   | this version (mobility ∝ d^0.3) | ≈ 1.3 | (1 + ρ/ρ₀)^(−α) with α ≈ 3–4, much sharper than a hyperbola; softened by the ρ½ spread |
 
   Under IPO the matched pairs stop pushing once their margins reach the target 1/(2τ), so the shared decrease may be
-  shallower and ρ½ larger. Record these predictions in `Docs/project_plan.md` before the runs.
-- **N0'. SimPO.** Same sigmoid force as DPO, on length-normalised log-probabilities and with a margin γ: the force
+  shallower and ρ½ larger. Pre-registered as P26 in `Docs/project_plan.md` §3 (2026-12-06), with the test statistic
+  (Hill n relative to DPO seed 0: expected Δn +0.26 / 0 / +0.16 under the three accounts).
+- **N0'. SimPO (P27).** Same sigmoid force as DPO, on length-normalised log-probabilities and with a margin γ: the force
   exponent should be similar, so p ≈ 1.7 and a near-hyperbola; a larger γ moves quartets out of the linear regime
   sooner.
 - **N1. β.** The force is linear for β|v_i| < 1, so a smaller β extends the linear range: the force exponent should

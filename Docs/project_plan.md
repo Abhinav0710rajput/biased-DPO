@@ -714,6 +714,33 @@ model wrote all of them)?
   and crossed pairs keep; controlled sentences show it belongs to how the responses are written, not to a warm opening alone. The P23 test, the
   trade-off (matched pairs constrain w, crossed pairs v), P17, P24 and the generation results are unchanged.
 
+**Predictions P26 (IPO) and P27 (SimPO): what sets the shape of v(ρ) (recorded 2026-12-06, before any IPO or SimPO run).** Background:
+`Docs/hyperbola_derivation.md` (revised 2026-12-06). Three accounts of the near-hyperbola on DPO differ in where the order p of the
+recovery dd/dτ = −ρ c d^p comes from: (A) the old write-up, p from the DPO sigmoid alone, mobility constant; (B) the first version of the
+derivation, force ∝ d and mobility ∝ d, p = 2; (C) the revised derivation, force ∝ d^1.47 (sigmoid, averaged over margins) × mobility
+∝ d^0.26 (measured, T2), p ≈ 1.7. IPO's crossed loss is 2(u − t)² + 2v², a force exactly linear in v at every gap, so IPO changes the force
+and keeps the mobility: (A) predicts p = 1 (exponential), (B) p = 2 (hyperbola), (C) p ≈ 1.26.
+- **Design (fixed now).** Qwen3-4B, seed 0, ρ ∈ {0, 0.001, 0.003, 0.01, 1}, everything as the DPO grid (LoRA, LR 5 × 10⁻⁶, 5 epochs,
+  cosine, β-slot below), best-validation-u checkpoint. IPO: `objective.loss=ipo objective.beta=0.01` (τ = 0.01, target margin 50 nats).
+  SimPO: `objective.loss=simpo objective.beta=2.5 objective.gamma=1.25`. Runs submitted in stages (IPO ρ = 0 and 1 first).
+- **Statistic.** On HaluEval val and test separately: s(ρ) = (v(ρ) − v(1)) / (v(0) − v(1)) at ρ = 0.001, 0.003, 0.01; fit 1/(1 + (ρ/ρ½)^n)
+  (least squares, start ρ½ = 2 × 10⁻³, n = 1, bounds n ∈ [0.1, 10]). Δn = n(objective) − n(DPO, seed 0, same set); DPO seed 0 gives n = 1.03
+  (val) and 0.96 (test) (seeds 1, 2: 1.10 / 1.04 and 1.05 / 0.99, so seed noise ≈ 0.05). A sharper curve (smaller p) gives a larger n.
+  Expected Δn, computed by averaging each account's per-quartet curve over the measured per-quartet ρ½ spread (log-SD 1.0, T3):
+  (A) +0.26, (B) 0, (C) +0.16.
+- **P26 (IPO), account C:** 0.08 ≤ Δn ≤ 0.21 on both val and test. **P26-A:** Δn > 0.21 on both. **P26-B:** Δn < 0.08 on both. Mixed
+  outcomes across the two sets are reported as unresolved.
+- **P27 (SimPO):** same sigmoid force as DPO, so |Δn| < 0.08 on both sets (all three accounts agree; a check that the shape is not
+  specific to DPO's reference-model form).
+- **Validity (checked before reading Δn).** The run trains: best val u > 0 and matched-pair accuracy ≥ 0.9 at ρ = 0; the gap exists:
+  v(0) − v(1) ≤ −20 nats on val. If either fails, the objective's test is void and reported as such; no hyperparameter is retuned
+  after seeing v.
+- **Correction for a different spread.** The per-quartet ρ½ log-SD is measured on the same runs (single seed; on DPO the single-seed value,
+  1.05, is close to the 3-seed value, 1.0). If it differs from 1.0 by more than 0.2, the expected Δn above is recomputed with the measured
+  spread by the same averaging, before comparing.
+- **Also reported, no prediction:** ρ½ (IPO's matched pairs stop pushing at their target margin, so the shared decrease and hence d₁ may be
+  smaller, giving a larger ρ½); w and |w| at each ρ (IPO's matched loss pulls w to 0).
+
 ---
 
 ## 4. Data sources
