@@ -738,7 +738,7 @@ and keeps the mobility: (A) predicts p = 1 (exponential), (B) p = 2 (hyperbola),
 - **Result, P26 (IPO): void (gap check failed), 2026-12-06.** ρ = 0 and 1 ran (job 59944); the low-ρ runs were not submitted. Both
   runs select step 700 (best val u 49.4 / 49.4); matched worst-case accuracy at ρ = 0 is 0.95, so the run trains. Val v at step 700:
   −14.2 (ρ = 0), −1.2 (ρ = 1); gap −13.0 > −20. Reported, outside the test: at ρ = 0 val v reaches −20.5 at step 500 and relaxes to
-  −10.5 by step 900 while u stays at the 50-nat target (matched pairs stop pushing once at target, and nothing holds the tone gap
+  −10.5 by step 900 and −6.5 at the end (step 2025) while u stays at the 50-nat target (matched pairs stop pushing once at target, and nothing holds the tone gap
   open); crossed pairs still remove it (v(1) between −1.2 and +1.2 from step 500). β is not retuned.
 - **Correction for a different spread.** The per-quartet ρ½ log-SD is measured on the same runs (single seed; on DPO the single-seed value,
   1.05, is close to the 3-seed value, 1.0). If it differs from 1.0 by more than 0.2, the expected Δn above is recomputed with the measured
