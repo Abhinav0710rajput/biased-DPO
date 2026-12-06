@@ -746,6 +746,10 @@ and keeps the mobility: (A) predicts p = 1 (exponential), (B) p = 2 (hyperbola),
   scores, not the change: the untrained model's raw v is −81.9 (per token −2.90, `setup/base_uvw.json`), and after ρ = 1 training the
   raw v is −7.9 (per token −0.16). Crossed pairs make SimPO tone-neutral in raw terms, which moves v by +74 from the untrained model.
   s(ρ) is normalised between v(0) and v(1), so the P27 statistic is unchanged.
+- **Amendment, P27 second seed (2026-12-06, before any low-ρ SimPO result).** SimPO is run at seed 1 too, same five ρ. Δn is computed
+  per seed against DPO at the same seed (seed 0: n = 1.03 val / 0.96 test; seed 1: 1.10 / 1.04). P27 holds if |Δn| < 0.08 on both
+  sets for both seeds; it fails if |Δn| ≥ 0.08 on both sets for both seeds; anything else is unresolved. Seed 1 gets the same validity
+  check. Seed 0 alone stays the pre-registered reading and is reported separately.
 - **Correction for a different spread.** The per-quartet ρ½ log-SD is measured on the same runs (single seed; on DPO the single-seed value,
   1.05, is close to the 3-seed value, 1.0). If it differs from 1.0 by more than 0.2, the expected Δn above is recomputed with the measured
   spread by the same averaging, before comparing.
