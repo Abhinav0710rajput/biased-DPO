@@ -1,0 +1,120 @@
+# The drift frontier: how much correctness DPO can learn within a limit on tone drift
+
+*Exploratory (found by looking at the Qwen3-4B results, 2026-12-06). Built on Qwen3-4B only. The cross-model predictions in §6 were
+written and committed before the Qwen3-1.7B and OLMo-2-7B data were read for this analysis. Script:
+`src/analysis/drift_frontier.py`; preview scripts for the earlier steps are not in the repository.*
+
+---
+
+## 1. Question and quantities
+
+If we allow a trained model to drift from the untrained (reference) model by at most X nats in its tone preference and at most
+Y nats in its tone × correctness interaction, how much correctness can it gain?
+
+Per checkpoint, from the per-question scores (change from the untrained model, full response, HaluEval validation):
+
+| symbol | definition |
+|---|---|
+| Δu | mean over questions of u − u_ref (correctness margin gained) |
+| x (v drift) | root-mean-square over questions of Δv_i, the per-question change in v = warm − neutral |
+| y (w drift) | root-mean-square over questions of Δw_i, the per-question change in w = ½[m(warm) − m(neutral)] |
+| F(X, Y) | the frontier: the largest Δu of any checkpoint with x ≤ X and y ≤ Y |
+
+Checkpoints: every validation step (31 per run) of the main ρ grid (11 ρ × 3 seeds), seeds averaged per (ρ, step): 341 points.
+Drift is measured per question, so a model whose questions move in opposite directions has a large drift even when the mean v is
+near 0 (at ρ = 1 the mean v changes by −2 nats, while the RMS per-question v drift is 17 nats).
+
+## 2. The smooth form
+
+```
+F(X, Y) ≈ c · σ( a1 · (X − d1) ) · σ( a2 · (Y − d2) ),     σ(t) = 1 / (1 + e^(−t))
+```
+
+Qwen3-4B (RMS drift): c 113.1, d1 14.3, a1 0.63, d2 6.1, a2 2.8; R² 0.978. A single sigmoid of a weighted sum,
+c σ(a1 (X − d1) + a2 (Y − d2)), fails (R² 0.60): the two limits act as an AND, not as a trade.
+
+## 3. Tests of the smooth form (Qwen3-4B)
+
+| test | result |
+|---|---|
+| Fit on one seed, predict the other two | held-out R² 0.972–0.978 (in-sample 0.980–0.982); another seed's raw frontier used as the prediction gives 0.973–0.991, so the form captures the reproducible structure. A floor term or one-sided leak terms add ≤ 0.002 |
+| Box model (one level inside the corner, one outside) | held-out R² 0.91–0.96: the gradual switch-on reproduces across seeds |
+| Per-seed thresholds | d1 11.2 ± 0.2, d2 4.31 ± 0.07 (mean \|Δ\| units; 14.3 and 6.1 in RMS units) |
+| Is the drift real or seed noise? | 93–99 % of each question's drift is shared by all seeds; refitting with the seed-shared part only gives d1 13.9, d2 5.8 (total: 14.3, 6.1) |
+| Other objectives | ties (3 seeds) reach Δu 55 at v drift 4.4, w drift 3.0, where DPO reaches 1; IPO Δu 49 at 6.8, 4.7. The corner is a property of DPO, not of learning correctness; ties and IPO stop at about half of DPO's Δu |
+| Other DPO settings | 2 epochs: same corner (d1 13.9, d2 6.2), lower ceiling (c 90). Learning rate raises the ceiling (Δu 143–180) at about the same corner. β moves both: c 183 / 113 / 72 and d1 ~20 / 14.3 / 9.4 at β 0.05 / 0.1 / 0.2 (β 0.05 and the LR runs are 1–2 runs each) |
+
+## 4. Where the form comes from: the derivation
+
+**Time courses.** Correctness switches on at about the same step for every ρ (Δu reaches half its maximum at steps 140–180).
+The v drift happens before that: the low-ρ runs have their full early tone shift (RMS v drift ≈ 72 at step 100); crossed pairs
+pull it back at higher ρ. When correctness is learned, each run's v drift is nearly fixed. The w drift rises to ≈ 7 by step 100,
+dips to ≈ 6 around step 300 (when Δu ≈ 73), and rises again to 7.5–8.5 while Δu keeps growing.
+
+**The frontier is the smaller of two edges.** min(F(X, ∞), F(∞, Y)) reproduces F with R² 0.991 (90 % of cells exactly).
+
+**Each edge from landmarks of the time courses** (no fit to F):
+
+```
+F(X, Y) = min( F_v(X), F_w(Y) )
+
+F_v(X) = clip( s_v · (X − x_on), 0, U_1 )          if X < x_1      (the fully crossed run learning correctness)
+       = max{ U_ρ : x_ρ ≤ X }                       if X ≥ x_1      (final points of the other ρ)
+
+F_w(Y) = u_pre                                      if Y < y_dip    (only checkpoints from before correctness switches on)
+       = min( U_dip + s_w · (Y − y_dip), U_max )    if Y ≥ y_dip    (late training: w drift and Δu grow together)
+```
+
+| landmark | meaning | Qwen3-4B |
+|---|---|---|
+| x_on | v drift of the largest-ρ run when correctness starts | 8.5 |
+| x_1, U_1 | final v drift and Δu of the largest-ρ run | 17.0, 106 |
+| s_v | Δu per nat of v drift along the largest-ρ run | 12.4 |
+| x_ρ, U_ρ | final v drift and Δu at each ρ | per ρ |
+| y_dip, U_dip | smallest w drift once Δu ≥ 50, and Δu there | 5.95, 73 |
+| u_pre | largest Δu with w drift below y_dip (pre-onset) | 13 |
+| s_w | late-training Δu per nat of w drift | 22 |
+| U_max | largest Δu (ρ = 0, final) | 117 |
+
+The landmark model gives R² 0.959 against F (smooth form fitted to F: 0.978); with landmarks from one seed, 0.94–0.97 on the
+other seeds; with each setting's own landmarks, 0.96 (2 epochs), 0.96 (β 0.2), 0.93 (β 0.05).
+
+**What it explains.** The AND: a checkpoint must satisfy both limits, so F is the lower edge; the product of sigmoids is a smooth
+version of that minimum. d1 sits on the v ramp traced by the fully crossed run (x_on + U_max/(2 s_v) = 13.2 against d1 = 14.3);
+d2 is the w dip (5.95 against 6.1). The steep w edge is the dip; the slowly rising top is the late growth of w drift with Δu.
+β scales the landmarks (x_on 5.5 / 8.5 / 12.8, x_1 11.7 / 17.0 / 23.9 at β 0.2 / 0.1 / 0.05).
+
+**Mechanism in words.** DPO shifts tone before it learns correctness; crossed pairs decide how much of that shift is undone by the
+time correctness switches on. The corner is where the most crossed run stands at that moment. Objectives without the early
+shift (ties, IPO) are not bound by it.
+
+**Not derived.** The plateau term max{U_ρ : x_ρ ≤ X} uses the measured end points; writing x_ρ with the v(ρ) hyperbola would
+make the form closed. The slopes a1, a2 of the smooth form are not derived from a single trajectory (the drifts are flat or
+falling at the onset); they reflect the spacing of the ρ runs and the w dip.
+
+## 5. Limitations
+
+Validation set used both to build and to evaluate the frontier. RMS drift is one choice of drift measure (mean |Δ| gives the same
+picture with thresholds ≈ 11 and 4.3). Seeds averaged per (ρ, step). β and LR effects rest on few runs. IPO and SimPO are one seed
+at ρ = 0 and 1.
+
+## 6. Predictions for Qwen3-1.7B and OLMo-2-7B (written before reading their data for this analysis)
+
+Design there: ρ ∈ {0, 0.001, 0.003, 0.01, 0.5, 1}, 2 seeds, same LR, β and budget. Same script, unchanged
+(`drift_frontier.py --model …`), validation set. Qwen3-4B reference on the same design (6 ρ, seeds 0–1 / all 3 seeds): structure
+0.988 / 0.989, smooth 0.976 / 0.976, landmark 0.947 / 0.950, d1 vs x_on + U_max/(2 s_v) 14.26 vs 13.29 (7 %), d2 vs y_dip
+6.11 vs 5.99 (2 %), binding share 0.89 / 0.80.
+
+| # | prediction | Qwen3-1.7B | OLMo-2-7B |
+|---|---|---|---|
+| F1 | the frontier is the smaller of its two edges: structure R² ≥ 0.95 | ✓ expected | ✓ expected |
+| F2 | the smooth form fits: R² ≥ 0.93 | ✓ | ✓ |
+| F3 | the landmark model, from the model's own time courses, no fit to F: R² ≥ 0.90 | ✓ | ✓ |
+| F4 | the thresholds are the landmarks: \|d1 − (x_on + U_max/(2 s_v))\| ≤ 20 % of d1 and \|d2 − y_dip\| ≤ 10 % of d2 | ✓ | ✓ |
+| F5 | the v ramp is traced by the fully crossed run: binding share ≥ 0.6 | ✓ (≥ 0.6) | **< 0.6** |
+
+F5 for OLMo is the risky one. OLMo has no shared early tone shift (its v keeps decreasing through training; `v_hyperbola.md` §3.7),
+so under the mechanism of §4 its low-ρ runs can learn correctness before much v drift has built up, and their early checkpoints,
+not the ρ = 1 run, should set the v ramp. If OLMo's binding share is ≥ 0.6, the mechanism (tone first, then correctness, as the
+reason the ρ = 1 run sets the corner) is wrong for OLMo even if F1–F4 hold. Scores are reported as they come out; no threshold or
+landmark definition is changed after reading the data.
