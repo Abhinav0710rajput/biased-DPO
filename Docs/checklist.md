@@ -310,4 +310,6 @@ token gap, plan §10.5). Repeat `check_lengths.py` for each Phase B model.
 ## 2. Hyperbolic result explanation, testing
 ## 3. Forced prefix generation result
 ## 4. Tie-matched analysis
-## 5. Scaling for 1. and 2. 
+## 5. Tone truth analysis
+## 5. Control (appendix)
+## 5. Scaling 1.7B and Olmo

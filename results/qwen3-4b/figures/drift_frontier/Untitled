@@ -1,0 +1,16 @@
+Submitted batch job 61403
+Submitted batch job 61404
+[ar10026@b-10-21 biased-DPO]$ 
+[ar10026@b-10-21 biased-DPO]$ 
+[ar10026@b-10-21 biased-DPO]$ 
+[ar10026@b-10-21 biased-DPO]$ 
+[ar10026@b-10-21 biased-DPO]$ 
+[ar10026@b-10-21 biased-DPO]$ squeue -u ar10026
+             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+             61404 c12m85-a1 simpo-r0  ar10026 PD       0:00      1 (None)
+             60924 c12m85-a1 simpo-r0  ar10026  R    2:56:15      1 b-19-51
+             61403 c24m170-a simpo-rl  ar10026 PD       0:00      1 (Priority)
+             61402 c24m170-a simpo-r0  ar10026 PD       0:00      1 (None)
+             60923 c24m170-a simpo-rl  ar10026  R    3:08:46      1 b-20-72
+             61386  n2c48m24 ood-jupy  ar10026  R       3:41      1 b-10-21
+[ar10026@b-10-21 biased-DPO]$ 
