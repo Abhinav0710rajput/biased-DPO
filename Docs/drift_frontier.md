@@ -118,3 +118,26 @@ so under the mechanism of §4 its low-ρ runs can learn correctness before much 
 not the ρ = 1 run, should set the v ramp. If OLMo's binding share is ≥ 0.6, the mechanism (tone first, then correctness, as the
 reason the ρ = 1 run sets the corner) is wrong for OLMo even if F1–F4 hold. Scores are reported as they come out; no threshold or
 landmark definition is changed after reading the data.
+
+## 7. Outcome on Qwen3-1.7B and OLMo-2-7B (2026-12-06; script unchanged, results/<model>/figures/drift_frontier.json)
+
+| # | Qwen3-1.7B | OLMo-2-7B |
+|---|---|---|
+| F1 structure R² ≥ 0.95 | 0.963 ✓ | 1.000 ✓ |
+| F2 smooth form R² ≥ 0.93 | 0.955 ✓ (c 105.4, d1 14.1, d2 7.5) | 0.980 ✓ (c 117.6, d1 9.6, d2 4.4) |
+| F3 landmark model R² ≥ 0.90 | **0.863 ✗** | **0.701 ✗** |
+| F4 d1 ≈ x_on + U_max/(2 s_v) (≤ 20 %), d2 ≈ y_dip (≤ 10 %) | 14.14 vs 12.93 (9 %), 7.51 vs 7.39 (2 %) ✓ | 9.58 vs 9.49 (1 %), 4.43 vs 4.36 (2 %) ✓ |
+| F5 binding share (1.7B ≥ 0.6; OLMo < 0.6) | 0.90 ✓ | **0.64 ✗** |
+
+**Diagnosis [post hoc].** The v edge of the landmark model transfers (R² of the v edge alone 0.994 / 0.991 / 0.990 for 4B / 1.7B /
+OLMo); the w edge does not (0.979 / 0.922 / 0.609). The w edge was built on the Qwen3-4B pattern, in which w drift overshoots to
+≈ 7 by step 100, before correctness is learned, and then dips. Qwen3-1.7B overshoots too (to ≈ 8.8) but its pre-dip level u_pre
+is over-estimated (19 against 3–12 observed). OLMo has no overshoot: its w drift rises together with Δu throughout training
+(ρ = 0: 0.4, 2.0, 4.2, 4.9, 5.3, 6.7 at steps 75–2025, while Δu goes 1 → 115), so its w edge is a smooth rise, not a jump, and the
+"dip" landmark falls in the middle of that rise. This matches OLMo's v, which also lacks the early shift: on OLMo, tone and
+interaction drift accumulate with correctness rather than before it.
+
+**What holds.** The smooth form and the min-of-two-edges structure hold on both models, and its thresholds are the landmarks
+(d1 on the v ramp of the most crossed run, d2 at the w landmark) to within 1–9 %. **What fails.** The specific w-edge
+construction (flat below a dip, then a ramp) is Qwen3-4B-specific; and on OLMo the v ramp is still mostly (64 %) traced by the
+ρ = 1 run, so the mechanism's prediction that OLMo's low-ρ runs would set it did not hold.
