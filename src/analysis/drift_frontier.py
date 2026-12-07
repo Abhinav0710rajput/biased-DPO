@@ -14,7 +14,8 @@ Reported (frozen 2026-12-06, before the model's data was read for this analysis,
   landmark    the landmark model (no fit to F; landmarks read from the time courses, see `landmarks`) and its R²
   identities  d1 against x_on + U_max / (2 s_v), and d2 against y_dip
   binding     share of the v-ramp cells (x_on ≤ X < x_1, Y unlimited) whose best checkpoint belongs to the largest-ρ run
-Writes results/<model>/figures/drift_frontier.json.
+Writes results/<model>/figures/drift_frontier.json (--split test or ood_sciq: drift_frontier_<split>.json; added after the
+predictions, the val analysis is unchanged).
 """
 
 import argparse
@@ -45,14 +46,15 @@ def main_grid(model):
     return runs, sorted(found), seeds
 
 
-def trajectories(model):
+def trajectories(model, split="val"):
     runs, rhos, seeds = main_grid(model)
     T, steps = {}, None
     for r in rhos:
         zs = [np.load(runs / f"rho{r:g}_lr5e-06_beta0.1_seed{s}" / "quartet_scores.npz") for s in seeds]
-        st = zs[0]["val_steps"]
-        assert all((z["val_steps"] == st).all() for z in zs)
-        b = np.stack([z["val_full"] for z in zs])
+        st = zs[0][f"{split}_steps"]
+        for z in zs[1:]:                       # test/SciQ also score each run's best step: keep the steps all seeds share
+            st = np.intersect1d(st, z[f"{split}_steps"])
+        b = np.stack([z[f"{split}_full"][np.isin(z[f"{split}_steps"], st)] for z in zs])
         T[r] = (U(b).mean((0, 2)), np.sqrt((V(b) ** 2).mean((0, 2))), np.sqrt((W(b) ** 2).mean((0, 2))))
         steps = st
     return T, rhos, seeds, steps
@@ -92,8 +94,8 @@ def landmark_surface(L, A, B):
     return np.minimum(Fv[None, :], Fw[:, None])
 
 
-def analyse(model):
-    T, rhos, seeds, steps = trajectories(model)
+def analyse(model, split="val"):
+    T, rhos, seeds, steps = trajectories(model, split)
     P = points(T)
     du, xx, yy, rr = P.T
     A = np.geomspace(0.3, xx.max() * 1.05, 80)
@@ -110,7 +112,7 @@ def analyse(model):
         if len(k) and du[k].max() > 0:
             bind.append(rr[k[np.argmax(du[k])]] == max(rhos))
     return {
-        "model": model, "rhos": rhos, "seeds": seeds, "n_checkpoints": int(len(P)), "split": "val",
+        "model": model, "rhos": rhos, "seeds": seeds, "n_checkpoints": int(len(P)), "split": split,
         "structure_r2": r2(F, np.minimum(Fv[None, :], Fw[:, None])),
         "smooth": {"c": p[0], "a1": p[1], "d1": p[2], "a2": p[3], "d2": p[4], "r2": r2(F, prod((X, Y), *p))},
         "landmarks": L, "landmark_r2": r2(F, landmark_surface(L, A, B)),
@@ -123,13 +125,14 @@ def analyse(model):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="qwen3-4b")
+    ap.add_argument("--split", default="val", choices=["val", "test", "ood_sciq"])
     args = ap.parse_args()
-    out = analyse(args.model)
+    out = analyse(args.model, args.split)
     out = json.loads(json.dumps(out, default=float))
-    path = ROOT / "results" / args.model / "figures" / "drift_frontier.json"
+    path = ROOT / "results" / args.model / "figures" / ("drift_frontier.json" if args.split == "val" else f"drift_frontier_{args.split}.json")
     json.dump(out, open(path, "w"), indent=1)
     s, i, L = out["smooth"], out["identities"], out["landmarks"]
-    print(f"{args.model}: {len(out['rhos'])} ρ × seeds {out['seeds']}, {out['n_checkpoints']} (ρ, step) points")
+    print(f"{args.model} [{args.split}]: {len(out['rhos'])} ρ × seeds {out['seeds']}, {out['n_checkpoints']} (ρ, step) points")
     print(f"  structure  R² min(F_v, F_w) = {out['structure_r2']:.3f}")
     print(f"  smooth     c {s['c']:.1f}  a1 {s['a1']:.2f}  d1 {s['d1']:.2f}  a2 {s['a2']:.2f}  d2 {s['d2']:.2f}  R² {s['r2']:.3f}")
     print(f"  landmark   R² {out['landmark_r2']:.3f}   x_on {L['x_on']:.1f}  x_1 {L['x_1']:.1f}  s_v {L['s_v']:.1f}  "

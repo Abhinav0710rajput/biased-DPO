@@ -1,0 +1,136 @@
+"""Figures for Docs/drift_frontier.md (exploratory).
+
+  cd src/analysis && python drift_frontier_figs.py
+
+Reads the per-question scores (as drift_frontier.py) and results/<model>/figures/drift_frontier[_checks].json.
+Writes results/qwen3-4b/figures/drift_frontier/fig{1,2,3}_*.png/.pdf; captions in CAPTIONS.md there.
+  fig1_frontier_models  observed frontier and the fitted smooth form, three models (HaluEval val, seed means)
+  fig2_objectives       Qwen3-4B checkpoints of DPO, ties, IPO and SimPO on the drift plane, coloured by Δu, with the DPO
+                        smooth-form contours
+  fig3_cross_seed       held-out-seed R² of the smooth form fitted on all ρ and on ρ = 1 only, against the box model and
+                        the other seed's raw frontier
+"""
+
+import glob
+import json
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+import drift_frontier as d
+from plot_style import BLUE, GREY, INK, LIGHT_GREY, MUTED, ORANGE, GREEN, VIOLET, clean, panel_title
+
+OUT = d.ROOT / "results" / "qwen3-4b" / "figures" / "drift_frontier"
+NAMES = {"qwen3-4b": "Qwen3-4B", "qwen3-1.7b": "Qwen3-1.7B", "olmo2-7b": "OLMo-2-7B"}
+XL = "limit on v drift, $X$ (nats)"
+YL = "limit on w drift, $Y$ (nats)"
+CMAP, VMAX = "viridis", 120
+
+
+def fig1():
+    fig, axes = plt.subplots(3, 2, figsize=(6.75, 8.4), layout="constrained")
+    for i, (row, m) in enumerate(zip(axes, NAMES)):
+        T, _, _, _ = d.trajectories(m)
+        du, xx, yy, _ = d.points(T).T
+        A = np.geomspace(0.3, xx.max() * 1.05, 200)
+        B = np.linspace(0, yy.max() * 1.05, 200)
+        X, Y = np.meshgrid(A, B)
+        F = np.array([[du[(xx <= a) & (yy <= b)].max() if ((xx <= a) & (yy <= b)).any() else 0 for a in A] for b in B])
+        s = json.load(open(d.ROOT / "results" / m / "figures" / "drift_frontier.json"))["smooth"]
+        S = d.prod((X, Y), s["c"], s["a1"], s["d1"], s["a2"], s["d2"])
+        for j, (ax, Z) in enumerate(zip(row, (F, S))):
+            pm = ax.pcolormesh(A, B, Z, cmap=CMAP, vmin=0, vmax=VMAX, shading="auto", rasterized=True)
+            cs = ax.contour(A, B, Z, levels=[25, 50, 75, 100], colors="white", linewidths=0.7)
+            ax.clabel(cs, fmt="%d", fontsize=6.5)
+            ax.axvline(s["d1"], color="white", linestyle=(0, (3, 3)), linewidth=0.8)
+            ax.axhline(s["d2"], color="white", linestyle=(0, (3, 3)), linewidth=0.8)
+            ax.set_xscale("log")
+            ax.set(xlim=(A[0], A[-1]), ylim=(0, B[-1]))
+            ax.set_xlabel(XL)
+            if j == 0:
+                ax.set_ylabel(YL)
+            letter = "abcdef"[2 * i + j]
+            panel_title(ax, letter, f"{NAMES[m]}, observed" if j == 0 else
+                        f"{NAMES[m]}, smooth form ($R^2$ = {s['r2']:.3f})")
+        row[1].text(0.03, 0.96, f"$c$ = {s['c']:.0f}, $d_1$ = {s['d1']:.1f}, $d_2$ = {s['d2']:.1f}\n"
+                                f"$a_1$ = {s['a1']:.2f}, $a_2$ = {s['a2']:.2f}",
+                    transform=row[1].transAxes, ha="left", va="top", fontsize=7, color="white")
+    fig.colorbar(pm, ax=axes, shrink=0.6, label="largest $\\Delta u$ reachable (nats)")
+    save(fig, "fig1_frontier_models")
+
+
+def objective_points(pattern):
+    out = []
+    for dd in sorted(glob.glob(str(d.ROOT / "results" / "qwen3-4b" / "runs" / pattern))):
+        b = np.load(f"{dd}/quartet_scores.npz")["val_full"]
+        out += list(zip(d.U(b).mean(1), np.sqrt((d.V(b) ** 2).mean(1)), np.sqrt((d.W(b) ** 2).mean(1))))
+    return np.array(out)
+
+
+def fig2():
+    s = json.load(open(d.ROOT / "results" / "qwen3-4b" / "figures" / "drift_frontier.json"))["smooth"]
+    groups = [("DPO, ρ grid (33 runs)", "rho*_lr5e-06_beta0.1_seed[0-9]", "o", 9, 0.35),
+              ("ties (3 seeds)", "ties0.5_lr5e-06_beta0.1_seed[0-9]", "s", 22, 0.95),
+              ("IPO, ρ = 0 and 1", "ipo_rho*", "^", 26, 0.95),
+              ("SimPO, ρ = 0 and 1", "simpo_rho*", "D", 20, 0.95)]
+    fig, ax = plt.subplots(figsize=(6.75, 3.6), layout="constrained")
+    A = np.geomspace(0.5, 200, 200)
+    B = np.linspace(0, 11.5, 200)
+    X, Y = np.meshgrid(A, B)
+    cs = ax.contour(A, B, d.prod((X, Y), s["c"], s["a1"], s["d1"], s["a2"], s["d2"]), levels=[25, 50, 75, 100],
+                    colors=GREY, linewidths=0.8, linestyles="dashed")
+    ax.clabel(cs, fmt="%d", fontsize=6.5)
+    for name, pat, mk, size, alpha in groups:
+        p = objective_points(pat)
+        o = np.argsort(p[:, 0])
+        sc = ax.scatter(p[o, 1], p[o, 2], c=p[o, 0], cmap=CMAP, vmin=0, vmax=140, marker=mk, s=size, alpha=alpha,
+                        edgecolor=INK if mk != "o" else "none", linewidth=0.4, label=name, zorder=3 if mk != "o" else 2)
+    ax.set_xscale("log")
+    ax.set(xlim=(0.5, 200), ylim=(0, 11.5))
+    ax.set_xlabel("v drift (nats, RMS per question)")
+    ax.set_ylabel("w drift (nats, RMS per question)")
+    leg = ax.legend(loc="upper left", frameon=False)
+    for h in leg.legend_handles:
+        h.set_alpha(1)
+        h.set_color(MUTED)
+    fig.colorbar(sc, ax=ax, label="$\\Delta u$ (nats)")
+    clean(ax, grid="both")
+    save(fig, "fig2_objectives")
+
+
+def fig3():
+    fig, ax = plt.subplots(figsize=(3.6, 2.6), layout="constrained")
+    bars = [("box model", "box", LIGHT_GREY), ("smooth, ρ = 1 only", "rho1_only", ORANGE),
+            ("smooth, all ρ", "all_rho", BLUE), ("other seed's frontier", "raw_other_seed", GREY)]
+    w = 0.2
+    for k, (label, key, col) in enumerate(bars):
+        mean, lo, hi = [], [], []
+        for m in NAMES:
+            c = json.load(open(d.ROOT / "results" / m / "figures" / "drift_frontier_checks.json"))["cross_seed"][key]
+            c = c["r2"] if "r2" in c else c
+            mean.append(c["mean"]); lo.append(c["mean"] - c["min"]); hi.append(c["max"] - c["mean"])
+        x = np.arange(len(NAMES)) + (k - 1.5) * w
+        ax.bar(x, mean, width=w, color=col, label=label, zorder=2)
+        ax.errorbar(x, mean, yerr=[lo, hi], fmt="none", ecolor=INK, elinewidth=0.7, capsize=1.5, zorder=3)
+    ax.set_xticks(range(len(NAMES)), list(NAMES.values()))
+    ax.set_ylim(0.8, 1.0)
+    ax.set_ylabel("$R^2$ on a held-out seed")
+    ax.legend(frameon=False, fontsize=6.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.22))
+    clean(ax)
+    save(fig, "fig3_cross_seed")
+
+
+def save(fig, name):
+    OUT.mkdir(parents=True, exist_ok=True)
+    for ext in ("png", "pdf"):
+        fig.savefig(OUT / f"{name}.{ext}", dpi=300)
+    plt.close(fig)
+    print(OUT / f"{name}.png")
+
+
+if __name__ == "__main__":
+    fig1()
+    fig2()
+    fig3()

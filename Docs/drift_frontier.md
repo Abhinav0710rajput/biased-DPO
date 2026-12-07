@@ -147,3 +147,33 @@ construction (flat below a dip, then a ramp) is Qwen3-4B-specific; and on OLMo t
 seed's raw frontier used as the prediction gives 0.952–0.981 / 0.960–0.962 / 0.992, and a box model (one level inside the corner,
 one outside) 0.866–0.917 / 0.876–0.901 / 0.881–0.902. Per-seed thresholds: d1 13.8–14.3 / 13.9–14.1 / 9.5–9.7, d2 5.9–6.2 /
 7.4–7.6 / 4.4–4.4.
+
+## 8. Further checks [post hoc, 2026-12-06]
+
+Scripts: `drift_frontier_checks.py` (results/<model>/figures/drift_frontier_checks[_test].json), `drift_frontier.py --split test`
+(drift_frontier_test.json). Figures: `results/qwen3-4b/figures/drift_frontier/` (fig1 frontier and fit for the three models; fig2
+other objectives on the drift plane; fig3 cross-seed R²; captions in CAPTIONS.md).
+
+**Leave one ρ out (seed means).** Leaving out any ρ below 1 leaves d1, d2 and c unchanged on all three models (Qwen3-1.7B ρ = 0.01
+is the exception for the plateau: with 6 ρ it fills a gap). Leaving out ρ = 1 moves d1 (4B 14.3 → 16.3, 1.7B → 16.4, OLMo
+9.6 → 11.3) and 87 % of the held-out ρ = 1 checkpoints lie above the fit; leaving out ρ = 0.5 and 1 together fails (R² against the
+all-ρ frontier 0.87 / 0.55 / 0.68). The form interpolates within the explored ρ range; it does not extrapolate to more crossing
+than the most crossed run fitted.
+
+**How many ρ are needed (Qwen3-4B; fit on one seed's frontier from a ρ subset, R² on the other seeds' full frontiers).** All 11 ρ:
+0.967. One ρ: the more crossed the better (ρ = 1: 0.947, d1 13.7, d2 6.3, c 105; ρ = 0.5: 0.928; ρ = 0: 0.06). Two ρ: ρ = 1 plus one
+moderate ρ matches all 11 (0.02 + 1: 0.967; 0.05 + 1 and 0.125 + 1: 0.965; 0 + 1: 0.949). Three ρ: 0.969 at best.
+
+**ρ = 1 only, cross-seed, all three models.** 4B 0.947 (all ρ 0.967), 1.7B 0.902 (0.955), OLMo 0.978 (0.980). One fully crossed
+run gives d1 on every model and the whole frontier on 4B and OLMo; it underestimates the ceiling c by 3–9 nats. On 1.7B the two
+seeds' ρ = 1 runs differ (a2 3.9 vs 1.3), so one run's w edge does not transfer (0.878 in one direction).
+
+**Sharpness.** a1 and a2 vary 10–20 % across seeds on the Qwens (about 5 % on OLMo; thresholds 1–3 %) and are insensitive to
+leaving out any ρ but 1. As 10–90 % widths: v edge 7.0 / 11.0 / 5.0 nats (≈ 0.5 of d1 on 4B and OLMo, 0.78 on 1.7B); w edge
+1.6 / 1.3 / 2.8 nats (0.26 / 0.17 / 0.62 of d2): a near-step on the Qwens, a ramp on OLMo. 4 s_v / U_max approximates a1 only on
+1.7B; a2 is set by the jump at the w dip, not by the late slope.
+
+**Test split** (evaluated every 200 steps, about 12 steps per run, so the corner is coarsely sampled). Smooth form in sample
+0.977 / 0.989 / 0.978; cross-seed 0.965 / 0.915 / 0.977 (ρ = 1 only 0.876 / 0.864 / 0.974). Thresholds close to validation:
+d1 15.0 / 14.7 / 10.7 (val 14.3 / 14.1 / 9.6), d2 6.25 / 7.70 / 4.91 (val 6.1 / 7.5 / 4.4). The slopes are steeper (a2 38.8 on
+1.7B: with no evaluation between steps 0 and 200, the corner is a single step), and the landmark surface fails on 1.7B test (R² −0.11).
