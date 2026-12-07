@@ -141,3 +141,9 @@ interaction drift accumulate with correctness rather than before it.
 (d1 on the v ramp of the most crossed run, d2 at the w landmark) to within 1–9 %. **What fails.** The specific w-edge
 construction (flat below a dip, then a ramp) is Qwen3-4B-specific; and on OLMo the v ramp is still mostly (64 %) traced by the
 ρ = 1 run, so the mechanism's prediction that OLMo's low-ρ runs would set it did not hold.
+
+**Smooth form across seeds, all three models [post hoc check, 2026-12-06].** Fitted on one seed's frontier, scored on another's
+(RMS drift, same grid per model): Qwen3-4B 0.956–0.975, Qwen3-1.7B 0.950–0.960, OLMo 0.976–0.983. For comparison, the other
+seed's raw frontier used as the prediction gives 0.952–0.981 / 0.960–0.962 / 0.992, and a box model (one level inside the corner,
+one outside) 0.866–0.917 / 0.876–0.901 / 0.881–0.902. Per-seed thresholds: d1 13.8–14.3 / 13.9–14.1 / 9.5–9.7, d2 5.9–6.2 /
+7.4–7.6 / 4.4–4.4.
