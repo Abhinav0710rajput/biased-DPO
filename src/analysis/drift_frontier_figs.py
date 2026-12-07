@@ -5,8 +5,8 @@
 Reads the per-question scores (as drift_frontier.py) and results/<model>/figures/drift_frontier[_checks].json.
 Writes results/qwen3-4b/figures/drift_frontier/fig{1,2,3}_*.png/.pdf; captions in CAPTIONS.md there.
   fig1_frontier_models  observed frontier and the fitted smooth form, three models (HaluEval val, seed means)
-  fig2_objectives       Qwen3-4B checkpoints of DPO, ties, IPO and SimPO on the drift plane, coloured by Δu, with the DPO
-                        smooth-form contours
+  fig2_objectives       Qwen3-4B on the drift plane: all DPO checkpoints (grey), DPO end of training per ρ, ties, IPO and
+                        SimPO (coloured by Δu), with the DPO smooth-form contours
   fig3_cross_seed       held-out-seed R² of the smooth form fitted on all ρ and on ρ = 1 only, against the box model and
                         the other seed's raw frontier
 """
@@ -69,32 +69,47 @@ def objective_points(pattern):
     return np.array(out)
 
 
+def pareto(p):
+    """Checkpoints no other checkpoint beats on all three counts (less or equal v drift and w drift, more Δu)."""
+    du, xx, yy = p[:, 0], p[:, 1], p[:, 2]
+    return p[[k for k in range(len(p)) if not np.any((xx <= xx[k]) & (yy <= yy[k]) & (du > du[k] + 1e-9))]]
+
+
 def fig2():
     s = json.load(open(d.ROOT / "results" / "qwen3-4b" / "figures" / "drift_frontier.json"))["smooth"]
-    groups = [("DPO, ρ grid (33 runs)", "rho*_lr5e-06_beta0.1_seed[0-9]", "o", 9, 0.35),
-              ("ties (3 seeds)", "ties0.5_lr5e-06_beta0.1_seed[0-9]", "s", 22, 0.95),
-              ("IPO, ρ = 0 and 1", "ipo_rho*", "^", 26, 0.95),
-              ("SimPO, ρ = 0 and 1", "simpo_rho*", "D", 20, 0.95)]
     fig, ax = plt.subplots(figsize=(6.75, 3.6), layout="constrained")
     A = np.geomspace(0.5, 200, 200)
     B = np.linspace(0, 11.5, 200)
     X, Y = np.meshgrid(A, B)
     cs = ax.contour(A, B, d.prod((X, Y), s["c"], s["a1"], s["d1"], s["a2"], s["d2"]), levels=[25, 50, 75, 100],
-                    colors=GREY, linewidths=0.8, linestyles="dashed")
+                    colors=GREY, linewidths=0.8, linestyles="dashed", zorder=1)
     ax.clabel(cs, fmt="%d", fontsize=6.5)
-    for name, pat, mk, size, alpha in groups:
-        p = objective_points(pat)
+    dpo = objective_points("rho*_lr5e-06_beta0.1_seed[0-9]")
+    ax.scatter(dpo[:, 1], dpo[:, 2], s=4, color=LIGHT_GREY, linewidths=0, zorder=2, label="DPO, all checkpoints (33 runs)")
+    T, rhos, _, _ = d.trajectories("qwen3-4b")
+    ends = np.array([(T[r][0][-1], T[r][1][-1], T[r][2][-1]) for r in rhos])
+    for r, (u, x, y) in zip(rhos, ends):
+        off = {0: (4, 5, "left"), 0.01: (0, 9, "center"), 0.125: (0, 9, "center"), 1: (0, 9, "center")}
+        if r in off:
+            dx, dy, ha = off[r]
+            ax.annotate(f"ρ = {r:g}", (x, y), textcoords="offset points", xytext=(dx, dy), ha=ha, fontsize=6.5, color=MUTED, zorder=4)
+    groups = [("DPO, end of training (seed mean per ρ)", ends, "o", 30),
+              ("ties (3 seeds)", objective_points("ties0.5_lr5e-06_beta0.1_seed[0-9]"), "s", 22),
+              ("IPO, ρ = 0 and 1", objective_points("ipo_rho*"), "^", 26),
+              ("SimPO, ρ = 0 and 1", objective_points("simpo_rho*"), "D", 20)]
+    for name, p, mk, size in groups:
         o = np.argsort(p[:, 0])
-        sc = ax.scatter(p[o, 1], p[o, 2], c=p[o, 0], cmap=CMAP, vmin=0, vmax=140, marker=mk, s=size, alpha=alpha,
-                        edgecolor=INK if mk != "o" else "none", linewidth=0.4, label=name, zorder=3 if mk != "o" else 2)
+        sc = ax.scatter(p[o, 1], p[o, 2], c=p[o, 0], cmap=CMAP, vmin=0, vmax=140, marker=mk, s=size,
+                        edgecolor=INK, linewidth=0.4, label=name, zorder=3)
     ax.set_xscale("log")
     ax.set(xlim=(0.5, 200), ylim=(0, 11.5))
     ax.set_xlabel("v drift (nats, RMS per question)")
     ax.set_ylabel("w drift (nats, RMS per question)")
     leg = ax.legend(loc="upper left", frameon=False)
-    for h in leg.legend_handles:
-        h.set_alpha(1)
-        h.set_color(MUTED)
+    for h in leg.legend_handles[1:]:           # shape only in the legend: colour encodes Δu
+        h.set_array(None)
+        h.set_facecolor("white")
+        h.set_edgecolor(INK)
     fig.colorbar(sc, ax=ax, label="$\\Delta u$ (nats)")
     clean(ax, grid="both")
     save(fig, "fig2_objectives")

@@ -11,10 +11,11 @@ The smooth form is F ≈ c σ(a₁(X − d₁)) σ(a₂(Y − d₂)).
 dashed: the fitted thresholds d₁ and d₂. The form was found on Qwen3-4B; its fit on the other two models was predicted before their
 data were read.
 
-**fig2_objectives.** Every validation checkpoint of Qwen3-4B trained with DPO (ρ grid, 33 runs; small points), ties (3 seeds),
-IPO and SimPO (ρ = 0 and 1, one seed each), coloured by Δu. Dashed: contours of the DPO smooth form (Δu = 25, 50, 75, 100).
-Ties and IPO reach Δu ≈ 50 at drifts where DPO checkpoints have learned almost nothing; SimPO reaches the largest Δu with the
-largest drift.
+**fig2_objectives.** Qwen3-4B on the drift plane. Grey: every validation checkpoint of the DPO ρ grid (33 runs). Circles: DPO at
+the end of training, seed mean per ρ (labelled for ρ = 0, 0.01, 0.125, 1). Squares: ties (3 seeds); triangles: IPO and diamonds:
+SimPO (ρ = 0 and 1, one seed each), every validation checkpoint. Coloured markers show Δu. Dashed: contours of the DPO smooth form
+(Δu = 25, 50, 75, 100). Ties and IPO reach Δu ≈ 50 at drifts where DPO checkpoints have learned almost nothing; SimPO reaches the
+largest Δu with the largest drift.
 
 **fig3_cross_seed.** R² of the smooth form fitted on one seed and scored on another seed's full frontier (bars: mean over seed
 pairs; whiskers: range), fitted on all ρ or on the ρ = 1 run only, against a box model (one level inside a corner, one outside)
