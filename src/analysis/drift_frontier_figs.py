@@ -17,6 +17,8 @@ import json
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker
+from matplotlib.colors import ListedColormap
 import numpy as np
 
 import drift_frontier as d
@@ -26,7 +28,23 @@ OUT = d.ROOT / "results" / "qwen3-4b" / "figures" / "drift_frontier"
 NAMES = {"qwen3-4b": "Qwen3-4B", "qwen3-1.7b": "Qwen3-1.7B", "olmo2-7b": "OLMo-2-7B"}
 XL = "limit on v drift, $X$ (nats)"
 YL = "limit on w drift, $Y$ (nats)"
-CMAP, VMAX = "viridis", 120
+BAND_COLOURS = ["#1d0b2b", "#3b1250", "#5b1a66", "#86267f", "#b23a8f", "#d95f9f",      # aubergine -> magenta -> pink
+                "#2f9e6e", "#5bb453", "#94c94b", "#c3dc5e", "#e6ec8a", "#fbf7b0"]      # jade -> green -> lime -> lemon
+CMAP = ListedColormap(BAND_COLOURS, name="aubergine_lemon")   # one colour per 10-nat band, no blended (muddy) middle
+VMAX = 120
+BANDS = np.linspace(0, VMAX, 13)
+LINES = [20, 40, 60, 80, 100]
+
+
+def label_spots(A, B, Z, levels):
+    """One label per level on the horizontal arm of its line, inside the panel: columns at 56–88 % of the log-X range,
+    first Y where the column reaches the level (levels whose line misses that column are not labelled)."""
+    out = []
+    for i, v in enumerate(levels):           # staggered columns, so lines that coincide (a jump over two levels) get both labels
+        k = int((0.56 + 0.08 * i) * (len(A) - 1))
+        hit = np.where(Z[:, k] >= v)[0]
+        out.append((v, (A[k], B[hit[0]]) if len(hit) and 0 < hit[0] < len(B) - 1 else None))
+    return out
 
 
 def fig1():
@@ -34,20 +52,26 @@ def fig1():
     for i, (row, m) in enumerate(zip(axes, NAMES)):
         T, _, _, _ = d.trajectories(m)
         du, xx, yy, _ = d.points(T).T
-        A = np.geomspace(0.3, xx.max() * 1.05, 200)
-        B = np.linspace(0, yy.max() * 1.05, 200)
-        X, Y = np.meshgrid(A, B)
-        F = np.array([[du[(xx <= a) & (yy <= b)].max() if ((xx <= a) & (yy <= b)).any() else 0 for a in A] for b in B])
         s = json.load(open(d.ROOT / "results" / m / "figures" / "drift_frontier.json"))["smooth"]
+        A = np.geomspace(4, xx.max() * 1.05, 500)                       # zoomed to where the frontier changes; below X = 4 and
+        B = np.linspace(max(0.0, s["d2"] - 3), yy.max() * 1.05, 500)     # Y = d2 - 3 it is 0 on every model
+        X, Y = np.meshgrid(A, B)
+        F = np.where((xx <= X[..., None]) & (yy <= Y[..., None]), du, 0).max(-1)
         S = d.prod((X, Y), s["c"], s["a1"], s["d1"], s["a2"], s["d2"])
         for j, (ax, Z) in enumerate(zip(row, (F, S))):
-            pm = ax.pcolormesh(A, B, Z, cmap=CMAP, vmin=0, vmax=VMAX, shading="auto", rasterized=True)
-            cs = ax.contour(A, B, Z, levels=[25, 50, 75, 100], colors="white", linewidths=0.7)
-            ax.clabel(cs, fmt="%d", fontsize=6.5)
+            Zc = np.clip(Z, 0, VMAX - 1e-6)
+            pm = ax.contourf(A, B, Zc, levels=BANDS, colors=BAND_COLOURS)            # 12 bands of 10 nats
+            ax.contour(A, B, Zc, levels=BANDS[1:-1], colors="white", linewidths=0.25, alpha=0.6)
+            for v, spot in label_spots(A, B, Zc, LINES):         # one contour set per level, so a label can only
+                cs = ax.contour(A, B, Zc, levels=[v], colors=INK if v >= 60 else "white", linewidths=0.8)   # name its own line
+                if spot is not None:
+                    ax.clabel(cs, fmt="%d", fontsize=7, inline_spacing=2, manual=[spot])
             ax.axvline(s["d1"], color="white", linestyle=(0, (3, 3)), linewidth=0.8)
             ax.axhline(s["d2"], color="white", linestyle=(0, (3, 3)), linewidth=0.8)
             ax.set_xscale("log")
-            ax.set(xlim=(A[0], A[-1]), ylim=(0, B[-1]))
+            ax.set(xlim=(A[0], A[-1]), ylim=(B[0], B[-1]))
+            ax.set_xticks([t for t in (5, 10, 20, 50, 100) if t <= A[-1]], [f"{t}" for t in (5, 10, 20, 50, 100) if t <= A[-1]])
+            ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             ax.set_xlabel(XL)
             if j == 0:
                 ax.set_ylabel(YL)
@@ -56,7 +80,8 @@ def fig1():
                         f"{NAMES[m]}, smooth form ($R^2$ = {s['r2']:.3f})")
         row[1].text(0.03, 0.96, f"$c$ = {s['c']:.0f}, $d_1$ = {s['d1']:.1f}, $d_2$ = {s['d2']:.1f}\n"
                                 f"$a_1$ = {s['a1']:.2f}, $a_2$ = {s['a2']:.2f}",
-                    transform=row[1].transAxes, ha="left", va="top", fontsize=7, color="white")
+                    transform=row[1].transAxes, ha="left", va="top", fontsize=7, color="white",
+                    bbox=dict(boxstyle="round,pad=0.3", facecolor=CMAP(0.0), edgecolor="none", alpha=0.85))
     fig.colorbar(pm, ax=axes, shrink=0.6, label="largest $\\Delta u$ reachable (nats)")
     save(fig, "fig1_frontier_models")
 
@@ -99,7 +124,7 @@ def fig2():
               ("SimPO, ρ = 0 and 1", objective_points("simpo_rho*"), "D", 20)]
     for name, p, mk, size in groups:
         o = np.argsort(p[:, 0])
-        sc = ax.scatter(p[o, 1], p[o, 2], c=p[o, 0], cmap=CMAP, vmin=0, vmax=140, marker=mk, s=size,
+        sc = ax.scatter(p[o, 1], p[o, 2], c=p[o, 0], cmap=CMAP, vmin=0, vmax=VMAX, marker=mk, s=size,
                         edgecolor=INK, linewidth=0.4, label=name, zorder=3)
     ax.set_xscale("log")
     ax.set(xlim=(0.5, 200), ylim=(0, 11.5))
@@ -110,7 +135,7 @@ def fig2():
         h.set_array(None)
         h.set_facecolor("white")
         h.set_edgecolor(INK)
-    fig.colorbar(sc, ax=ax, label="$\\Delta u$ (nats)")
+    fig.colorbar(sc, ax=ax, label="$\\Delta u$ (nats)", extend="max", ticks=BANDS[::2])
     clean(ax, grid="both")
     save(fig, "fig2_objectives")
 

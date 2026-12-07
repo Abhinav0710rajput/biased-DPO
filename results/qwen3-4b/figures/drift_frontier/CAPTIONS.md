@@ -7,8 +7,9 @@ The frontier F(X, Y) is the largest Δu of any checkpoint (every evaluation step
 The smooth form is F ≈ c σ(a₁(X − d₁)) σ(a₂(Y − d₂)).
 
 **fig1_frontier_models.** Observed frontier (left; seed means per ρ and step) and the smooth form fitted to it by least squares
-(right) for Qwen3-4B (11 ρ, 3 seeds), Qwen3-1.7B and OLMo-2-7B (6 ρ, 2 seeds each). White lines: Δu = 25, 50, 75, 100 nats;
-dashed: the fitted thresholds d₁ and d₂. The form was found on Qwen3-4B; its fit on the other two models was predicted before their
+(right) for Qwen3-4B (11 ρ, 3 seeds), Qwen3-1.7B and OLMo-2-7B (6 ρ, 2 seeds each). Colour bands: 10 nats of Δu;
+labelled lines: Δu = 20, 40, 60, 80, 100 nats; dashed: the fitted thresholds d₁ and d₂. Axes start at X = 4 and Y = d₂ − 3,
+below which the observed frontier stays under 10 nats on every model. The form was found on Qwen3-4B; its fit on the other two models was predicted before their
 data were read.
 
 **fig2_objectives.** Qwen3-4B on the drift plane. Grey: every validation checkpoint of the DPO ρ grid (33 runs). Circles: DPO at
