@@ -750,6 +750,17 @@ and keeps the mobility: (A) predicts p = 1 (exponential), (B) p = 2 (hyperbola),
   per seed against DPO at the same seed (seed 0: n = 1.03 val / 0.96 test; seed 1: 1.10 / 1.04). P27 holds if |Δn| < 0.08 on both
   sets for both seeds; it fails if |Δn| ≥ 0.08 on both sets for both seeds; anything else is unresolved. Seed 1 gets the same validity
   check. Seed 0 alone stays the pre-registered reading and is reported separately.
+- **Result, P27 seed 0 (pre-registered reading): fails, 2026-12-07.** Jobs 60923 and 60924 (ρ = 0.001, 0.003, 0.01). Val v at the
+  best-u checkpoint: −69.4, +1.7, +27.8, +58.7, +74.0 (ρ = 0, 0.001, 0.003, 0.01, 1); test −69.2, +0.2, +25.0, +55.4, +70.6.
+  s = 0.504 / 0.322 / 0.107 (val), 0.503 / 0.326 / 0.109 (test); fit n = 0.851 (val), 0.841 (test), ρ½ = 0.0011 on both. DPO seed 0
+  with the same code: n = 1.029 / 0.962 (as recorded). Δn = −0.178 (val), −0.121 (test): |Δn| ≥ 0.08 on both sets, and SimPO's curve
+  is broader than DPO's, not sharper. Spread check: per-quartet log ρ½ SD on the five-ρ single-seed design (val, quartets with gap
+  > 60 nats) is 1.24 for SimPO (738 quartets) against 1.45 for DPO seed 0 on the same design (552); both are inflated by single-seed
+  noise relative to the 3-seed value 1.0, so the reference is not like for like. Taken literally (1.24 differs from 1.0 by > 0.2),
+  the recomputation (p = 1.73 per-quartet curves averaged over a log-normal ρ½ with SD 1.24, median 0.0012) gives n = 0.85 against
+  0.92 at SD 1.0, an expected Δn of −0.07, which would match SimPO. The same recomputation with DPO's same-design spread (1.45)
+  gives n = 0.79 where DPO measures 1.03, so single-seed spreads do not predict n and this reading is not used; on the same design
+  SimPO's spread is the smaller, which would make it sharper, not broader. The two-seed reading waits for seed 1 (jobs 61402–61404).
 - **Correction for a different spread.** The per-quartet ρ½ log-SD is measured on the same runs (single seed; on DPO the single-seed value,
   1.05, is close to the 3-seed value, 1.0). If it differs from 1.0 by more than 0.2, the expected Δn above is recomputed with the measured
   spread by the same averaging, before comparing.
