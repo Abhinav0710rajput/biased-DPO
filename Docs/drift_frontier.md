@@ -177,3 +177,26 @@ leaving out any ρ but 1. As 10–90 % widths: v edge 7.0 / 11.0 / 5.0 nats (≈
 0.977 / 0.989 / 0.978; cross-seed 0.965 / 0.915 / 0.977 (ρ = 1 only 0.876 / 0.864 / 0.974). Thresholds close to validation:
 d1 15.0 / 14.7 / 10.7 (val 14.3 / 14.1 / 9.6), d2 6.25 / 7.70 / 4.91 (val 6.1 / 7.5 / 4.4). The slopes are steeper (a2 38.8 on
 1.7B: with no evaluation between steps 0 and 200, the corner is a single step), and the landmark surface fails on 1.7B test (R² −0.11).
+
+## 9. SimPO on the drift plane [post hoc, exploratory, 2026-12-10]
+
+Script `src/analysis/drift_frontier_simpo.py`. Qwen3-4B, val, seed means over seeds 0 and 1 at ρ = 0, 0.001, 0.003, 0.01, 1 (155
+checkpoints), SimPO (β 2.5, γ 1.25) against DPO on the same five ρ and seeds (155 checkpoints). Drifts and Δu are measured as for
+DPO (full-response log-probability change from the untrained model), so they are on the same scale.
+
+**The form holds; the DPO parameters do not transfer.** The frozen DPO smooth form scores R² 0.55 on the SimPO frontier (DPO's
+observed frontier used directly as the prediction: 0.54). Refitted, the smooth form describes SimPO as well as DPO:
+
+| | c | d1 | d2 | a1 | a2 | R² |
+|---|---|---|---|---|---|---|
+| DPO, same 5 ρ | 112 | 14.2 | 6.3 | 0.71 | 3.28 | 0.984 |
+| SimPO | 139 | 30.5 | 6.7 | 0.33 | 1.52 | 0.982 |
+
+The 5-ρ DPO subset reproduces the all-ρ fit (c 113, d1 14.3, d2 6.1), so the difference is the objective, not the ρ set.
+SimPO's v threshold is about twice DPO's, its w threshold about the same, both edges about half as sharp, and its ceiling 25 %
+higher. Largest Δu reachable within (X, Y): (15, 7) SimPO 1, DPO 65; (20, 8) 5 vs 106; (30, 9) 75 vs 114; (50, 11) 138 vs 115.
+DPO is far ahead at tight limits; SimPO overtakes only past about 50 nats of v drift.
+
+**Reading.** The two-threshold form is not specific to DPO, but its thresholds depend on the objective, so they are not a fixed
+drift cost of learning correctness. This matches P27 (SimPO's v(ρ) curve is broader than DPO's). These runs do not separate
+SimPO's length normalisation, target margin γ and missing reference model as the cause.
