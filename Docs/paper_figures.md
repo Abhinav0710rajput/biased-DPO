@@ -43,3 +43,9 @@ Ranking of the 4B `paper/` figures: cut from the bottom if pages run short.
 2. ~~Merge `p23_p24` for the three models~~ (done 2026-12-10, `p23_p24_models`).
 3. If the frontier stays in the main text: a 4B-only version of frontier fig1.
 4. ~~Choose the generation figure~~ (done 2026-12-10: `gen_gap_cloud` main, `gen_collateral` appendix).
+
+## Writing rules (decided 2026-12-10)
+
+- Every dataset (the HaluEval quartets, the SciQ OOD quartets, the control sentences, the openers) gets a few lines on how it
+  was built where it is first mentioned in the main text after the abstract, with full detail in the appendix.
+- No citations in the abstract.
