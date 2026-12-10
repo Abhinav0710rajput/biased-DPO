@@ -7,7 +7,7 @@ Paths are under `results/`. 4B = Qwen3-4B; 1.7B = Qwen3-1.7B; OLMo = OLMo-2-7B-I
 | # | Section | Figure | Status |
 |---|---|---|---|
 | 1 | Tone-truth (motivation) | `qwen3-4b/figures/tone_truth` | exists |
-| 2 | u, v, w across model scales | u, v, w against ρ, split by response part (full / before the answer / answer / after the answer), three models as lines, HaluEval val | **to build** |
+| 2 | u, v, w across model scales | `qwen3-4b/figures/uvw_models` (`uvw_parts_models.py`): u, v, w against ρ, split by response part (full / before the answer / answer / after the answer), three models as lines, HaluEval val | exists (built 2026-12-10) |
 | 3 | Hyperbola | `qwen3-4b/figures/hyperbola/fig1_hyperbola` | exists |
 | 3b | Hyperbola across model scales | `qwen3-4b/figures/hyperbola/fig5_models`: (a) the P17 curve per model, fixed by ρ = 0, 0.003, 1, predicting the other ρ (pre-registered on 1.7B and OLMo, a check on 4B); (b) collapse onto 1/(1 + ρ/ρ½) with full fits | exists (panel a changed 2026-12-10) |
 | 4 | Hyperbola, mechanism | `qwen3-4b/figures/hyperbola/fig3_mechanism` | exists |
@@ -27,7 +27,7 @@ Emphasis: scaling is shown in the main text for u, v, w (figure 2) and the hyper
 | Ties | `ties_beta0.1` |
 | Tone-truth | `tone_truth_rho`, `tone_truth_margins`, `tone_truth_density` |
 | Controls | `controls/control_warmth`, `qwen3-4b/figures/control_margins`, `openers/opener_scores` |
-| Scaling | `p17` per model (4B, 1.7B, OLMo; kept as figures, they show the pre-registered checks); `p23_p24` merged into one three-model figure |
+| Scaling | `p17` per model (4B, 1.7B, OLMo; kept as figures, they show the pre-registered checks); `qwen3-4b/figures/p23_p24_models` (`p23_p24_models.py`; the three per-model `p23_p24` figures merged) |
 | Drift frontier | `fig1_frontier_models`, `fig2_objectives`, `fig3_cross_seed`; SimPO comparison as a table (`Docs/drift_frontier.md` §9) |
 
 Ranking of the 4B `paper/` figures: cut from the bottom if pages run short.
@@ -39,7 +39,7 @@ Ranking of the 4B `paper/` figures: cut from the bottom if pages run short.
 
 ## To do
 
-1. Build main figure 2 (u, v, w by response part, three models).
-2. Merge `p23_p24` for the three models into one figure.
+1. ~~Build main figure 2~~ (done 2026-12-10, `uvw_models`).
+2. ~~Merge `p23_p24` for the three models~~ (done 2026-12-10, `p23_p24_models`).
 3. If the frontier stays in the main text: a 4B-only version of frontier fig1.
 4. Choose the generation figure (`gen_gap_cloud` or `gen_collateral`).

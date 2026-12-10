@@ -86,3 +86,21 @@ Each run at the step where validation u is closest to the target (Qwen3-4B: u = 
 (a, b) w_ans = ½[m_ans(warm) − m_ans(neutral)] (absolute log π, answer phrase) on HaluEval test and SciQ (OOD); dots: seeds; line: mean;
 dashed: untrained model. (c) r of the correct responses, CN and CW, on HaluEval val. Qwen3-4B: the effects were found there (exploratory);
 Qwen3-1.7B and OLMo-2-7B: the pre-registered test.
+
+## u, v and w on three models, by response part (`uvw_models.png`; `uvw_parts_models.py`; main figure 2)
+
+u, v and w (change from untrained, mean over HaluEval val questions) against ρ for Qwen3-1.7B, Qwen3-4B and OLMo-2-7B, each run at
+its best-validation-u step; markers = seed means (4B: 3 seeds, 11 ρ; 1.7B and OLMo: 2 seeds, 6 ρ), bars = ±1 SD over seeds. Columns:
+the full response, the tokens before the answer, the answer tokens, and the tokens after the answer (the text after the answer
+plus the end-of-turn token); the last three add up to the first. u and w before the answer are 0 by construction: correct and
+incorrect responses share that text.
+
+## P23 and P24 on three models (`p23_p24_models.png`; `p23_p24_models.py`; appendix)
+
+Each run at the evaluation step closest to the model's target validation u (Qwen3-1.7B 86.7 and OLMo-2-7B 96.4, 90 % of the
+smallest best-val-u; Qwen3-4B 100). Dots: seeds; lines: seed means. (a, b) w_ans = ½[margin(warm) − margin(neutral)] over the answer
+phrase, on HaluEval test and SciQ; short dashes right of ρ = 1: the untrained model. P23: every ρ = 1 seed below every ρ = 0 seed.
+(c) Loss of the correct neutral response, −r_CN on HaluEval val, as a share of its ρ = 0 seed mean; dotted: the P24 thresholds
+(≤ 0.5 at ρ = 1, ≥ 0.75 at ρ = 0.01). Pre-registered on Qwen3-1.7B and OLMo-2-7B (both pass); on Qwen3-4B, where both effects were
+found, the same quantities are shown for comparison.
+
