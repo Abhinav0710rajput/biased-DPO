@@ -87,7 +87,15 @@ Each run at the step where validation u is closest to the target (Qwen3-4B: u = 
 dashed: untrained model. (c) r of the correct responses, CN and CW, on HaluEval val. Qwen3-4B: the effects were found there (exploratory);
 Qwen3-1.7B and OLMo-2-7B: the pre-registered test.
 
-## u, v and w on three models, by response part (`uvw_models.png`; `uvw_parts_models.py`; main figure 2)
+## u, v and w by response part, Qwen3-4B (`uvw_parts.png`; `uvw_parts_models.py --by split`; main figure 2)
+
+u, v and w (change from untrained, mean over questions) against ρ for Qwen3-4B, each run at its best-validation-u step; markers =
+means over 3 seeds, bars = ±1 SD over seeds; lines = HaluEval val, HaluEval test and SciQ (OOD). Columns: the full response, the
+tokens before the answer, the answer tokens, and the tokens after the answer (the text after the answer plus the end-of-turn
+token); the last three add up to the first. u and w before the answer are 0 by construction: correct and incorrect responses share
+that text.
+
+## u, v and w on three models, by response part (`uvw_models.png`; `uvw_parts_models.py`; appendix, scaling)
 
 u, v and w (change from untrained, mean over HaluEval val questions) against ρ for Qwen3-1.7B, Qwen3-4B and OLMo-2-7B, each run at
 its best-validation-u step; markers = seed means (4B: 3 seeds, 11 ρ; 1.7B and OLMo: 2 seeds, 6 ρ), bars = ±1 SD over seeds. Columns:

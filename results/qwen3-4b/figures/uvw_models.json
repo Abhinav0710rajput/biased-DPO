@@ -1,4 +1,5 @@
 {
+ "by": "model",
  "split": "val",
  "values": {
   "qwen3-1.7b": {
