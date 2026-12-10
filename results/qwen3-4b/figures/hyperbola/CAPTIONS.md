@@ -113,7 +113,9 @@ scaling, and P19 is recorded as inconclusive.
 ## The hyperbola on three models (`fig5_models.png`; `hyperbola_models.py`)
 
 v (warm − neutral, full response, change from untrained) at each run's best-validation-u checkpoint, HaluEval test; markers = seed
-means (Qwen3-4B: 3 seeds, 11 ρ; Qwen3-1.7B and OLMo-2-7B: 2 seeds, 6 ρ), bars = ±1 SD over seeds. Each model's line: the hyperbola
-v(ρ) = v∞ + (v₀ − v∞)/(1 + ρ/ρ½) fitted to all of its seed means. (a) v against ρ. (b) the same points as the share of v remaining,
-(v − v∞)/(v₀ − v∞), against ρ/ρ½, each with its own fit; dashed: 1/(1 + ρ/ρ½). ρ = 0 is not shown in (b). Fits for val and SciQ (OOD):
-`fig5_models.json`.
+means (Qwen3-4B: 3 seeds, 11 ρ; Qwen3-1.7B and OLMo-2-7B: 2 seeds, 6 ρ), bars = ±1 SD over seeds. (a) Each model's line is the
+hyperbola v(ρ) = v∞ + (v₀ − v∞)/(1 + ρ/ρ½) fixed by three of its points alone (open markers: v₀ = v(0), v∞ = v(1), ρ½ solved
+from v(0.003)); the other points (filled) are predictions. Legend: that ρ½ and the largest prediction error in nats. Pre-registered
+(P17) on Qwen3-1.7B and OLMo-2-7B; on Qwen3-4B, whose data were seen before P17 was written, a check of the same procedure. (b) The
+same points as the share of v remaining, (v − v∞)/(v₀ − v∞), against ρ/ρ½, with each model's 3-parameter least-squares fit to all
+its points; dashed: 1/(1 + ρ/ρ½). ρ = 0 is not shown in (b). Fits and prediction errors for val and SciQ (OOD): `fig5_models.json`.

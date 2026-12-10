@@ -9,7 +9,7 @@ Paths are under `results/`. 4B = Qwen3-4B; 1.7B = Qwen3-1.7B; OLMo = OLMo-2-7B-I
 | 1 | Tone-truth (motivation) | `qwen3-4b/figures/tone_truth` | exists |
 | 2 | u, v, w across model scales | u, v, w against ρ, split by response part (full / before the answer / answer / after the answer), three models as lines, HaluEval val | **to build** |
 | 3 | Hyperbola | `qwen3-4b/figures/hyperbola/fig1_hyperbola` | exists |
-| 3b | Hyperbola across model scales | `qwen3-4b/figures/hyperbola/fig5_models` | exists |
+| 3b | Hyperbola across model scales | `qwen3-4b/figures/hyperbola/fig5_models`: (a) the P17 curve per model, fixed by ρ = 0, 0.003, 1, predicting the other ρ (pre-registered on 1.7B and OLMo, a check on 4B); (b) collapse onto 1/(1 + ρ/ρ½) with full fits | exists (panel a changed 2026-12-10) |
 | 4 | Hyperbola, mechanism | `qwen3-4b/figures/hyperbola/fig3_mechanism` | exists |
 | 5 | Forced-prefix generation | `gen_gap_cloud` or `gen_collateral` | exists; **choice open** |
 | 6 | Drift frontier (optional) | `drift_frontier/fig1_frontier_models`, 4B panels only | needs a 4B-only version; **main or appendix open** |
