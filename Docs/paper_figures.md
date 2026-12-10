@@ -1,0 +1,45 @@
+# Paper figures: main text and appendix (decided 2026-12-10)
+
+Paths are under `results/`. 4B = Qwen3-4B; 1.7B = Qwen3-1.7B; OLMo = OLMo-2-7B-Instruct.
+
+## Main text
+
+| # | Section | Figure | Status |
+|---|---|---|---|
+| 1 | Tone-truth (motivation) | `qwen3-4b/figures/tone_truth` | exists |
+| 2 | u, v, w across model scales | u, v, w against ρ, split by response part (full / before the answer / answer / after the answer), three models as lines, HaluEval val | **to build** |
+| 3 | Hyperbola | `qwen3-4b/figures/hyperbola/fig1_hyperbola` | exists |
+| 3b | Hyperbola across model scales | `qwen3-4b/figures/hyperbola/fig5_models` | exists |
+| 4 | Hyperbola, mechanism | `qwen3-4b/figures/hyperbola/fig3_mechanism` | exists |
+| 5 | Forced-prefix generation | `gen_gap_cloud` or `gen_collateral` | exists; **choice open** |
+| 6 | Drift frontier (optional) | `drift_frontier/fig1_frontier_models`, 4B panels only | needs a 4B-only version; **main or appendix open** |
+| — | Ties | table or text, no figure | — |
+
+Emphasis: scaling is shown in the main text for u, v, w (figure 2) and the hyperbola (figure 3b).
+
+## Appendix
+
+| Section | Figures |
+|---|---|
+| u, v, w (4B, `qwen3-4b/figures/paper/`), by priority | 1. `fig8_transfer` (SciQ) · 2. `fig3_crossover` · 3. `fig2_vw_steps` · 4. `fig4_gaps` · 5. `fig6_tradeoff` · 6. `fig1_vw_plane` · 7. `fig9_heatmap`; then `vw_signed`, `vw_abs`, `vw_*_span`, `fact_gaps_by_rho`, `fact_gaps_curves`, `position_vw`, `lengths_by_part` |
+| Hyperbola | `fig2_time_course`, `fig4_budget`, `figA1_position_apx`, `figA2_w_scale_apx`, `figA3_adam_apx`; P26 (IPO, void) and P27 (SimPO, fails) as text |
+| Generation | the generation figure not in the main text, `gen_opener_robustness`, `gen_failure_modes` |
+| Ties | `ties_beta0.1` |
+| Tone-truth | `tone_truth_rho`, `tone_truth_margins`, `tone_truth_density` |
+| Controls | `controls/control_warmth`, `qwen3-4b/figures/control_margins`, `openers/opener_scores` |
+| Scaling | `p17` per model (4B, 1.7B, OLMo; kept as figures, they show the pre-registered checks); `p23_p24` merged into one three-model figure |
+| Drift frontier | `fig1_frontier_models`, `fig2_objectives`, `fig3_cross_seed`; SimPO comparison as a table (`Docs/drift_frontier.md` §9) |
+
+Ranking of the 4B `paper/` figures: cut from the bottom if pages run short.
+
+## Not used in the paper (kept in the repo)
+
+- Per-model `paper/` figures for 1.7B and OLMo.
+- `position_vw`, `vw_signed`, `vw_abs`, `vw_signed_span`, `vw_abs_span` for 1.7B and OLMo (main figure 2 covers them).
+
+## To do
+
+1. Build main figure 2 (u, v, w by response part, three models).
+2. Merge `p23_p24` for the three models into one figure.
+3. If the frontier stays in the main text: a 4B-only version of frontier fig1.
+4. Choose the generation figure (`gen_gap_cloud` or `gen_collateral`).
