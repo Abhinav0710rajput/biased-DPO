@@ -147,6 +147,10 @@ n = 0.93. The measured values are n = 0.98–1.03.
 the remaining gap (p ≈ 1.7, mostly from the shape of the DPO loss), and the spread across quartets turns these
 slightly sharp curves into the hyperbola observed on average.
 
+**Caveat.** This account is measured and checked on DPO only. SimPO has the same logistic force, but its curve is
+broader (n ≈ 0.86 against ≈ 1.05; §7), so the force law does not fix n on its own. Read p as DPO's effective
+exponent, not as a property of any logistic loss.
+
 ---
 
 ## 6. Alternatives considered and rejected
