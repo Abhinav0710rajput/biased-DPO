@@ -95,8 +95,8 @@ falling at the onset); they reflect the spacing of the ρ runs and the w dip.
 ## 5. Limitations
 
 Validation set used both to build and to evaluate the frontier. RMS drift is one choice of drift measure (mean |Δ| gives the same
-picture with thresholds ≈ 11 and 4.3). Seeds averaged per (ρ, step). β and LR effects rest on few runs. IPO and SimPO are one seed
-at ρ = 0 and 1.
+picture with thresholds ≈ 11 and 4.3). Seeds averaged per (ρ, step). β and LR effects rest on few runs. IPO is one seed
+at ρ = 0 and 1; SimPO is two seeds at ρ = 0, 0.001, 0.003, 0.01 and 1 (section 9).
 
 ## 6. Predictions for Qwen3-1.7B and OLMo-2-7B (written before reading their data for this analysis)
 
