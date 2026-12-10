@@ -169,8 +169,15 @@ slightly sharp curves into the hyperbola observed on average.
 - **The model leaves two things unexplained.** It does not explain $v_\infty \ne 0$, which comes from the answer
   tokens rather than from the crossed loss. It also does not cover the slow further growth of the tone preference
   at very small ρ.
-- **Test by changing the force (in progress).**
+- **Test by changing the force.**
   - *IPO* replaces DPO's loss with a squared one, whose force on v is exactly linear. With the measured mobility,
     the account predicts a sharper curve. The test was void: IPO's tone preference at ρ = 0 was too small
     (13 nats against the pre-registered minimum of 20) to measure a curve.
-  - *SimPO* keeps DPO's logistic force, so it should give the same exponent as DPO. It is running, with 2 seeds.
+  - *SimPO* keeps DPO's logistic force, so the account predicted the same exponent as DPO (|Δn| < 0.08). **This
+    prediction failed** on both seeds and both sets (P27, `project_plan.md`). SimPO's curve is broader: n = 0.85–0.87
+    against DPO's 0.96–1.10 at the same seed (Δn = −0.18 and −0.23 on val, −0.12 and −0.19 on test). Its half-point is
+    about the same (ρ½ ≈ 0.0010–0.0011 against 0.0007–0.0009). A wider per-quartet spread does not explain the
+    difference: SimPO's per-quartet log ρ½ spread is the smaller (1.24–1.26 against 1.34–1.45 on the same design).
+  - **So the force law alone does not set n.** SimPO also differs from DPO in three ways the account ignores: it
+    normalises the log-probability by length, adds a target margin γ, and has no reference model. Any of these
+    could change the mobility or the effective force. These runs do not identify which one does.
