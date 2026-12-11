@@ -3,7 +3,8 @@
 Title: **A Thousandth of the Pairs: A Hyperbolic Law for Tone Bias in DPO** (final).
 Paper: `../NLP-paper/acl_latex.tex` (always pull before and push after; also edited on Overleaf).
 Format: course submission held to ACL standard, 6–8 pages of main text before references, appendix unlimited.
-Figure files and the main/appendix split: `Docs/paper_figures.md`.
+Figures: exactly as decided in `Docs/paper_figures.md` (main text and appendix); they can be cut later if pages run
+short. The Floats column below only says which section discusses each main-text figure.
 
 The thread through the whole paper: matched margins are u ± w and crossed margins u ± v, so **matched pairs
 constrain only w and crossed pairs only v**. Every result section points back to this identity (Section 3.3).
@@ -12,14 +13,14 @@ constrain only w and crossed pairs only v**. Every result section points back to
 
 | # | Section | Contents | Floats | Pages |
 |---|---|---|---|---|
-| 1 | Introduction | Preference data mixes tone with correctness. Our design keeps the responses fixed and changes only the pairing. The surprise: an objective that is exactly blind to tone still learns a strong neutral preference. The law (0.08% crossed pairs halve it on Qwen3-4B), the three-run recipe, the pre-registered tests on two more models. What crossed pairs cannot fix. Four contributions. | Fig 1 (new): diagram of a quartet → matched pairs (u ± w) and crossed pairs (u ± v) | 1.0 |
+| 1 | Introduction | Preference data mixes tone with correctness. Our design keeps the responses fixed and changes only the pairing. The surprise: an objective that is exactly blind to tone still learns a strong neutral preference. The law (0.08% crossed pairs halve it on Qwen3-4B), the three-run recipe, the pre-registered tests on two more models. What crossed pairs cannot fix. Four contributions. | — | 1.0 |
 | 2 | Related Work | Bias in preference data: style, length, spurious features (Moya, Wang, Le, Xiao, Pan). DPO training dynamics and likelihood displacement (Razin, Yamamoto, Ren & Sutherland). Warmth and personas (Ibrahim; Words of Warmth lexicon; HumT). DPO variants (IPO, SimPO). | — | 0.5 |
 | 3 | Quartet DPO | 3.1 Data: how the HaluEval quartets were built (LLM rewrite, length matching, automatic checks, human audit, 9,513 quartets, grouped splits) and the SciQ OOD set, a few lines each. 3.2 Pairings: tone-matched and tone-crossed pairs, the crossed fraction ρ, the 50/50 balance that keeps tone from predicting the winner; ties as the baseline. 3.3 Contrasts: u, v, w and the u ± w / u ± v identity. 3.4 Training: three models, LoRA, learning rate (including the OLMo departure from the selection rule), β, ρ grid and seeds, checkpoint by best validation u, response parts. 3.5 Protocol: predictions committed to git before the runs; every result labelled pre-registered or exploratory. | — | 1.3 |
-| 4 | Matched Pairs Teach a Tone Preference Anyway | At ρ = 0, v reaches −89 while u is 117. It sits before the answer (the warm openers); u sits after it. Same on val, test and SciQ. One-line explanation: early in training DPO lowers the probability of uncertain tokens ("squeezing", Ren & Sutherland), and warm openers have about 3× more of them; pointer to 6.1. The link is correlational and the paper says so. One sentence + appendix pointer for the three models. | Fig 2 `uvw_parts` | 0.7 |
-| 5 | A Hyperbolic Law in the Crossed Fraction | Fit and ρ½; an exponential fits worse; u barely moves (117 → 115 at ρ = 0.01). P17: three runs predict the other points on 1.7B and OLMo (OLMo misses only the assumed range for ρ½). The recipe: choose ρ for a target v in advance. | Fig 3 `fig1_hyperbola`, Fig 4 `fig5_models` | 1.2 |
-| 6 | Deriving the Law | Shows the derivation as it happened, failures included (table below). | Fig 5 `fig2_time_course` (one column), Fig 6 `fig3_mechanism`, Fig 7 `fig4_budget`, Table 2 accounts considered | 1.6 |
-| 7 | What Crossed Pairs Cannot Fix | In the dataset's warm responses models separate correct from wrong answers less clearly, in all three models (P25 limits the claim to how the responses are written, not warmth itself). Matched pairs shrink this gap; crossed pairs keep it, more as ρ grows (P23, pre-registered, holds on 1.7B and OLMo). Ties remove both v and w but halve u: a three-way trade-off. | Table 1 ties vs ρ = 0.01 vs ρ = 1 (`tone_truth` goes to the appendix) | 0.7 |
-| 8 | Generation Under Forced Warm Openers | Setup: 25 warm openers, 256 tokens, LLM judge (κ = 0.75 vs human). Untrained model loses about 10 points; every trained model at most 1.4. The robustness comes from DPO training in general, not from crossed pairs (ρ = 0 is the most robust). u predicts which questions fail in generation (AUC 0.88). | Fig 8 `gen_gap_cloud` | 0.5 |
+| 4 | Matched Pairs Teach a Tone Preference Anyway | At ρ = 0, v reaches −89 while u is 117. It sits before the answer (the warm openers); u sits after it. Same on val, test and SciQ. One-line explanation: early in training DPO lowers the probability of uncertain tokens ("squeezing", Ren & Sutherland), and warm openers have about 3× more of them; pointer to 6.1. The link is correlational and the paper says so. One sentence + appendix pointer for the three models. | `uvw_parts` | 0.7 |
+| 5 | A Hyperbolic Law in the Crossed Fraction | Fit and ρ½; an exponential fits worse; u barely moves (117 → 115 at ρ = 0.01). P17: three runs predict the other points on 1.7B and OLMo (OLMo misses only the assumed range for ρ½). The recipe: choose ρ for a target v in advance. | `fig1_hyperbola`, `fig5_models` | 1.2 |
+| 6 | Deriving the Law | Shows the derivation as it happened, failures included (table below). | `fig3_mechanism`; Table 2 accounts considered (`fig2_time_course`, `fig4_budget` are appendix figures, referenced from 6.1 and 6.3) | 1.6 |
+| 7 | What Crossed Pairs Cannot Fix | In the dataset's warm responses models separate correct from wrong answers less clearly, in all three models (P25 limits the claim to how the responses are written, not warmth itself). Matched pairs shrink this gap; crossed pairs keep it, more as ρ grows (P23, pre-registered, holds on 1.7B and OLMo). Ties remove both v and w but halve u: a three-way trade-off. | `tone_truth` (main figure 1 in `paper_figures.md`, motivation); Table 1 ties vs ρ = 0.01 vs ρ = 1; drift frontier optional (main or appendix still open) | 0.7 |
+| 8 | Generation Under Forced Warm Openers | Setup: 25 warm openers, 256 tokens, LLM judge (κ = 0.75 vs human). Untrained model loses about 10 points; every trained model at most 1.4. The robustness comes from DPO training in general, not from crossed pairs (ρ = 0 is the most robust). u predicts which questions fail in generation (AUC 0.88). | `gen_gap_cloud` | 0.5 |
 | 9 | Conclusion | The pairing recipe and its limits. | — | 0.3 |
 | — | Limitations (not counted) | One style attribute; one writer model and one template set; DPO only; LoRA; models up to 7B; untested: KTO, SFT, the positive control (never run). | — | — |
 | — | Ethics | Data written by an LLM; lexicon licence (scores only, lexicon not released). | — | — |
@@ -28,9 +29,9 @@ constrain only w and crossed pairs only v**. Every result section points back to
 
 | Sub | Step | What it shows | Evidence |
 |---|---|---|---|
-| 6.1 | Probe the dynamics | Force probe: rate of change of held-out v under a plain gradient step on the matched-only (R_m) and crossed-only (R_c) loss. Two phases. Phase 1 (to step 100) is shared by every run: at step 0 the two gradients coincide (cosine 0.9995); DPO lowers uncertain pre-answer tokens, warm openers have 3× more (40% vs 14% with log π_ref < −4), so v drops to about −60 at every ρ ≤ 0.01. Phase 2: crossed pairs pull v back. | P14 (partly), P15 (24/24 checkpoints), `fig2_time_course` |
+| 6.1 | Probe the dynamics | Force probe: rate of change of held-out v under a plain gradient step on the matched-only (R_m) and crossed-only (R_c) loss. Two phases. Phase 1 (to step 100) is shared by every run: at step 0 the two gradients coincide (cosine 0.9995); DPO lowers uncertain pre-answer tokens, warm openers have 3× more (40% vs 14% with log π_ref < −4), so v drops to about −60 at every ρ ≤ 0.01. Phase 2: crossed pairs pull v back. | P14 (partly), P15 (24/24 checkpoints), `fig2_time_course` (appendix) |
 | 6.2 | First accounts: an equilibrium | Two opposing-component models (linear vs linear correction; constant late decrease vs linear correction, which even gave ρ½ ≈ 0.0010). They need a lasting downward pull late in training. A 256-quartet probe seemed to show one; with 1,024 quartets it was zero (the first was sampling error). Both rejected. | P16, P18 (pre-registered, failed) |
-| 6.3 | Replacement: finite-time recovery | No equilibrium; v is still recovering when training stops. dd/dτ = −ρ c d^p; p = 2 gives the hyperbola exactly, p = 1 an exponential (misses by 13 nats). Distinguishing prediction: ρ½ ∝ 1/(τ − τ₁), so a shorter budget raises ρ½; an equilibrium leaves it fixed. | P21 (pre-registered): 2.9× predicted, 2.88× val / 2.99× test, `fig4_budget` |
+| 6.3 | Replacement: finite-time recovery | No equilibrium; v is still recovering when training stops. dd/dτ = −ρ c d^p; p = 2 gives the hyperbola exactly, p = 1 an exponential (misses by 13 nats). Distinguishing prediction: ρ½ ∝ 1/(τ − τ₁), so a shorter budget raises ρ½; an equilibrium leaves it fixed. | P21 (pre-registered): 2.9× predicted, 2.88× val / 2.99× test, `fig4_budget` (appendix) |
 | 6.4 | Where p comes from | Rate = mobility × force. Force follows from DPO's logistic loss: linear for a small gap, steeper for a large one, softened by the spread in u; measured d^1.47 (one shared margin would give 51×, measured 4.65×). Mobility d^0.26, nonzero at d = 0, which rules out the curvature-only account (p = 2). Sum 1.73 = direct probe 1.73. | `fig3_mechanism` |
 | 6.5 | From p = 1.73 to a hyperbola | p < 2 makes each quartet's curve slightly sharper; averaging over the quartet spread of ρ½ (log-SD 1.0) gives n ≈ 0.93 vs measured 0.98–1.03. | appendix figure |
 | 6.6 | Testing scope by changing the loss | IPO (P26) void: v at ρ = 0 too small to measure a curve. SimPO (P27) failed: same force, but n ≈ 0.86. The force law does not set n alone; p is DPO's effective exponent. | P26, P27 |
@@ -48,7 +49,7 @@ Left out of the main text: the reduced simulation (code not in the repo, so not 
 - E. Full derivation, reduced simulation and Adam tests (with status), P26 and P27.
 - F. Training-budget runs.
 - G. Ties in detail.
-- H. Tone-truth (`tone_truth` and extras) and the P25 controls.
+- H. Tone-truth extras and the P25 controls.
 - I. Generation extras and judge validation.
 - J. Drift frontier and SimPO (recommended appendix: post hoc, descriptive, its equal-noise explanation refuted).
 - K. Table of every prediction (P10–P27) with its outcome.
@@ -58,5 +59,4 @@ Left out of the main text: the reduced simulation (code not in the repo, so not 
 - **Abstract:** "warm phrasing narrows the likelihood gap between correct and incorrect answers" claims a warmth effect,
   which the P25 decision rules out. Proposed: "in the dataset's warm responses, models separate correct from incorrect
   answers less clearly". Not yet changed.
-- **Figure numbering:** this outline supersedes the main-figure list in `Docs/paper_figures.md` (new diagram as Fig 1,
-  `tone_truth` to the appendix, `fig2_time_course` and `fig4_budget` to the main text). The diagram does not exist yet.
+- **Figures (decided 2026-12-11):** follow `Docs/paper_figures.md` exactly; no new diagram for now; cut later if needed.
