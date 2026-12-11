@@ -48,8 +48,13 @@ def label_spots(A, B, Z, levels):
     return out
 
 
-def fig1(models=tuple(NAMES), name="fig1_frontier_models"):
-    fig, axes = plt.subplots(len(models), 2, figsize=(6.75, 2.8 * len(models)), layout="constrained", squeeze=False)
+def fig1(models=tuple(NAMES), name="fig1_frontier_models", by_column=False):
+    """by_column: one column per model (observed on top, smooth form below), a wide and short layout."""
+    if by_column:
+        fig, grid = plt.subplots(2, len(models), figsize=(6.75, 4.3), layout="constrained", squeeze=False)
+        axes = grid.T
+    else:
+        fig, axes = plt.subplots(len(models), 2, figsize=(6.75, 2.8 * len(models)), layout="constrained", squeeze=False)
     for i, (row, m) in enumerate(zip(axes, models)):
         T, _, _, _ = d.trajectories(m)
         du, xx, yy, _ = d.points(T).T
@@ -74,16 +79,17 @@ def fig1(models=tuple(NAMES), name="fig1_frontier_models"):
             ax.set_xticks([t for t in (5, 10, 20, 50, 100) if t <= A[-1]], [f"{t}" for t in (5, 10, 20, 50, 100) if t <= A[-1]])
             ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             ax.set_xlabel(XL)
-            if j == 0:
+            if (i == 0) if by_column else (j == 0):
                 ax.set_ylabel(YL)
-            letter = "abcdef"[2 * i + j]
+            letter = "abcdef"[j * len(models) + i] if by_column else "abcdef"[2 * i + j]
             panel_title(ax, letter, f"{NAMES[m]}, observed" if j == 0 else
-                        f"{NAMES[m]}, smooth form ($R^2$ = {s['r2']:.3f})")
+                        (f"smooth form ($R^2$ = {s['r2']:.3f})" if by_column else
+                         f"{NAMES[m]}, smooth form ($R^2$ = {s['r2']:.3f})"))
         row[1].text(0.03, 0.96, f"$c$ = {s['c']:.0f}, $d_1$ = {s['d1']:.1f}, $d_2$ = {s['d2']:.1f}\n"
                                 f"$a_1$ = {s['a1']:.2f}, $a_2$ = {s['a2']:.2f}",
                     transform=row[1].transAxes, ha="left", va="top", fontsize=7, color="white",
                     bbox=dict(boxstyle="round,pad=0.3", facecolor=CMAP(0.0), edgecolor="none", alpha=0.85))
-    fig.colorbar(pm, ax=axes, shrink=0.6 if len(models) > 1 else 1.0, label="largest $\\Delta u$ reachable (nats)")
+    fig.colorbar(pm, ax=axes.ravel().tolist(), shrink=0.9 if by_column else (0.6 if len(models) > 1 else 1.0), label="largest $\\Delta u$ reachable (nats)")
     save(fig, name)
 
 
@@ -172,7 +178,7 @@ def save(fig, name):
 
 
 if __name__ == "__main__":
-    fig1()
+    fig1(by_column=True)
     fig1(("qwen3-4b",), "fig1_frontier_4b")
     fig2()
     fig3()
