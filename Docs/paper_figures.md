@@ -12,7 +12,7 @@ Paths are under `results/`. 4B = Qwen3-4B; 1.7B = Qwen3-1.7B; OLMo = OLMo-2-7B-I
 | 3b | Hyperbola across model scales | `qwen3-4b/figures/hyperbola/fig5_models`: (a) the P17 curve per model, fixed by ρ = 0, 0.003, 1, predicting the other ρ (pre-registered on 1.7B and OLMo, a check on 4B); (b) collapse onto 1/(1 + ρ/ρ½) with full fits | exists (panel a changed 2026-12-10) |
 | 4 | Hyperbola, mechanism | `qwen3-4b/figures/hyperbola/fig3_mechanism` | exists |
 | 5 | Forced-prefix generation | `qwen3-4b/figures/gen_gap_cloud` (warm-opener accuracy penalty per question, before and after training) | exists (chosen 2026-12-10) |
-| 6 | Drift frontier | `drift_frontier/fig1_frontier_models`, 4B panels only | **main (decided 2026-12-11)**; needs a 4B-only version |
+| 6 | Drift frontier | `qwen3-4b/figures/drift_frontier/fig1_frontier_4b` (`drift_frontier_figs.py`): Qwen3-4B observed frontier and smooth form, with the fitted parameters and R² | exists (2026-12-11); main |
 | — | Ties | table or text, no figure | — |
 
 Scaling: shown as a figure in the main text for the hyperbola (figure 3b). For v and w the three-model figure (`vw_parts_models`, same 2 × 4 layout) is in the appendix and the main text states the result in a sentence, pointing to it.
@@ -28,7 +28,7 @@ Scaling: shown as a figure in the main text for the hyperbola (figure 3b). For v
 | Tone-truth | `tone_truth_rho`, `tone_truth_margins`, `tone_truth_density` |
 | Controls | `controls/control_warmth`, `qwen3-4b/figures/control_margins`, `openers/opener_scores` |
 | Scaling | `qwen3-4b/figures/vw_parts_models` (`uvw_parts_models.py --rows vw`; v, w by response part, three models, HaluEval val; referred to from the main text); `p17` per model (4B, 1.7B, OLMo; kept as figures, they show the pre-registered checks); `qwen3-4b/figures/p23_p24_models` (`p23_p24_models.py`; the three per-model `p23_p24` figures merged) |
-| Drift frontier | `fig1_frontier_models` (three models), `fig2_objectives`, `fig3_cross_seed`; SimPO comparison as a table (`Docs/drift_frontier.md` §9) |
+| Drift frontier | `fig1_frontier_models` (three models), `fig2_objectives` (DPO, ties, IPO, SimPO on the 4B drift plane), `fig3_cross_seed`; SimPO comparison as a table (`Docs/drift_frontier.md` §9) |
 
 Ranking of the 4B `paper/` figures: cut from the bottom if pages run short.
 
@@ -43,7 +43,7 @@ Ranking of the 4B `paper/` figures: cut from the bottom if pages run short.
 
 1. ~~Build main figure 2~~ (done 2026-12-10 as `uvw_parts`; replaced 2026-12-11 by the 2 × 4 `vw_parts`, with `vw_parts_models` in the appendix).
 2. ~~Merge `p23_p24` for the three models~~ (done 2026-12-10, `p23_p24_models`).
-3. Frontier is in the main text: make a 4B-only version of frontier fig1 (open).
+3. ~~4B-only frontier figure~~ (done 2026-12-11: `fig1_frontier_4b`; `fig2_objectives` in the appendix).
 4. ~~Choose the generation figure~~ (done 2026-12-10: `gen_gap_cloud` main, `gen_collateral` appendix).
 
 ## Writing rules (decided 2026-12-10)

@@ -6,6 +6,12 @@ questions of the per-question change of v (warm − neutral) and w (½[m(warm) �
 The frontier F(X, Y) is the largest Δu of any checkpoint (every evaluation step of the main ρ grid) with v drift ≤ X and w drift ≤ Y.
 The smooth form is F ≈ c σ(a₁(X − d₁)) σ(a₂(Y − d₂)).
 
+**fig1_frontier_4b (main text).** Largest correctness gain Δu reachable by any Qwen3-4B checkpoint whose v drift is at most X and
+whose w drift is at most Y (HaluEval val; drift = RMS over questions of the per-question change; 11 ρ × 3 seeds, seed means per ρ
+and step). (a) Observed frontier; (b) the smooth form c·σ(a₁(X − d₁))·σ(a₂(Y − d₂)) fitted by least squares (R² = 0.978).
+Colour bands: 10 nats of Δu; labelled lines: Δu = 20, 40, 60, 80, 100 nats; dashed: the fitted thresholds d₁ and d₂.
+Exploratory: the form was found on these data. The three-model version is fig1_frontier_models.
+
 **fig1_frontier_models.** Observed frontier (left; seed means per ρ and step) and the smooth form fitted to it by least squares
 (right) for Qwen3-4B (11 ρ, 3 seeds), Qwen3-1.7B and OLMo-2-7B (6 ρ, 2 seeds each). Colour bands: 10 nats of Δu;
 labelled lines: Δu = 20, 40, 60, 80, 100 nats; dashed: the fitted thresholds d₁ and d₂. Axes start at X = 4 and Y = d₂ − 3,

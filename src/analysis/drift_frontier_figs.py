@@ -4,7 +4,8 @@
 
 Reads the per-question scores (as drift_frontier.py) and results/<model>/figures/drift_frontier[_checks].json.
 Writes results/qwen3-4b/figures/drift_frontier/fig{1,2,3}_*.png/.pdf; captions in CAPTIONS.md there.
-  fig1_frontier_models  observed frontier and the fitted smooth form, three models (HaluEval val, seed means)
+  fig1_frontier_models  observed frontier and the fitted smooth form, three models (HaluEval val, seed means; appendix)
+  fig1_frontier_4b      the same, Qwen3-4B only (1 x 2; main text)
   fig2_objectives       Qwen3-4B on the drift plane: all DPO checkpoints (grey), DPO end of training per ρ, ties, IPO and
                         SimPO (coloured by Δu), with the DPO smooth-form contours
   fig3_cross_seed       held-out-seed R² of the smooth form fitted on all ρ and on ρ = 1 only, against the box model and
@@ -47,9 +48,9 @@ def label_spots(A, B, Z, levels):
     return out
 
 
-def fig1():
-    fig, axes = plt.subplots(3, 2, figsize=(6.75, 8.4), layout="constrained")
-    for i, (row, m) in enumerate(zip(axes, NAMES)):
+def fig1(models=tuple(NAMES), name="fig1_frontier_models"):
+    fig, axes = plt.subplots(len(models), 2, figsize=(6.75, 2.8 * len(models)), layout="constrained", squeeze=False)
+    for i, (row, m) in enumerate(zip(axes, models)):
         T, _, _, _ = d.trajectories(m)
         du, xx, yy, _ = d.points(T).T
         s = json.load(open(d.ROOT / "results" / m / "figures" / "drift_frontier.json"))["smooth"]
@@ -82,8 +83,8 @@ def fig1():
                                 f"$a_1$ = {s['a1']:.2f}, $a_2$ = {s['a2']:.2f}",
                     transform=row[1].transAxes, ha="left", va="top", fontsize=7, color="white",
                     bbox=dict(boxstyle="round,pad=0.3", facecolor=CMAP(0.0), edgecolor="none", alpha=0.85))
-    fig.colorbar(pm, ax=axes, shrink=0.6, label="largest $\\Delta u$ reachable (nats)")
-    save(fig, "fig1_frontier_models")
+    fig.colorbar(pm, ax=axes, shrink=0.6 if len(models) > 1 else 1.0, label="largest $\\Delta u$ reachable (nats)")
+    save(fig, name)
 
 
 def objective_points(pattern):
@@ -172,5 +173,6 @@ def save(fig, name):
 
 if __name__ == "__main__":
     fig1()
+    fig1(("qwen3-4b",), "fig1_frontier_4b")
     fig2()
     fig3()
