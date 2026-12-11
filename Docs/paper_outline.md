@@ -56,19 +56,18 @@ Accuracy definitions to reuse in Section 7: pairwise accuracy = fraction of the 
 which the correct response has the higher log-likelihood under the trained model; worst-case accuracy = fraction of
 quartets in which all four pairs are ordered correctly.
 
-## Appendix
+## Appendix (written 2026-12-11; labels in acl_latex.tex)
 
-- A. Dataset construction in full: quartets, SciQ, control sentences, openers.
-- B. Training details (hyperparameter table, learning-rate rule, evaluation schedule, tie loss), β variants.
-- C. u/v/w on 4B (where u sits; priority list in `Docs/paper_figures.md`).
-- D. Scaling: `vw_parts_models`, per-model P17 figures, `p23_p24_models`.
-- E. Full derivation, reduced simulation and Adam tests (with status), P26 and P27.
-- F. Training-budget runs.
-- G. Ties in detail.
-- H. Tone-truth extras and the P25 controls.
-- I. Generation extras and judge validation.
-- J. Drift frontier extras (three models, objectives, cross-seed fits, form checks) and the SimPO comparison; the 4B frontier is in the main text (Section 7).
-- K. Table of every prediction (P10–P27) with its outcome.
+- A. Dataset Construction (`app:data`): filters, writing, checks, review and repair, splits, yield table, audit, known regularities, input format.
+- B. Training Details (`app:training`): hyperparameter table, learning-rate rule, evaluation, tie loss, additional runs (2 epochs, IPO, SimPO, β variants).
+- C. Additional Analyses on Qwen3-4B (`app:uvw`): where u sits; 13 figures (vw signed/abs, span versions, vw plane, steps, crossover, pair accuracies, trade-off, transfer, heatmap, fact gaps, position, lengths).
+- D. Other Models (`app:scaling`): vw_parts_models, P17 per model (3), p23_p24_models.
+- E. Derivation of the Law (`app:derivation`, time course `app:hyperbola`): time course, probe validity, equilibrium accounts (P16, P18), training length (P21), response parts and w scale, Adam (P19, P20), other losses (P26, P27).
+- F. Tie Training (`app:ties`): ties figure, T1–T3.
+- G. Tone and Correctness (`app:tonetruth`): tone_truth_rho, margins, density; P25 control sentences (control_warmth, control_margins).
+- H. Generation Details (`app:generation`): openings (opener_scores), checkpoints, judge, judge validation (human annotator), gen_collateral, gen_opener_robustness, gen_failure_modes, P22, AUC.
+- I. Drift Frontier (`app:frontier`): definitions, form checks, F1–F5, fig1_frontier_models, fig2_objectives, fig3_cross_seed, SimPO table.
+- J. Registered Predictions (`app:predictions`): table of P1–P27, T1–T3, F1–F5.
 
 ## Open
 
