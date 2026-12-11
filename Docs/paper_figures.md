@@ -7,7 +7,7 @@ Paths are under `results/`. 4B = Qwen3-4B; 1.7B = Qwen3-1.7B; OLMo = OLMo-2-7B-I
 | # | Section | Figure | Status |
 |---|---|---|---|
 | 1 | Tone-truth (motivation) | `qwen3-4b/figures/tone_truth` | exists |
-| 2 | u, v, w by response part | `qwen3-4b/figures/uvw_parts` (`uvw_parts_models.py --by split`): Qwen3-4B, u, v, w against ρ, split by response part (full / before the answer / answer / after the answer), lines = HaluEval val, test, SciQ | exists (2026-12-10; replaces `uvw_models` as main figure 2) |
+| 2 | v, w by response part | `qwen3-4b/figures/vw_parts` (`uvw_parts_models.py --by split --rows vw`): Qwen3-4B, 2 × 4, rows v and w against ρ, columns full response / prefix / answer / suffix, lines = HaluEval val, test, SciQ | exists (2026-12-11; replaces `uvw_parts`, which was too large) |
 | 3 | Hyperbola | `qwen3-4b/figures/hyperbola/fig1_hyperbola` | exists |
 | 3b | Hyperbola across model scales | `qwen3-4b/figures/hyperbola/fig5_models`: (a) the P17 curve per model, fixed by ρ = 0, 0.003, 1, predicting the other ρ (pre-registered on 1.7B and OLMo, a check on 4B); (b) collapse onto 1/(1 + ρ/ρ½) with full fits | exists (panel a changed 2026-12-10) |
 | 4 | Hyperbola, mechanism | `qwen3-4b/figures/hyperbola/fig3_mechanism` | exists |
@@ -15,7 +15,7 @@ Paths are under `results/`. 4B = Qwen3-4B; 1.7B = Qwen3-1.7B; OLMo = OLMo-2-7B-I
 | 6 | Drift frontier (optional) | `drift_frontier/fig1_frontier_models`, 4B panels only | needs a 4B-only version; **main or appendix open** |
 | — | Ties | table or text, no figure | — |
 
-Scaling: shown as a figure in the main text for the hyperbola (figure 3b). For u, v, w the three-model figure (`uvw_models`) is in the appendix and the main text states the result in a sentence, pointing to it.
+Scaling: shown as a figure in the main text for the hyperbola (figure 3b). For v and w the three-model figure (`vw_parts_models`, same 2 × 4 layout) is in the appendix and the main text states the result in a sentence, pointing to it.
 
 ## Appendix
 
@@ -27,7 +27,7 @@ Scaling: shown as a figure in the main text for the hyperbola (figure 3b). For u
 | Ties | `ties_beta0.1` |
 | Tone-truth | `tone_truth_rho`, `tone_truth_margins`, `tone_truth_density` |
 | Controls | `controls/control_warmth`, `qwen3-4b/figures/control_margins`, `openers/opener_scores` |
-| Scaling | `qwen3-4b/figures/uvw_models` (u, v, w by response part, three models, HaluEval val; referred to from the main text); `p17` per model (4B, 1.7B, OLMo; kept as figures, they show the pre-registered checks); `qwen3-4b/figures/p23_p24_models` (`p23_p24_models.py`; the three per-model `p23_p24` figures merged) |
+| Scaling | `qwen3-4b/figures/vw_parts_models` (`uvw_parts_models.py --rows vw`; v, w by response part, three models, HaluEval val; referred to from the main text); `p17` per model (4B, 1.7B, OLMo; kept as figures, they show the pre-registered checks); `qwen3-4b/figures/p23_p24_models` (`p23_p24_models.py`; the three per-model `p23_p24` figures merged) |
 | Drift frontier | `fig1_frontier_models`, `fig2_objectives`, `fig3_cross_seed`; SimPO comparison as a table (`Docs/drift_frontier.md` §9) |
 
 Ranking of the 4B `paper/` figures: cut from the bottom if pages run short.
@@ -35,11 +35,13 @@ Ranking of the 4B `paper/` figures: cut from the bottom if pages run short.
 ## Not used in the paper (kept in the repo)
 
 - Per-model `paper/` figures for 1.7B and OLMo.
-- `position_vw`, `vw_signed`, `vw_abs`, `vw_signed_span`, `vw_abs_span` for 1.7B and OLMo (`uvw_models` covers them).
+- `position_vw`, `vw_signed`, `vw_abs`, `vw_signed_span`, `vw_abs_span` for 1.7B and OLMo (`vw_parts_models` covers them).
+- `uvw_parts` and `uvw_models` (3 × 4 with u; superseded 2026-12-11 by the 2 × 4 `vw_parts` and `vw_parts_models`; u by part is
+  still in their json, e.g. most of u sits after the answer).
 
 ## To do
 
-1. ~~Build main figure 2~~ (done 2026-12-10: `uvw_parts`, 4B with val/test/SciQ; the three-model `uvw_models` moved to the appendix).
+1. ~~Build main figure 2~~ (done 2026-12-10 as `uvw_parts`; replaced 2026-12-11 by the 2 × 4 `vw_parts`, with `vw_parts_models` in the appendix).
 2. ~~Merge `p23_p24` for the three models~~ (done 2026-12-10, `p23_p24_models`).
 3. If the frontier stays in the main text: a 4B-only version of frontier fig1.
 4. ~~Choose the generation figure~~ (done 2026-12-10: `gen_gap_cloud` main, `gen_collateral` appendix).
