@@ -321,39 +321,56 @@ def fig9(runs, out, head, model):
                 y += 1
             y += 0.45
         y += 0.6
-    fig = plt.figure(figsize=(16, 0.3 * y + 2.0), facecolor="white", dpi=200)   # measure text at the save dpi
-    ax = fig.add_axes((0, 0.11, 1, 0.83))
-    ax.set_axis_off()
-    ax.set_xlim(0, 1)
-    ax.set_ylim(y, 0)
-    rend = fig.canvas.get_renderer()
-    inv = ax.transData.inverted()
+    # layout in inches at a page-like width, wrapping long responses so the token text stays legible in print
+    W, LAB, FS, LINE, GAP = 7.2, 1.45, 7.5, 0.20, 0.025
+    meas = plt.figure(figsize=(W, 2), dpi=200)
+    rend = meas.canvas.get_renderer()
+    def width_in(s_):
+        tx = meas.text(0, 0, s_, fontsize=FS, family="DejaVu Sans Mono")
+        w_ = tx.get_window_extent(rend).width / 200
+        tx.remove()
+        return w_ + 0.045                                    # box padding
+    items, yy = [], 0.15
     for row in rows:
         if row[0] == "title":
-            ax.text(0.005, row[1] + 0.5, row[2][:150], fontsize=9, color=INK, weight="bold", va="center")
+            if items:
+                yy += 0.12
+            items.append(("title", yy, row[2]))
+            yy += 0.30
             continue
-        _, yy, label, toks, vals, norm, ans = row
-        ax.text(0.005, yy + 0.5, label, fontsize=7.5, color=INK, va="center")
-        x, boxes = 0.13, []
+        _, _, label, toks, vals, norm, ans = row
+        items.append(("label", yy, label))
+        x = LAB
         for s_, val, is_ans in zip(toks, vals, ans):
-            txt = ax.text(x, yy + 0.5, s_, fontsize=7.5, color="black", va="center", family="DejaVu Sans Mono",
-                          bbox=dict(boxstyle="square,pad=0.15", facecolor=cmap(norm(val)), edgecolor="none"))
-            txt.update_bbox_position_size(rend)
-            ext = txt.get_bbox_patch().get_window_extent(rend)
-            (x0, y0), (x1, y1) = inv.transform((ext.x0, ext.y0)), inv.transform((ext.x1, ext.y1))
-            if is_ans:
-                boxes.append((x0, x1, min(y0, y1), max(y0, y1)))
-            x = x1 + 0.0025
-        if boxes:                                             # black box around the answer tokens
-            bx0, bx1 = boxes[0][0], boxes[-1][1]
-            by0, by1 = min(bb[2] for bb in boxes), max(bb[3] for bb in boxes)
-            ax.add_patch(plt.Rectangle((bx0 - 0.0012, by0 - 0.04), bx1 - bx0 + 0.0024, by1 - by0 + 0.08,
-                                       fill=False, edgecolor="black", linewidth=1.3, zorder=5))
-    cax = fig.add_axes((0.32, 0.055, 0.36, 0.012))
+            w_ = width_in(s_)
+            if x + w_ > W - 0.05:
+                x, yy = LAB, yy + LINE
+            items.append(("tok", yy, s_, x, w_, val, is_ans))
+            x += w_ + GAP
+        yy += LINE + (0.10 if "ρ = 1" in label else 0.0)
+    plt.close(meas)
+    H = yy + 0.75
+    fig = plt.figure(figsize=(W, H), facecolor="white", dpi=200)
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set_axis_off()
+    ax.set_xlim(0, W)
+    ax.set_ylim(H, 0)
+    for it in items:
+        if it[0] == "title":
+            import textwrap
+            ax.text(0.03, it[1], textwrap.shorten(it[2], 105), fontsize=8, color=INK, weight="bold", va="center")
+        elif it[0] == "label":
+            ax.text(0.03, it[1], it[2].replace("   ", "  "), fontsize=6.8, color=INK, va="center")
+        else:
+            _, y0, s_, x0, w_, val, is_ans = it
+            ax.add_patch(plt.Rectangle((x0, y0 - LINE * 0.42), w_, LINE * 0.84, facecolor=cmap(norm_r(val)),
+                                       edgecolor="black" if is_ans else "none", linewidth=1.0 if is_ans else 0))
+            ax.text(x0 + w_ / 2, y0, s_, fontsize=FS, family="DejaVu Sans Mono", ha="center", va="center", color="black")
+    cax = fig.add_axes((0.25, 0.42 / H, 0.5, 0.06 / H))
     cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm_r, cmap=cmap), cax=cax, orientation="horizontal", extend="both")
-    cb.set_label("r = log π − log π$_{\\mathrm{untrained}}$ per token (nats); red: less likely than untrained, green: more likely",
-                 fontsize=8, color=INK)
-    cb.ax.tick_params(labelsize=7, colors=INK)
+    cb.set_label("r = log π − log π$_{\\mathrm{untrained}}$ per token (nats); red: less likely, green: more likely",
+                 fontsize=7, color=INK)
+    cb.ax.tick_params(labelsize=6.5, colors=INK)
     path = out / "fig9_heatmap.png"
     fig.savefig(path, dpi=200)
     plt.close(fig)
