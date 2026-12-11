@@ -20,3 +20,6 @@ archive/
 
 # third-party lexicons: licence forbids redistribution (download with scripts/download_lexicons.sh)
 /data/lexicons/
+
+# built release files (rebuild with src/release/build_hf_*.py)
+/data/release/
