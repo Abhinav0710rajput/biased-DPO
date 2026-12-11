@@ -90,7 +90,7 @@ phrasing, and about one crossed pair per thousand halves it.
 ```python
 from datasets import load_dataset
 
-ds = load_dataset("abhi0710/HalueEval-Tone-Bias")
+ds = load_dataset("abhi0710/HaluEval-Tone-Bias")
 
 def to_pairs(ex, matched=True, crossed=True):
     pairs = []
