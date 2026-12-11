@@ -8,7 +8,8 @@
 Rows u, v, w; columns full response, before the answer, answer tokens, after the answer (the text after the answer span plus the
 end-of-turn token). Lines: Qwen3-1.7B, Qwen3-4B, OLMo-2-7B (main grid, LR 5e-6, β 0.1). Each run is read at its best-validation-u
 step from token_r.npz (as position.py); markers = seed means, bars = ±1 SD over seeds. The parts add up to the full response.
-u and w before the answer are 0 by construction (correct and incorrect responses share that text), so those panels are left empty.
+u and w before the answer are 0 by construction (correct and incorrect responses share that text); those panels are plotted as
+they are (flat at 0).
 Writes results/qwen3-4b/figures/uvw_parts.png, .pdf, .json (--by split) or uvw_models.png, .pdf, .json
 (--rows vw: vw_parts / vw_parts_models).
 """
@@ -30,7 +31,6 @@ from vw_by_rho import COLORS, MARKERS, ROOT, SPLITS, rho_axis
 ORDER = ["qwen3-1.7b", "qwen3-4b", "olmo2-7b"]
 COLS = {"full": "full response", "before": "before the answer", "answer": "answer tokens", "after": "after the answer"}
 COLS_VW = {"full": "full response", "before": "prefix", "answer": "answer", "after": "suffix"}
-ZERO = {("u", "before"), ("w", "before")}
 
 
 def uvw(seq):
@@ -90,13 +90,6 @@ def main():
         for j, c in enumerate(COLS):
             ax = axes[i, j]
             panel_title(ax, "abcdefghijkl"[4 * i + j], f"{sym(k)}, {titles[c]}")
-            if (k, c) in ZERO:
-                ax.text(0.5, 0.5, "0 by construction\n(same text in correct\nand incorrect responses)", ha="center",
-                        va="center", color=MUTED, fontsize=6.5, transform=ax.transAxes)
-                ax.set_xticks([]); ax.set_yticks([])
-                for s in ax.spines.values():
-                    s.set_visible(False)
-                continue
             for key, (col, mk, lab) in style.items():
                 rh = sorted(vals[key])
                 y = [vals[key][r][c][k][0] for r in rh]

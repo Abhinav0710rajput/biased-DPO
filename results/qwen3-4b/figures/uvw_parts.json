@@ -1,6 +1,7 @@
 {
  "by": "split",
  "model": "qwen3-4b",
+ "rows": "uvw",
  "values": {
   "val": {
    "0": {
