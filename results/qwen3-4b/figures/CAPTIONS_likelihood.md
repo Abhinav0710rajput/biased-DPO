@@ -93,8 +93,8 @@ v (tone preference) and w (tone–correctness interaction), change from untraine
 each run at its best-validation-u step; markers = means over 3 seeds, bars = ±1 SD over seeds; lines = HaluEval val, HaluEval test
 and SciQ (OOD). Columns: the full response, the prefix (tokens before the answer), the answer tokens, and the suffix (the text after
 the answer plus the end-of-turn token); the last three add up to the first. w on the prefix is 0 by construction (correct and
-incorrect responses share that text); the panel is plotted as it is, and the residual (|w| ≤ 0.06 nats) is numerical noise
-from batched bf16 scoring. On HaluEval val at ρ = 0, v = −89.1 on the full response, of which −87.7 on the prefix.
+incorrect responses share that text); the panel is plotted as it is, and the residual (|w| ≤ 0.06 nats) is numerical noise:
+the same prefix tokens are scored inside different sequences. On HaluEval val at ρ = 0, v = −89.1 on the full response, of which −87.7 on the prefix.
 
 ## v and w on three models, by response part (`vw_parts_models.png`; `uvw_parts_models.py --rows vw`; appendix, scaling)
 

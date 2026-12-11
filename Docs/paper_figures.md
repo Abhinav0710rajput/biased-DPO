@@ -1,4 +1,4 @@
-# Paper figures: main text and appendix (decided 2026-12-10)
+f# Paper figures: main text and appendix (decided 2026-12-10)
 
 Paths are under `results/`. 4B = Qwen3-4B; 1.7B = Qwen3-1.7B; OLMo = OLMo-2-7B-Instruct.
 
