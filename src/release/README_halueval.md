@@ -205,8 +205,8 @@ model-facing conversational data.
 
 - **HaluEval** (source): https://github.com/RUCAIBox/HaluEval
 - **HotpotQA** (origin of HaluEval's QA questions and passages): https://hotpotqa.github.io/
-- **SciQ tone quartets** (out-of-distribution companion set, 1,395 quartets built with the same procedure from
-  SciQ): forthcoming
+- **SciQ Tone Quartets** (out-of-distribution companion set, 1,395 quartets built with the same procedure from
+  SciQ; CC BY-NC 3.0): https://huggingface.co/datasets/abhi0710/SciQ-Tone-Bias
 
 ## Licensing
 
