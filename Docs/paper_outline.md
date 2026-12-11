@@ -40,11 +40,27 @@ constrain only w and crossed pairs only v**. Every result section points back to
 Left out of the main text: the reduced simulation (code not in the repo, so not evidence) and P19/P20 on Adam
 (inconclusive). Both go in the appendix with their status.
 
+## Moved out of the main text (2026-12-11, to keep Sections 3 and 4 short)
+
+| From | Content | To |
+|---|---|---|
+| 3.1 | Filters (yes/no, answers > 6 words, 9,224 left); warm/neutral writing rules; checks, model review, repair round; length-balance counts; split rule; SciQ filters and distractor draw; exact instruction; end-of-turn scoring | Appendix A (`app:data`) |
+| 3.2 | Tie loss formula and its weight 0.5 | Appendix B (`app:training`) |
+| 3.4 | LoRA, AdamW, clipping, schedule, precision, chat mode (Table `tab:hparams`); learning-rate sweep and rule incl. OLMo exception in full; evaluation schedule | Appendix B |
+| 3.3 | Definitions of pairwise and worst-case accuracy | Section 7, next to the ties table (not yet written; text in the 2026-12-11 Section 3 draft) |
+| 4 | Where u sits (answer 22.4, suffix 94.8 of 117.2 nats; end-of-turn token) | Appendix C (`app:uvw`) |
+
+Kept in the main text: all ρ values, as Table `tab:grid` in Section 3.4 (inline set was badly formatted).
+
+Accuracy definitions to reuse in Section 7: pairwise accuracy = fraction of the four correct-over-incorrect pairs in
+which the correct response has the higher log-likelihood under the trained model; worst-case accuracy = fraction of
+quartets in which all four pairs are ordered correctly.
+
 ## Appendix
 
 - A. Dataset construction in full: quartets, SciQ, control sentences, openers.
-- B. Training details, learning-rate sweep, β variants.
-- C. u/v/w on 4B (priority list in `Docs/paper_figures.md`).
+- B. Training details (hyperparameter table, learning-rate rule, evaluation schedule, tie loss), β variants.
+- C. u/v/w on 4B (where u sits; priority list in `Docs/paper_figures.md`).
 - D. Scaling: `vw_parts_models`, per-model P17 figures, `p23_p24_models`.
 - E. Full derivation, reduced simulation and Adam tests (with status), P26 and P27.
 - F. Training-budget runs.
