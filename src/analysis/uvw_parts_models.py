@@ -85,7 +85,7 @@ def main():
 
     rows = args.rows
     titles = COLS if rows == "uvw" else COLS_VW
-    fig, axes = plt.subplots(len(rows), 4, figsize=(7.2, 5.6 if rows == "uvw" else 3.9), layout="constrained")
+    fig, axes = plt.subplots(len(rows), 4, figsize=(7.2, 5.6 if rows == "uvw" else 3.15), layout="constrained")
     for i, k in enumerate(rows):
         for j, c in enumerate(COLS):
             ax = axes[i, j]

@@ -203,7 +203,7 @@ def fig2(res, out):
 # ---------------------------------------------------------------- Figure 3
 def fig3(res, fu, out):
     P = probes(res)
-    fig, (a, b) = plt.subplots(1, 2, figsize=(W2, 2.45), layout="constrained")
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W2, 2.1), layout="constrained")
     steps = [0, 50, 100, 150, 200, 300, 500, 1000, 2025]
     for kind, col, lab, mk in (("matched", MATCHED, r"$R_m$ (matched pairs)", "o"),
                                ("crossed", CROSSED, r"$R_c$ (crossed pairs)", "s")):

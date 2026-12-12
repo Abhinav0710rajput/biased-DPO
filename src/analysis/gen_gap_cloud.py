@@ -34,7 +34,7 @@ def main():
     names = sorted(d.name for d in (res / "gen").iterdir() if d.is_dir())
     rng, out = np.random.default_rng(0), {}
     with plt.rc_context({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "xtick.labelsize": 8, "ytick.labelsize": 8}):
-        fig, axes = plt.subplots(1, 2, figsize=(6.75, 3.5), sharey=True, layout="constrained", facecolor="white")
+        fig, axes = plt.subplots(1, 2, figsize=(6.75, 2.85), sharey=True, layout="constrained", facecolor="white")
         for ax, letter, (sp, spname) in zip(axes, "ab", TEST_SETS.items()):
             for i, g in enumerate(GROUPS):
                 acc = {t: np.stack([(judged(res, n, t, sp)["long"] == 0).mean(0) for n in names if group_of(n) == g])
