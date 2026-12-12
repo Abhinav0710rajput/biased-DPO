@@ -102,6 +102,7 @@ def finish(fig, *args, **_):
     path = next(x for x in args if hasattr(x, "suffix"))
     fig.tight_layout()
     fig.savefig(path, dpi=300)
+    fig.savefig(str(path)[:-4] + ".pdf", bbox_inches="tight", pad_inches=0.02)  # vector copy for the paper
     plt.close(fig)
     print(path.relative_to(ROOT))
 
@@ -179,6 +180,7 @@ def fig2(runs, out, head):
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.legend(h, l, frameon=False, fontsize=6.5, ncol=6, loc="upper center", handlelength=1.2, columnspacing=0.8)
     fig.savefig(out / "fig2_vw_steps.png", dpi=300)
+    fig.savefig(str(out / "fig2_vw_steps.png")[:-4] + ".pdf", bbox_inches="tight", pad_inches=0.02)  # vector copy for the paper
     plt.close(fig)
     print((out / "fig2_vw_steps.png").relative_to(ROOT))
 
@@ -373,6 +375,7 @@ def fig9(runs, out, head, model):
     cb.ax.tick_params(labelsize=6.5, colors=INK)
     path = out / "fig9_heatmap.png"
     fig.savefig(path, dpi=200)
+    fig.savefig(str(path)[:-4] + ".pdf", bbox_inches="tight", pad_inches=0.02)  # vector copy for the paper
     plt.close(fig)
     print(path.relative_to(ROOT), "examples:", [qids[e] for e in ex])
 

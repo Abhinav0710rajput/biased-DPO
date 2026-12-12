@@ -94,6 +94,7 @@ def main():
     out = ROOT / "results" / args.model / "figures"
     out.mkdir(parents=True, exist_ok=True)
     fig.savefig(out / "lengths_by_part.png", dpi=300)
+    fig.savefig(str(out / "lengths_by_part.png")[:-4] + ".pdf", bbox_inches="tight", pad_inches=0.02)  # vector copy for the paper
     plt.close(fig)
     json.dump(stats, open(out / "lengths_by_part.json", "w"), indent=1)
     for f in ("lengths_by_part.png", "lengths_by_part.json"):

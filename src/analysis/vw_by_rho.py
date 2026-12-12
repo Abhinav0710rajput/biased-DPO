@@ -104,6 +104,7 @@ def figure(summ, keys, path, zero_line):
         panel(ax, summ, key, title, ylabel, zero_line)
     axes[0].legend(frameon=False, loc="best")
     fig.savefig(path, dpi=300)
+    fig.savefig(str(path)[:-4] + ".pdf", bbox_inches="tight", pad_inches=0.02)  # vector copy for the paper
     plt.close(fig)
 
 

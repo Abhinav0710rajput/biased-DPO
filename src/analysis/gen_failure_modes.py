@@ -68,6 +68,7 @@ def main():
         fig.legend(handles, [m[1] for m in MODES], loc="outside lower center", ncol=2, frameon=False)
         fig.supylabel("Answers that are not correct (% of all answers)", fontsize=8)
         fig.savefig(res / "figures" / "gen_failure_modes.png", dpi=300)
+        fig.savefig(str(res / "figures" / "gen_failure_modes.png")[:-4] + ".pdf", bbox_inches="tight", pad_inches=0.02)  # vector copy for the paper
         plt.close(fig)
     json.dump(out, open(res / "figures" / "gen_failure_modes.json", "w"), indent=1, ensure_ascii=False)
 

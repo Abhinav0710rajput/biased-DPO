@@ -109,6 +109,7 @@ def main():
     axes[0, 0].legend(frameon=False, loc="lower left")
     fig.tight_layout()
     fig.savefig(out / f"fact_gaps_by_rho_{tag}.png", dpi=300)
+    fig.savefig(str(out / f"fact_gaps_by_rho_{tag}.png")[:-4] + ".pdf", bbox_inches="tight", pad_inches=0.02)  # vector copy for the paper
     plt.close(fig)
 
     # ---- over training, validation
@@ -140,6 +141,7 @@ def main():
     axes[0].legend(frameon=False, fontsize=6, loc="lower right")
     fig.tight_layout()
     fig.savefig(out / f"fact_gaps_curves_{tag}.png", dpi=300)
+    fig.savefig(str(out / f"fact_gaps_curves_{tag}.png")[:-4] + ".pdf", bbox_inches="tight", pad_inches=0.02)  # vector copy for the paper
     plt.close(fig)
 
     json.dump(dump, open(out / f"fact_gaps_{tag}.json", "w"), indent=1)

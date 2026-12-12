@@ -117,6 +117,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     tag = f"beta{args.beta}"
     fig.savefig(out / f"position_vw_{tag}.png", dpi=300)
+    fig.savefig(str(out / f"position_vw_{tag}.png")[:-4] + ".pdf", bbox_inches="tight", pad_inches=0.02)  # vector copy for the paper
     plt.close(fig)
     json.dump({"step_used": step_used,
                "values": {sp: {p: {k: {f"{r:g}": {"mean": m, "sd": s} for r, (m, s) in d.items()}

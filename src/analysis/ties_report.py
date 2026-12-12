@@ -239,6 +239,7 @@ def main():
     style(ax, "Along training", f"{sym('u')} (nats, change from untrained)", "Worst-case accuracy", "f")
     fig.tight_layout()
     fig.savefig(figdir / f"ties_beta{args.beta}.png", dpi=300)
+    fig.savefig(str(figdir / f"ties_beta{args.beta}.png")[:-4] + ".pdf", bbox_inches="tight", pad_inches=0.02)  # vector copy for the paper
     plt.close(fig)
 
     # ------------------------------------------------------------------ printout
