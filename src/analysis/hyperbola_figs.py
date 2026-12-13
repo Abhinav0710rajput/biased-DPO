@@ -144,7 +144,7 @@ def fig1(res, fits, p21, out):
 
     b = fig.add_subplot(gs[1])
     xs = np.logspace(-1.2, 3.3, 300)
-    b.plot(xs, 1 / (1 + xs), color=BLACK, lw=1.1, label=r"$1/(1+x)$, Eq. (2)")
+    b.plot(xs, 1 / (1 + xs), color=BLACK, lw=1.1, label=r"$1/(1+x)$, Eq. (6)")
     b.plot(xs, 2.0 ** (-xs), color=GREY, lw=1.0, ls=(0, (4, 2)), label=r"$2^{-x}$ (exponential)")
     for sp, (name, col, mk) in SETS.items():
         f = fits[sp]["all_seeds"]["v"]
