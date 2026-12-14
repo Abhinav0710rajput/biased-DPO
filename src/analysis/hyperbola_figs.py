@@ -276,18 +276,22 @@ def fig4(p21, fu, out):
     b.plot(t[~ex], h[~ex], "o", color=EP_COL["ep5"], mec="white", mew=0.4, label="5 epochs, steps 200–2025")
     b.plot(t[ex], h[ex], "o", mfc="none", mec=EP_COL["ep5"], mew=0.8, label="5 epochs, step 600 (excluded)")
     t2, r5 = p21["tau"]["ep2"] - TAU1, p21["val"]["ep5"]["rho_half"]
-    b.fill_between([t2 * 0.955, t2 * 1.045], 1.8 * r5, 4 * r5, color=EP_COL["ep2"], alpha=0.25, lw=0,
-                   label="Prediction: finite-time recovery")
-    b.fill_between([t2 * 0.955, t2 * 1.045], r5, 1.3 * r5, color=GREY, alpha=0.3, lw=0,
-                   label="Prediction: equilibrium")
+    # Predicted factors: (τ5 − τ₁)/(τ2 − τ₁) under finite-time recovery, 1 under an equilibrium
+    fac = (p21["tau"]["ep5"] - TAU1) / t2
+    b.plot([t2 * 0.85, t2 * 1.18], [fac * r5] * 2, color=EP_COL["ep2"], lw=1.6,
+           label=rf"Prediction: finite-time recovery (×{fac:.2f})")
+    b.plot([t2 * 0.85, t2 * 1.18], [r5] * 2, color=GREY, lw=1.6, label="Prediction: equilibrium (×1)")
     for sp, mk, dx in (("val", "o", 0.93), ("test", "s", 1.075)):
         b.plot([t2 * dx], [p21[sp]["ep2"]["rho_half"]], mk, color=EP_COL["ep2"], mec=BLACK, mew=0.6, ms=4.5,
                label=f"2 epochs, {SETS[sp][0]}")
     b.set_xscale("log"); b.set_yscale("log")
-    b.set_ylim(2.5e-4, 1.5e-2)
+    b.set_ylim(1.2e-4, 1.5e-2)
     b.set_xlabel(r"$\tau - \tau_1$ (peak-learning-rate steps)")
     b.set_ylabel(r"$\rho_{1/2}$")
-    b.legend(loc="lower left", fontsize=6)
+    hs, ls = b.get_legend_handles_labels()
+    top = b.legend(hs[:3], ls[:3], loc="upper right", fontsize=6)
+    b.add_artist(top)
+    b.legend(hs[3:], ls[3:], loc="lower left", fontsize=6)
     panel(b, "(b)")
     save(fig, out, "fig4_budget")
 
