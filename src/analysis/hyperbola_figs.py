@@ -169,6 +169,100 @@ def fig1(res, fits, p21, out):
     save(fig, out, "fig1_hyperbola")
 
 
+# ---------------------------------------------------------------- Law figure (main text)
+def fig_law(res, fits, p21, out):
+    """(a) Qwen3-4B v(ρ) on three sets; (b) each model's curve fixed by three runs (HaluEval test);
+    (c) all models and sets rescaled by their own fits, with the 2-epoch runs, the hyperbola and the exponential.
+    Colour = model (black Qwen3-4B, as in b and c), marker shape = evaluation set."""
+    from hyperbola_models import ANCHORS, p17_curve, stats
+    from plot_style import MODEL_COLORS, MODEL_MARKERS  # noqa: F401
+    from tone_truth import MODELS
+    from v_hyperbola_numbers import fit_v
+    LS = {"val": "-", "test": (0, (4, 2)), "ood_sciq": (0, (1, 1.5))}
+    fig = plt.figure(figsize=(W2, 2.3), layout="constrained")
+    gs = fig.add_gridspec(1, 3, width_ratios=[1, 1, 1.05], wspace=0.06)
+
+    # (a) Qwen3-4B, three sets
+    a0, a1 = rho_axes(fig, gs[0])
+    rr = np.logspace(np.log10(1.6e-4), 0, 300)
+    c4 = MODEL_COLORS["qwen3-4b"]
+    for sp, (name, _, mk) in SETS.items():
+        f = fits[sp]["all_seeds"]["v"]
+        m, sd = seed_stats(res, sp)
+        (r0, m0, s0), (r1, m1, s1) = split_rho(RHOS, m, sd)
+        a1.plot(rr, hyper(rr, f["v0"], f["floor"], f["rho_half"]), color=c4, lw=0.9, ls=LS[sp], zorder=2)
+        a0.plot([-0.6, 0.6], [f["v0"]] * 2, color=c4, lw=0.9, ls=LS[sp])
+        for ax, x, y, e in ((a0, np.zeros_like(r0), m0, s0), (a1, r1, m1, s1)):
+            ax.errorbar(x, y, yerr=e, fmt=mk, color=c4, mfc=c4, mec="white", mew=0.4, elinewidth=0.7, ms=3.3,
+                        zorder=3)
+    hs = [plt.Line2D([], [], color=c4, ls=LS[sp], lw=0.9, marker=SETS[sp][2], ms=3.3, mec="white", mew=0.4)
+          for sp in SETS]
+    a1.legend(hs, [SETS[sp][0] for sp in SETS], loc="lower right", handlelength=2.4)
+    a0.set_ylabel(r"$v$ = warm − neutral" "\n" r"(nats, change from untrained)")
+    a0.set_ylim(-96, 6)
+    a1.axhline(0, color=LIGHT, lw=0.6, zorder=0)
+    a1.set_title("Qwen3-4B", fontsize=7.5, loc="left")
+    panel(a0, "(a)")
+
+    # (b) three models, curve fixed by ρ = 0, 0.003, 1 (HaluEval test)
+    b0, b1 = rho_axes(fig, gs[1])
+    for mdl in MODELS:
+        rho, mean, sd, _ = stats(mdl, "test")
+        pc = p17_curve(rho, mean)
+        c = MODEL_COLORS[mdl]
+        b1.plot(rr, pc["floor"] + (pc["v0"] - pc["floor"]) / (1 + rr / pc["rho_half"]), color=c, lw=0.9, zorder=2)
+        b0.plot([-0.6, 0.6], [pc["v0"]] * 2, color=c, lw=0.9)
+        fix = np.isin(rho, ANCHORS)
+        for sel, filled in ((~fix, True), (fix, False)):
+            r_, m_, s_ = rho[sel], mean[sel], sd[sel]
+            for ax, k in ((b0, r_ == 0), (b1, r_ > 0)):
+                if k.any():
+                    ax.errorbar(np.zeros(k.sum()) if ax is b0 else r_[k], m_[k], yerr=s_[k], fmt="s", color=c,
+                                mfc=c if filled else "white", mec="white" if filled else c, mew=0.4 if filled else 0.8,
+                                ms=3.3, elinewidth=0.7, zorder=3)
+    hs = [plt.Line2D([], [], color=MODEL_COLORS[m], marker="s", ms=3.3, mec="white", mew=0.4) for m in MODELS]
+    hs += [plt.Line2D([], [], ls="", marker="s", ms=3.3, mfc="white", mec=GREY, mew=0.8),
+           plt.Line2D([], [], ls="", marker="s", ms=3.3, color=GREY, mec="white", mew=0.4)]
+    b1.legend(hs, [MODELS[m] for m in MODELS] + ["fixes the curve", "predicted"], loc="lower right")
+    b0.set_ylim(-96, 6)
+    b1.axhline(0, color=LIGHT, lw=0.6, zorder=0)
+    b1.set_title("HaluEval test", fontsize=7.5, loc="left")
+    panel(b0, "(b)")
+
+    # (c) all models and sets, rescaled
+    c_ = fig.add_subplot(gs[2])
+    xs = np.logspace(-1.6, 3.3, 300)
+    c_.plot(xs, 1 / (1 + xs), color=BLACK, lw=1.0, label=r"$1/(1+x)$, Eq. (6)", zorder=2)
+    c_.plot(xs, 2.0 ** (-xs), color=GREY, lw=0.9, ls=(0, (4, 2)), label=r"$2^{-x}$ (exponential)", zorder=2)
+    for mdl in MODELS:
+        for sp in SETS:
+            rho, mean, _, _ = stats(mdl, sp)
+            f = fit_v(rho, mean)
+            k = rho > 0
+            c_.plot(rho[k] / f["rho_half"], (mean[k] - f["floor"]) / (f["v0"] - f["floor"]), SETS[sp][2],
+                    color=MODEL_COLORS[mdl], mec="white", mew=0.3, ms=3.0, zorder=3)
+    for sp in ("val", "test"):
+        g = p21[sp]["ep2"]
+        r2 = np.array([float(k) for k in g["v"]]); v2 = np.array(list(g["v"].values()))
+        k = r2 > 0
+        c_.plot(r2[k] / g["rho_half"], (v2[k] - g["floor"]) / (g["v0"] - g["floor"]), SETS[sp][2], mfc="white",
+                mec=c4, mew=0.8, ms=3.6, zorder=4)
+    h, l = c_.get_legend_handles_labels()
+    h += [plt.Line2D([], [], ls="", marker=SETS[sp][2], ms=3.0, color=GREY, mec="white", mew=0.3) for sp in SETS]
+    l += [SETS[sp][0] for sp in SETS]
+    h += [plt.Line2D([], [], ls="", marker="o", ms=3.6, mfc="white", mec=c4, mew=0.8)]
+    l += ["Qwen3-4B, 2 epochs"]
+    c_.legend(h, l, loc="upper right")
+    c_.set_xscale("log")
+    c_.set_xlim(10 ** -1.6, 10 ** 3.3)
+    c_.set_ylim(-0.06, 1.02)
+    c_.set_xlabel(r"$x = \rho / \rho_{1/2}$")
+    c_.set_ylabel(r"$(v - v_\infty) / (v_0 - v_\infty)$")
+    c_.set_title("All models and sets", fontsize=7.5, loc="left")
+    panel(c_, "(c)")
+    save(fig, out, "fig_law")
+
+
 # ---------------------------------------------------------------- Figure 2
 def fig2(res, out):
     fig, ax = plt.subplots(figsize=(W1 + 0.35, 2.4), layout="constrained")
@@ -203,7 +297,8 @@ def fig2(res, out):
 # ---------------------------------------------------------------- Figure 3
 def fig3(res, fu, out):
     P = probes(res)
-    fig, (a, b) = plt.subplots(1, 2, figsize=(W2, 2.1), layout="constrained")
+    # main text: rates over training (one column); appendix: R_c against d (one column)
+    fig, a = plt.subplots(figsize=(W1, 2.1), layout="constrained")
     steps = [0, 50, 100, 150, 200, 300, 500, 1000, 2025]
     for kind, col, lab, mk in (("matched", MATCHED, r"$R_m$ (matched pairs)", "o"),
                                ("crossed", CROSSED, r"$R_c$ (crossed pairs)", "s")):
@@ -223,10 +318,11 @@ def fig3(res, fu, out):
                  [r"$-10^3$", r"$-10^2$", r"$0$", r"$10^2$", r"$10^3$", r"$10^4$"])
     a.set_ylim(-1500, 40000)
     a.set_xlabel("Training step of the probed checkpoint")
-    a.set_ylabel(r"First-order rate of change of $v$, $R$")
+    a.set_ylabel(r"Rate of change of $v$, $R$")
     a.legend(loc="lower right")
-    panel(a, "(a)")
+    save(fig, out, "fig3_rates")
 
+    fig, b = plt.subplots(figsize=(W1, 2.1), layout="constrained")
     # one point per checkpoint: the 1,024-quartet probe where it exists, otherwise the 256-quartet probe
     has_big = {(r, s) for (t, r, s) in P if t == "_n1024"}
     for tag, mk, lab in (("", "o", "256 training quartets"), ("_n1024", "D", "1,024 training quartets")):
@@ -244,8 +340,7 @@ def fig3(res, fu, out):
     b.set_xlabel(r"$d = v_\infty - v$ (nats)")
     b.set_ylabel(r"$R_c$")
     b.legend(loc="upper left")
-    panel(b, "(b)")
-    save(fig, out, "fig3_mechanism")
+    save(fig, out, "fig3_rc_vs_d_apx")
 
 
 # ---------------------------------------------------------------- Figure 4
@@ -380,6 +475,7 @@ def main():
         for r, x in zip(RHOS, m):
             assert abs(x - vb[sp][f"{r:g}"]["v"]) < 1e-3, (sp, r, x)
     fig1(res, fits, p21, out)
+    fig_law(res, fits, p21, out)
     fig2(res, out)
     fig3(res, fu, out)
     fig4(p21, fu, out)
