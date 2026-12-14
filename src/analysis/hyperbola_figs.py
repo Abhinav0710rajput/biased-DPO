@@ -227,9 +227,12 @@ def fig3(res, fu, out):
     a.legend(loc="lower right")
     panel(a, "(a)")
 
+    # one point per checkpoint: the 1,024-quartet probe where it exists, otherwise the 256-quartet probe
+    has_big = {(r, s) for (t, r, s) in P if t == "_n1024"}
     for tag, mk, lab in (("", "o", "256 training quartets"), ("_n1024", "D", "1,024 training quartets")):
         pts = [(FLOOR - d["base"]["v"], d["rates"]["crossed"]["mean"]) for (t, r, s), d in P.items()
-               if t == tag and s >= 100 and FLOOR - d["base"]["v"] > 1 and d["rates"]["crossed"]["mean"] > 0]
+               if t == tag and s >= 100 and FLOOR - d["base"]["v"] > 1 and d["rates"]["crossed"]["mean"] > 0
+               and (tag == "_n1024" or (r, s) not in has_big)]
         x, y = np.array(pts).T
         b.plot(x, y, mk, mfc="none" if tag == "" else CROSSED, mec=CROSSED, mew=0.8, ms=3.3 if tag == "" else 3,
                label=lab, zorder=3)

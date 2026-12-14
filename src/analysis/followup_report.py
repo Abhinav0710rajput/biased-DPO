@@ -90,14 +90,24 @@ def main():
               f"{r['scaled']['crossed_share']:.2f}")
 
     # ---------------- post hoc (a): restoring-force exponent
-    pts = [(np.log(FLOOR - d["base"]["v"]), np.log(d["rates"]["crossed"]["mean"]), k[1])
-           for src in (small, big) for k, d in src.items()
-           if k[1] >= 100 and FLOOR - d["base"]["v"] > 1 and d["rates"]["crossed"]["mean"] > 0]
-    P = np.array(pts)
-    slope, icpt = np.polyfit(P[:, 0], P[:, 1], 1)
-    out["restoring_exponent"] = {"slope": float(slope), "intercept": float(icpt), "n": len(P),
-                                 "slope_steps_100_300": float(np.polyfit(P[P[:, 2] <= 300, 0], P[P[:, 2] <= 300, 1], 1)[0]),
-                                 "slope_steps_500_plus": float(np.polyfit(P[P[:, 2] >= 500, 0], P[P[:, 2] >= 500, 1], 1)[0])}
+    # One point per checkpoint: the 1,024-quartet probe where it exists, otherwise the 256-quartet probe.
+    # Checkpoints at or beyond the asymptote (d <= 1) or with R_c <= 0 cannot enter a log-log fit.
+    def fit_pts(merged):
+        P = np.array([(np.log(FLOOR - d["base"]["v"]), np.log(d["rates"]["crossed"]["mean"]), k[1])
+                      for k, d in merged.items()
+                      if k[1] >= 100 and FLOOR - d["base"]["v"] > 1 and d["rates"]["crossed"]["mean"] > 0])
+        sl = lambda m: float(np.polyfit(P[m, 0], P[m, 1], 1)[0])
+        slope, icpt = np.polyfit(P[:, 0], P[:, 1], 1)
+        return {"slope": float(slope), "intercept": float(icpt), "n": len(P),
+                "slope_steps_100_300": sl(P[:, 2] <= 300), "slope_steps_500_plus": sl(P[:, 2] >= 500)}
+    merged = {**small, **big}
+    out["restoring_exponent"] = fit_pts(merged)
+    out["restoring_exponent"]["n_checkpoints_from_step_100"] = sum(k[1] >= 100 for k in merged)
+    out["restoring_exponent"]["small_probe_only"] = fit_pts(small)
+    P = np.array([(np.log(FLOOR - d["base"]["v"]), np.log(d["rates"]["crossed"]["mean"]), k[1])
+                  for k, d in merged.items()
+                  if k[1] >= 100 and FLOOR - d["base"]["v"] > 1 and d["rates"]["crossed"]["mean"] > 0])
+    slope, icpt = out["restoring_exponent"]["slope"], out["restoring_exponent"]["intercept"]
     print(f"restoring force: R_c ∝ (floor − v)^{slope:.2f} (n = {len(P)})")
 
     # ---------------- post hoc (b): ρ½ along training
